@@ -3,6 +3,8 @@
 
 typedef struct aeronave Aeronave;
 
+Aeronave *createAeronave();
+
 int getIdentifier(const Aeronave *a);
 
 void setIdentifier(Aeronave *a, const int i);
@@ -26,5 +28,7 @@ void setCapacity(Aeronave *a, const int c);
 int getRange(const Aeronave *a);
 
 void setRange(Aeronave *a, const int r);
+
+void destroyAeronave(Aeronave *a);
 
 #endif

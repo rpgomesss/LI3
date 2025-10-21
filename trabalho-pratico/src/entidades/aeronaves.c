@@ -11,6 +11,10 @@ struct aeronave{
     int range;
 };
 
+Aeronave *createAeronave(){
+    Aeronave *a = malloc(sizeof(Aeronave));
+}
+
 int getIdentifier(const Aeronave *a){
     return(a->identifier);
 }
