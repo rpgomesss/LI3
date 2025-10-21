@@ -64,3 +64,10 @@ int getRange(const Aeronave *a){
 void setRange(Aeronave *a, const int r){
     a->range = r;
 }
+
+void destroyAeronave(Aeronave *a){
+    free(a->identifier);
+    free(a->manufactuer);
+    free(a->model);
+    free(a);
+}
