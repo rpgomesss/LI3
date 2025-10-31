@@ -158,7 +158,7 @@ char* getTracking_url(Flight *f){
 
 void destroyFlight(Flight *f){
     if (!f) return;
-    if (f->airline) free(f->airline);
-    if (f->tracking_url) free(f->tracking_url);
+    free(f->airline);
+    free(f->tracking_url);
     free(f);
 }
