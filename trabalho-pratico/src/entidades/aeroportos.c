@@ -2,8 +2,9 @@
 
 #include <string.h>
 #include <stdlib.h>
+#include <glib.h>
 
-struct aeroporto{
+typedef struct aeroporto {
     char *code;
     char *name;
     char *city;
@@ -12,15 +13,23 @@ struct aeroporto{
     double longitude;
     char *icao;
     char *type;
-};
+} Aeroporto;
 
-Aeroporto *createAeroporto(){
+Aeroporto* createAeroporto(){
     Aeroporto *a = malloc(sizeof(Aeroporto));
+    a->code = NULL;
+    a->name = NULL;
+    a->city = NULL;
+    a->country = NULL;
+    a->latitude = 0;
+    a->longitude = 0;
+    a->icao = NULL;
+    a->type = NULL;
 
     return a;
 }
 
-char *getCode(const Aeroporto *a){
+char* getCode(const Aeroporto *a){
     return(strdup(a->code));
 }
 
@@ -29,7 +38,7 @@ void setCode(Aeroporto *a, const char *c){
     a->code = strdup(c);
 }
 
-char *getName(const Aeroporto *a){
+char* getName(const Aeroporto *a){
     return(strdup(a->name));
 }
 
@@ -38,7 +47,7 @@ void setName(Aeroporto *a, const char *n){
     a->name = strdup(n);
 }
 
-char *getCity(const Aeroporto *a){
+char* getCity(const Aeroporto *a){
     return(strdup(a->city));
 }
 
@@ -47,7 +56,7 @@ void setCity(Aeroporto *a, const char *c){
     a->city = strdup(c);
 }
 
-char *getCountry(const Aeroporto *a){
+char* getCountry(const Aeroporto *a){
     return(strdup(a->country));
 }
 
@@ -56,7 +65,7 @@ void setCountry(Aeroporto *a, const char *c){
     a->country = strdup(c);
 }
 
-double getLatitude(Aeroporto *a){
+double getLatitude(const Aeroporto *a){
     return(a->latitude);
 }
 
@@ -64,7 +73,7 @@ void setLatitude(Aeroporto *a, const double l){
     a->latitude = l;
 }
 
-double getLongitude(Aeroporto *a){
+double getLongitude(const Aeroporto *a){
     return(a->longitude);
 }
 
@@ -72,7 +81,7 @@ void setLongitude(Aeroporto *a, const double l){
     a->longitude = l;
 }
 
-char *getIcao(const Aeroporto *a){
+char* getIcao(const Aeroporto *a){
     return(strdup(a->icao));
 }
 
@@ -81,7 +90,7 @@ void setIcao(Aeroporto *a, const char *i){
     a->icao = strdup(i);
 }
 
-char *getType(const Aeroporto *a){
+char* getType(const Aeroporto *a){
     return(strdup(a->type));
 }
 
@@ -90,8 +99,8 @@ void setType(Aeroporto *a, const char *t){
     a->type = strdup(t);
 }
 
-void destroyAeroportos(Aeroporto *a){
-    if(!a) return;
+void destroyAeroporto(gpointer aeroporto){
+    Aeroporto *a = (Aeroporto*) aeroporto;
     free(a->code);
     free(a->name);
     free(a->city);
