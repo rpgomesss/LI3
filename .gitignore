@@ -53,3 +53,9 @@ dkms.conf
 
 # Ignore CSV files
 *.csv
+
+.vscode
+programa-principal
+programa-testes
+programa-interativo
+*.txt

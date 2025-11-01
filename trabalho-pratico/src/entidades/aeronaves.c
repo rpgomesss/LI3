@@ -1,6 +1,7 @@
 #include "../../include/entidades/aeronaves.h"
 
 #include <string.h>
+#include <stdlib.h>
 
 struct aeronave{
     int identifier;
@@ -13,6 +14,7 @@ struct aeronave{
 
 Aeronave *createAeronave(){
     Aeronave *a = malloc(sizeof(Aeronave));
+    return a;
 }
 
 int getIdentifier(const Aeronave *a){
