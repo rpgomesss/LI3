@@ -1,11 +1,11 @@
 #ifndef QUERIES_H
 #define QUERIES_H
 
-void query1 (char* code);
+char* query1 (char* code);
 
-void query2 (char* n, char* manufacturer);
+char* query2 (char* n, char* manufacturer);
 
-void query3 (char* initial_date, char* final_date);
+char* query3 (char* initial_date, char* final_date);
 
 void queries(char* file);
 

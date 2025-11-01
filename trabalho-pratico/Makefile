@@ -6,6 +6,7 @@ LDFLAGS = `pkg-config --libs glib-2.0` -lm
 # Pastas
 SRC_DIR = src
 OBJ_DIR = obj
+RESULTS_DIR = resultados
 
 # Cria pastas se não existirem
 $(shell mkdir -p $(OBJ_DIR))
@@ -63,6 +64,7 @@ run_interativo: programa-interativo
 # Limpeza
 clean:
 	rm -rf $(OBJ_DIR)
+	rm -f $(RESULTS_DIR)/*.txt
 
 # Limpeza total
 fclean: clean

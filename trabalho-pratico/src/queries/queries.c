@@ -6,7 +6,22 @@
 #define MAX_LINE 100
 #define MAX_ARGS 3
 
-static void processQueryLine(char *line, int lineNum) {
+void processOutput(char *output, int lineNum) {
+    char filePath[100];
+    snprintf(filePath, sizeof(filePath), "%s/command%d_output.txt", "resultados", lineNum);
+
+    FILE *fp = fopen(filePath, "w");
+    if (!fp) {
+        printf("Erro ao criar o ficheiro '%s'\n", filePath);
+        return;
+    }
+    if (output && strlen(output) > 0) {
+        fprintf(fp, "%s", output);
+    }
+    fclose(fp);
+}
+
+void processQueryLine(char *line, int lineNum) {
     if (!line || strlen(line) == 0) return;
     char *tokens[MAX_ARGS];
     int count = 0;
@@ -26,12 +41,12 @@ static void processQueryLine(char *line, int lineNum) {
                 fprintf(stderr, "Linha %d: query 1 inválida (esperado: '1 <code>')\n", lineNum);
                 return;
             }
-            query1(tokens[1]);
+            processOutput(query1(tokens[1]), lineNum);
             break;
 
         case 2:
-            if (count == 2) query2(tokens[1], NULL);
-            else if (count == 3) query2(tokens[1], tokens[2]);
+            if (count == 2) processOutput(query2(tokens[1], NULL), lineNum);
+            else if (count == 3) processOutput(query2(tokens[1], tokens[2]), lineNum);
             else fprintf(stderr, "Linha %d: query 2 inválida (esperado: '2 <N> [manufacturer]')\n", lineNum);
             break;
 
@@ -40,7 +55,7 @@ static void processQueryLine(char *line, int lineNum) {
                 fprintf(stderr, "Linha %d: query 3 inválida (esperado: '3 <data_inicial> <data_final>')\n", lineNum);
                 return;
             }
-            query3(tokens[1], tokens[2]);
+            processOutput(query3(tokens[1], tokens[2]), lineNum);
             break;
 
         default:

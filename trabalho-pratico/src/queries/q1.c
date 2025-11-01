@@ -1,5 +1,5 @@
 #include "queries.h"
 
-void query1 (char* code) { 
-    
+char* query1 (char* code) { 
+    return "";
 }
