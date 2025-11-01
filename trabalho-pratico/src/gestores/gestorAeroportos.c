@@ -66,7 +66,7 @@ void freeAtributosAeroporto(char **atributos) {
 }
 
 
-void destroyHashTable(GHashTable *t) {
+void destroyHashTable_Aeroporto(GHashTable *t) {
     g_hash_table_destroy(t);
 }
 

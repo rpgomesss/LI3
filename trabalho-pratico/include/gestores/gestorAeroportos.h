@@ -13,6 +13,7 @@ char **procuraHashTable_Aeroporto(GHashTable *t, const char *key);
 
 void freeAtributosAeroporto(char **atributos);
 
+void destroyHashTable_Aeroporto(GHashTable *t);
 
 
 
