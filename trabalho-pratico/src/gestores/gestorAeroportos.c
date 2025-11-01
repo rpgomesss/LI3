@@ -31,9 +31,40 @@ void insertHashTable_Aeroporto(GHashTable *t, char *code, char *name, char *city
     g_hash_table_insert(t,code,a);
 }
 
-gpointer procuraHashTable(GHashTable *t, char *key){
-    return g_hash_table_lookup(t,key);
+char **procuraHashTable_Aeroporto(GHashTable *t, const char *key) {
+    Aeroporto *a = g_hash_table_lookup(t, key);
+    if (!a) return NULL; // não encontrado
+
+    char **atributos = malloc(9 * sizeof(char *));
+    if (!atributos) return NULL;
+
+    char buffer[64];
+
+    atributos[0] = getCode(a);
+    atributos[1] = getName(a);
+    atributos[2] = getCity(a);
+    atributos[3] = getCountry(a);
+
+    snprintf(buffer, sizeof(buffer), "%.8f", getLatitude(a));
+    atributos[4] = buffer;
+
+    snprintf(buffer, sizeof(buffer), "%.8f", getLongitude(a));
+    atributos[5] = buffer;
+
+    atributos[6] = getIcao(a);
+    atributos[7] = getType(a);
+    atributos[8] = NULL;
+
+    return atributos;
 }
+
+void freeAtributosAeroporto(char **atributos) {
+    for (int i = 0; atributos[i] != NULL; i++) {
+        free(atributos[i]);
+    }
+    free(atributos);
+}
+
 
 void destroyHashTable(GHashTable *t) {
     g_hash_table_destroy(t);
