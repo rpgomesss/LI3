@@ -148,13 +148,13 @@ void insertFlight(FlightTable *t, Flight *f) {
     t->count++;
 }
 
-void* newFlight(FlightTable* t, char* id, Datetime departure, Datetime arrival,
-                  const char* origin, const char* destination,
-                  const char* aircraft, const char* airline,
-                  const char* tracking_url, Status status, int gate) {
+void newFlight(FlightTable* t, char* id, Datetime departure, Datetime arrival,
+                  char* origin, char* destination,
+                  char* aircraft, char* airline,
+                  char* tracking_url, Status status, int gate) {
 
     Flight* f = createFlight();
-    if (!f) return NULL;
+    if (!f) return;
     setFlight_id(f, id);
     setDeparture(f, departure);
     setArrival(f, arrival);

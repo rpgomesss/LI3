@@ -14,9 +14,9 @@ void destroyFlightTable(FlightTable *t);
 
 char** findFlightsBetween(FlightTable *t, Datetime start, Datetime end, size_t *outCount);
 
-void* newFlight(FlightTable* t, char* id, Datetime departure, Datetime arrival,
-                  const char* origin, const char* destination,
-                  const char* aircraft, const char* airline,
-                  const char* tracking_url, Status status, int gate);
+void newFlight(FlightTable* t, char* id, Datetime departure, Datetime arrival,
+                  char* origin, char* destination,
+                  char* aircraft, char* airline,
+                  char* tracking_url, Status status, int gate);
 
 #endif
