@@ -1,0 +1,170 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "gestores/gestorVoos.h" 
+
+typedef struct datetime {
+    int year;
+    int month;
+    int day;
+    int hour;
+    int minute;
+} Datetime;
+
+typedef enum status {
+    ON_TIME,
+    DELAYED,
+    CANCELLED
+} Status;
+
+typedef struct flight {
+    char flight_id[8];
+    Datetime departure;
+    Datetime actual_departure;
+    Datetime arrival;
+    Datetime actual_arrival;
+    int gate;
+    Status status;
+    char origin[4];
+    char destination[4];
+    char aircraft[9]; 
+    char* airline;
+    char* tracking_url;
+} Flight;
+
+typedef struct {
+    Datetime date;    
+    Flight **flights;  
+    size_t count;     
+    size_t capacity;   
+} DateRow;
+
+typedef struct flightTable {
+    DateRow *rows;     
+    size_t count;     
+    size_t capacity; 
+} FlightTable;
+
+
+FlightTable* createFlightTable() {
+    FlightTable *t = malloc(sizeof(FlightTable));
+    if (!t) return NULL;
+    t->count = 0;
+    t->capacity = 128;
+    t->rows = calloc(t->capacity, sizeof(DateRow));
+    return t;
+}
+
+void destroyFlightTable(FlightTable *t) {
+    if (!t) return;
+    for (size_t i = 0; i < t->count; i++) {
+        for (size_t j = 0; j < t->rows[i].count; j++) {
+            destroyFlight(t->rows[i].flights[j]);
+        }
+        free(t->rows[i].flights);
+    }
+    free(t->rows);
+    free(t);
+}
+
+int compareDates(Datetime a, Datetime b) {
+    if (a.year != b.year) return a.year - b.year;
+    if (a.month != b.month) return a.month - b.month;
+    return a.day - b.day;
+}
+
+int binarySearchDate(FlightTable *t, Datetime d) {
+    int left = 0, right = (int)t->count - 1;
+    while (left <= right) {
+        int mid = (left + right) / 2;
+        int cmp = compareDates(t->rows[mid].date, d);
+        if (cmp == 0) return mid;
+        if (cmp < 0) left = mid + 1;
+        else right = mid - 1;
+    }
+    return -left - 1; 
+}
+
+char** findFlightsBetween(FlightTable *t, Datetime start, Datetime end, size_t *outCount) {
+    if (!t || !outCount || t->count == 0) return NULL;
+    *outCount = 0;
+
+    int startIdx = binarySearchDate(t, start);
+    if (startIdx < 0) startIdx = -startIdx - 1;
+    int endIdx = binarySearchDate(t, end);
+    if (endIdx < 0) endIdx = -endIdx - 2;
+    if (startIdx > endIdx) return NULL;
+
+    size_t total = 0;
+    for (int i = startIdx; i <= endIdx; i++) {
+        total += t->rows[i].count;
+    }
+    if (total == 0) return NULL;
+    char **aircrafts = malloc(total * sizeof(char*));
+    if (!aircrafts) return NULL;
+
+    size_t idx = 0;
+    for (int i = startIdx; i <= endIdx; i++) {
+        for (size_t j = 0; j < t->rows[i].count; j++) {
+            Flight *f = t->rows[i].flights[j];
+            aircrafts[idx++] = strdup(f->aircraft);
+        }
+    }
+    *outCount = total;
+    return aircrafts;
+}
+
+void insertFlight(FlightTable *t, Flight *f) {
+    if (!t || !f ) return; 
+    if (f->status == CANCELLED) {
+        destroyFlight(f);
+        return;
+    }
+    Datetime d = f->departure;
+    int idx = binarySearchDate(t, d);
+
+    if (idx >= 0) {
+        DateRow *r = &t->rows[idx];
+        if (r->count == r->capacity) {
+            r->capacity *= 2;
+            r->flights = realloc(r->flights, r->capacity * sizeof(Flight*));
+        }
+        r->flights[r->count++] = f;
+        return;
+    }
+
+    idx = -idx - 1;
+    if (t->count == t->capacity) {
+        t->capacity *= 2;
+        t->rows = realloc(t->rows, t->capacity * sizeof(DateRow));
+    }
+    memmove(&t->rows[idx + 1], &t->rows[idx], (t->count - idx) * sizeof(DateRow));
+    DateRow *newRow = &t->rows[idx];
+    newRow->date = d;
+    newRow->capacity = 8;
+    newRow->count = 1;
+    newRow->flights = malloc(newRow->capacity * sizeof(Flight*));
+    newRow->flights[0] = f;
+    t->count++;
+}
+
+void newFlight(FlightTable* t, char* id, Datetime departure, Datetime arrival,
+                  char* origin, char* destination,
+                  char* aircraft, char* airline,
+                  char* tracking_url, Status status, int gate) {
+
+    Flight* f = createFlight();
+    if (!f) return;
+    setFlight_id(f, id);
+    setDeparture(f, departure);
+    setArrival(f, arrival);
+    setOrigin(f, origin);
+    setDestination(f, destination);
+    setAircraft(f, aircraft);
+    setAirline(f, (char*)airline);
+    setTracking_url(f, (char*)tracking_url);
+    setStatus(f, status);
+    setGate(f, gate);
+    
+    insertFlight(t, f);
+}
