@@ -1,0 +1,83 @@
+# Compilador e flags
+CC = gcc
+CFLAGS = -Wall -Wextra -Iinclude `pkg-config --cflags glib-2.0`
+LDFLAGS = `pkg-config --libs glib-2.0` -lm
+
+# Pastas
+SRC_DIR = src
+TEST_DIR = tests
+OBJ_DIR = obj
+RESULTS_DIR = resultados
+
+# Cria pastas se não existirem
+$(shell mkdir -p $(OBJ_DIR) $(RESULTS_DIR))
+
+# Executáveis
+EXECUTABLES = programa-principal programa-testes programa-interativo
+
+# Ficheiros fonte e objetos
+TEST_SRC_FILES := $(shell find $(TEST_DIR) -name '*.c')
+TEST_OBJ_FILES := $(patsubst $(TEST_DIR)/%.c,$(OBJ_DIR)/tests/%.o,$(TEST_SRC_FILES))
+SRC_FILES := $(shell find $(SRC_DIR) -name '*.c')
+OBJ_FILES := $(patsubst $(SRC_DIR)/%.c,$(OBJ_DIR)/%.o,$(SRC_FILES))
+
+# Main objects
+MAIN_PRINCIPAL = $(OBJ_DIR)/main.o
+MAIN_TESTES = $(OBJ_DIR)/tests/main_tests.o
+MAIN_INTERATIVO = $(OBJ_DIR)/main_interativo.o
+
+# Objetos comuns (todos exceto os mains)
+COMMON_OBJS = $(filter-out $(MAIN_PRINCIPAL) $(MAIN_TESTES) $(MAIN_INTERATIVO), $(OBJ_FILES))
+
+# Regra padrão
+all: programa-principal programa-testes # programa-interativo
+
+# Regras individuais
+principal: programa-principal
+testes: programa-testes
+interativo: programa-interativo
+
+# Compilação dos executáveis
+programa-principal: $(COMMON_OBJS) $(MAIN_PRINCIPAL)
+	$(CC) $(CFLAGS) $(COMMON_OBJS) $(MAIN_PRINCIPAL) $(LDFLAGS) -o $@
+
+programa-testes: $(COMMON_OBJS) $(MAIN_TESTES)
+	$(CC) $(CFLAGS) $(COMMON_OBJS) $(MAIN_TESTES) $(LDFLAGS) -o $@
+
+programa-interativo: $(COMMON_OBJS) $(MAIN_INTERATIVO)
+	$(CC) $(CFLAGS) $(COMMON_OBJS) $(MAIN_INTERATIVO) $(LDFLAGS) -o $@
+
+# Compilar objetos a partir dos .c
+# Para src/
+$(OBJ_DIR)/%.o: $(SRC_DIR)/%.c
+	mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+# Para tests/
+$(OBJ_DIR)/tests/%.o: $(TEST_DIR)/%.c
+	mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+# Run commands
+DATASET = ../../dataset-fase1/dataset-fase-1/sem_erros/
+QUERIES = src/queries/inputs_fase1.txt
+
+run: programa-principal
+	./programa-principal $(DATASET) $(QUERIES)
+
+runtestes: programa-testes
+	./programa-testes $(DATASET) $(QUERIES)
+
+runinterativo: programa-interativo
+	./programa-interativo $(DATASET) $(QUERIES)
+
+clean:
+	rm -rf $(OBJ_DIR)
+	rm -f $(RESULTS_DIR)/*.txt
+
+fclean: clean
+	rm -f $(EXECUTABLES)
+
+rebuild: fclean all
+
+.PHONY: all clean fclean rebuild principal testes interativo run run_testes run_interativo
