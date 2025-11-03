@@ -7,16 +7,16 @@
 
 GHashTable *createHashTable(){
     GHashTable *aeronaves = g_hash_table_new_full(
-        g_direct_hash,
-        g_direct_equal,
-        NULL,              
+        g_str_hash,
+        g_str_equal,
+        g_free,              
         destroyAeronave    
     );
 
     return aeronaves;
 }
 
-void insertHashTable(GHashTable *t, int identifier, char *manufacturer, char *model, int year, int capacity, int range){
+void insertHashTable(GHashTable *t, char *identifier, char *manufacturer, char *model, int year, int capacity, int range){
     Aeronave* a = createAeronave();
     setIdentifier(a, identifier);
     setManufacturer(a, manufacturer);
@@ -24,13 +24,13 @@ void insertHashTable(GHashTable *t, int identifier, char *manufacturer, char *mo
     setYear(a, year);
     setCapacity(a, capacity);
     setRange(a, range);
-    g_hash_table_insert(t, GINT_TO_POINTER(identifier), a);
+    g_hash_table_insert(t, identifier, a);
 }
 
-gpointer procuraHashTable(GHashTable *t, int key){
-    return g_hash_table_lookup(t, GINT_TO_POINTER(key));
+gpointer procuraHashTableAeronave(GHashTable *t, char *key){
+    return g_hash_table_lookup(t, key);
 }
 
-void destroyHashTable(GHashTable *t){
+void destroyHashTableAeronave(GHashTable *t){
     g_hash_table_destroy(t);
 }
