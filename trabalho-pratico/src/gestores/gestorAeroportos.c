@@ -31,40 +31,30 @@ void insertHashTable_Aeroporto(GHashTable *t, char *code, char *name, char *city
     g_hash_table_insert(t,code,a);
 }
 
-char **procuraHashTable_Aeroporto(GHashTable *t, const char *key) {
+char *procuraHashTable_Aeroporto(GHashTable *t, const char *key) {
     Aeroporto *a = g_hash_table_lookup(t, key);
     if (!a) return NULL; // não encontrado
 
-    char **atributos = malloc(9 * sizeof(char *));
+    // Buffers temporários para latitude e longitude
+    char lat[11], lon[12];
+    snprintf(lat, sizeof(lat), "%.8f", getLatitude(a));
+    snprintf(lon, sizeof(lon), "%.8f", getLongitude(a));
+
+    // Estimativa de tamanho da string final (segura)
+    size_t tamanho = strlen(getCode(a)) + strlen(getName(a)) + strlen(getCity(a)) +
+                     strlen(getCountry(a)) + strlen(lat) + strlen(lon) +
+                     strlen(getIcao(a)) + strlen(getType(a)) + 16; // vírgulas + margem
+
+    char *atributos = malloc(tamanho);
     if (!atributos) return NULL;
 
-    char buffer[64];
+    // Construir a linha CSV
+    snprintf(atributos, tamanho, "%s,%s,%s,%s,%s,%s,%s,%s",
+             getCode(a), getName(a), getCity(a), getCountry(a),
+             lat, lon, getIcao(a), getType(a));
 
-    atributos[0] = getCode(a);
-    atributos[1] = getName(a);
-    atributos[2] = getCity(a);
-    atributos[3] = getCountry(a);
-
-    snprintf(buffer, sizeof(buffer), "%.8f", getLatitude(a));
-    atributos[4] = buffer;
-
-    snprintf(buffer, sizeof(buffer), "%.8f", getLongitude(a));
-    atributos[5] = buffer;
-
-    atributos[6] = getIcao(a);
-    atributos[7] = getType(a);
-    atributos[8] = NULL;
-
-    return atributos;
+    return atributos; // o chamador deve libertar
 }
-
-void freeAtributosAeroporto(char **atributos) {
-    for (int i = 0; atributos[i] != NULL; i++) {
-        free(atributos[i]);
-    }
-    free(atributos);
-}
-
 
 void destroyHashTable_Aeroporto(GHashTable *t) {
     g_hash_table_destroy(t);
