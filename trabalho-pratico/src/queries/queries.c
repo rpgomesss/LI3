@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <glib.h>
 #include "queries.h"
 
 #define MAX_LINE 100
@@ -22,7 +23,7 @@ void processOutput(char *output, int lineNum) {
     fclose(fp);
 }
 
-void processQueryLine(char *line, int lineNum) {
+void processQueryLine(char *line, int lineNum, FlightTable* f, GHashTable* arprt, GHashTable* arnvs) {
     if (!line || strlen(line) == 0) return;
     char *tokens[MAX_ARGS];
     int count = 0;
@@ -42,12 +43,12 @@ void processQueryLine(char *line, int lineNum) {
                 fprintf(stderr, "Linha %d: query 1 inválida (esperado: '1 <code>')\n", lineNum);
                 return;
             }
-            processOutput(query1(tokens[1]), lineNum);
+            processOutput(query1(tokens[1], arprt), lineNum);
             break;
 
         case 2:
-            if (count == 2) processOutput(query2(tokens[1], NULL), lineNum);
-            else if (count == 3) processOutput(query2(tokens[1], tokens[2]), lineNum);
+            if (count == 2) processOutput(query2(tokens[1], NULL, f, arnvs), lineNum);
+            else if (count == 3) processOutput(query2(tokens[1], tokens[2], f, arnvs), lineNum);
             else fprintf(stderr, "Linha %d: query 2 inválida (esperado: '2 <N> [manufacturer]')\n", lineNum);
             break;
 
@@ -56,7 +57,7 @@ void processQueryLine(char *line, int lineNum) {
                 fprintf(stderr, "Linha %d: query 3 inválida (esperado: '3 <data_inicial> <data_final>')\n", lineNum);
                 return;
             }
-            processOutput(query3(tokens[1], tokens[2]), lineNum);
+            processOutput(query3(tokens[1], tokens[2], f, arprt), lineNum);
             break;
 
         default:
@@ -65,7 +66,7 @@ void processQueryLine(char *line, int lineNum) {
     }
 }
 
-void queries(char *file) {
+void queries(char *file, FlightTable* f, GHashTable* arprt, GHashTable* arnvs) {
     if (!file) {
         fprintf(stderr, "Erro: nome do ficheiro é NULL.\n");
         return;
@@ -83,7 +84,7 @@ void queries(char *file) {
         lineNum++;
         line[strcspn(line, "\n")] = '\0';
         if (strspn(line, " \t\r") == strlen(line)) continue;
-        processQueryLine(line, lineNum);
+        processQueryLine(line, lineNum, f, arprt, arnvs);
     }
 
     fclose(fp);

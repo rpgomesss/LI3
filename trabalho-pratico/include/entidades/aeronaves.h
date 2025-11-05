@@ -1,17 +1,19 @@
 #ifndef AERONAVES_H
 #define AERONAVES_H 
 
+#include <glib.h>
+
 typedef struct aeronave Aeronave;
 
 Aeronave *createAeronave();
 
-int getIdentifier(const Aeronave *a);
+char *getIdentifier(const Aeronave *a);
 
-void setIdentifier(Aeronave *a, const int i);
+void setIdentifier(Aeronave *a, const char *i);
 
-char *getManufactuer(const Aeronave *a);
+char *getManufacturer(const Aeronave *a);
 
-void setManufactuer(Aeronave *a, const char *m);
+void setManufacturer(Aeronave *a, const char *m);
 
 char *getModel(const Aeronave *a);
 
@@ -29,6 +31,6 @@ int getRange(const Aeronave *a);
 
 void setRange(Aeronave *a, const int r);
 
-void destroyAeronave(Aeronave *a);
+void destroyAeronave(gpointer aeronave);
 
 #endif

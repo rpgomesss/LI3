@@ -2,7 +2,15 @@
 #define GESTOR_AERONAVES_H 
 
 #include "../entidades/aeronaves.h"
+#include <glib.h>
 
-GHashTable* ler_csv_aeronaves(const char *filename);
+GHashTable *createHashTable();
+
+void insertHashTable(GHashTable *t, char* identifier, char *manufacturer, 
+                        char *model, int year, int capacity, int range);
+
+gpointer procuraHashTableAeronaves(GHashTable *t, char* key);
+
+void destroyHashTableAeronaves(GHashTable *t);
 
 #endif

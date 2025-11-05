@@ -1,3 +1,4 @@
+#include <glib.h>
 #include "queries.h"
 #include "include/gestores/gestorAeroportos.h"
 
