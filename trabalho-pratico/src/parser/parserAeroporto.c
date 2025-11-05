@@ -6,14 +6,18 @@
 #include <ctype.h>
 #include <glib.h>
 
-//tira as aspas no inicio e no fim de cada palavra
-char *tiraAspas(char *s) {
-    size_t len = strlen(s);
-    if (s[0] == '"' && s[len - 1] == '"') {
-        s[len - 1] = '\0';
-        s++;
+char *tiraAspas(char *str) {
+    size_t len = strlen(str);
+
+    if (len > 0 && str[0] == '"') {
+        // move tudo uma posição para a esquerda
+        memmove(str, str + 1, len);
+        len--;
     }
-    return s;
+    if (len > 0 && str[len - 1] == '"') {
+        str[len - 1] = '\0';
+    }
+    return str;
 }
 
 char *proximoCampoSeguro(char **contexto) {

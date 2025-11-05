@@ -59,7 +59,7 @@ $(OBJ_DIR)/tests/%.o: $(TEST_DIR)/%.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
 # Run commands
-DATASET = dataset-fase-1/sem_erros/
+DATASET = dataset-fase-1/com_erros/
 QUERIES = inputs_fase1.txt
 
 run: programa-principal
@@ -78,7 +78,7 @@ valgrind: programa-principal
 
 clean:
 	rm -rf $(OBJ_DIR)
-	rm -f $(RESULTS_DIR)/*.txt
+	rm -f $(RESULTS_DIR)/*.
 
 fclean: clean
 	rm -f $(EXECUTABLES)
