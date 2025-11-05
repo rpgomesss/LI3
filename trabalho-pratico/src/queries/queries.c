@@ -18,6 +18,7 @@ void processOutput(char *output, int lineNum) {
     if (output && strlen(output) > 0) {
         fprintf(fp, "%s", output);
     }
+    free(output);
     fclose(fp);
 }
 
