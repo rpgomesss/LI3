@@ -1,5 +1,6 @@
 #ifndef QUERIES_H
 #define QUERIES_H
+#include <glib.h>
 
 #include "gestores/gestorVoos.h"
 
