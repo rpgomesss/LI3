@@ -1,4 +1,4 @@
-#include "include/gestores/gestorAeroportos.h"
+#include "../../include/gestores/gestorAeroportos.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -17,15 +17,36 @@ char *tiraAspas(char *s) {
     return s;
 }
 
-//avanca para o proximo campo do ficheiro csv (ate à virgula)
-char *proximoCampo() {
-    char *atual = strtok(NULL, ",");
-    if (!atual) return NULL;
-    return strdup(tiraAspas(atual));
+char *proximoCampoSeguro(char **contexto) {
+    char *campo = strtok_r(NULL, ",", contexto);
+    if (!campo) return NULL;
+
+    // Se o campo começa com aspas mas não termina, junta até fechar
+    if (campo[0] == '"' && campo[strlen(campo) - 1] != '"') {
+        char buffer[512] = "";
+        strcat(buffer, campo);
+
+        while ((campo = strtok_r(NULL, ",", contexto))) {
+            strcat(buffer, ",");
+            strcat(buffer, campo);
+            if (campo[strlen(campo) - 1] == '"') break;
+        }
+
+        return strdup(tiraAspas(buffer));
+    }
+
+    return strdup(tiraAspas(campo));
 }
 
 int validaTipoAeroporto(const char *type){
-    char tiposValidos[] = {"small_airport", "medium_airport","large_airport", "heliport","seaplane_base"};
+    const char *tiposValidos[] = {
+        "small_airport",
+        "medium_airport",
+        "large_airport",
+        "heliport",
+        "seaplane_base"
+    };    
+    
     for (int i = 0; i < 5; i++){
         if (strcmp(type,tiposValidos[i]) == 0) return 1;
     }
@@ -72,37 +93,51 @@ int validaCode (const char *code){
 
 void parserAeroportos(GHashTable *t, const char *linha) {
     char *dup = strdup(linha);
-    char *atual = strtok(dup, ",");
-    if (!atual) {
-        free(dup);
-        return;
+    char *contexto = NULL;
+
+    char *token = strtok_r(dup, ",", &contexto);
+    if (!token) { free(dup); return; }
+
+    char *code = strdup(tiraAspas(token));
+    char *name = proximoCampoSeguro(&contexto);
+    char *city = proximoCampoSeguro(&contexto);
+    char *country = proximoCampoSeguro(&contexto);
+    char *latitudeStr = proximoCampoSeguro(&contexto);
+    char *longitudeStr = proximoCampoSeguro(&contexto);
+    char *icao = proximoCampoSeguro(&contexto);
+    char *type = proximoCampoSeguro(&contexto);
+
+    double latitude = atof(latitudeStr);
+    double longitude = atof(longitudeStr);
+
+    // ---- Validações ----
+    int valido = 1;
+
+    if (!validaCode(code)) valido = 0;
+    if (!validaTipoAeroporto(type)) valido = 0;
+    if (!validaLatitudeLongitude(latitudeStr, latitude, longitudeStr, longitude)) valido = 0;
+
+    // ---- Se inválido, guardar no ficheiro de erros ----
+    if (!valido) {
+        FILE *err = fopen("resultados/airports_errors.csv", "a");
+        if (err) {
+            fprintf(err, "%s\n", linha);
+            fclose(err);
+        } else {
+            perror("Erro ao abrir airports_errors.csv");
+        }
+    } else {
+        // ---- Inserir na hash table ----
+        insertHashTable_Aeroporto(t, code, name, city, country, latitude, longitude, icao, type);
     }
-
-    // Campos esperados: code,name,city,country,latitude,longitude,icao,type
-    char *code = strdup(tiraAspas(atual));
-    char *name = proximoCampo();
-    char *city = proximoCampo();
-    char *country = proximoCampo();
-
-    atual = strtok(NULL, ",");
-    double latitude = 0.0;
-    if (atual) latitude = atof(tiraAspas(atual));
-
-    atual = strtok(NULL, ",");
-    double longitude = 0.0;
-    if (atual) longitude = atof(tiraAspas(atual));
-
-    char *icao = proximoCampo();
-    char *type = proximoCampo();
-
-    // Inserir na hash table
-    insertHashTable_Aeroporto(t, code, name, city, country, latitude, longitude, icao, type);
 
     // Libertar memória auxiliar
     free(code);
     free(name);
     free(city);
     free(country);
+    free(latitudeStr);
+    free(longitudeStr);
     free(icao);
     free(type);
     free(dup);
