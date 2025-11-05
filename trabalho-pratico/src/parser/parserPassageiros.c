@@ -96,7 +96,7 @@ int verificaGender(const char *gender){
     return 1;
 }
 
-void parserAeroportos(const char *linha) {
+void parserPassageiros(const char *linha) {
     char *dup = strdup(linha);
     char *contexto = NULL;
 
@@ -134,7 +134,7 @@ void parserAeroportos(const char *linha) {
     free(photo);
 }
 
-void lerCSV_Aeroportos(const char *ficheiro) {
+void lerCSV_Passageiros(const char *ficheiro) {
     FILE *f = fopen(ficheiro, "r");
     if (!f) {
         perror("Erro ao abrir ficheiro");
@@ -150,7 +150,7 @@ void lerCSV_Aeroportos(const char *ficheiro) {
     // Ler linha a linha
     while (getline(&linha, &len, f) != -1) {
         linha[strcspn(linha, "\n")] = '\0'; // remover \n
-        parserAeroportos(linha);
+        parserPassageiros(linha);
     }
 
     free(linha);
