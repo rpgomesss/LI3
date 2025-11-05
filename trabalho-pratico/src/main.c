@@ -20,6 +20,10 @@ int main(int argc, char** argv) {
     parser(dataset_path, f, arprt, arnvs);
     queries(queries_file, f, arprt, arnvs);
 
+    destroyFlightTable(f);
+    destroyHashTableAeronaves(arnvs);
+    destroyHashTable(arprt);
+
   } else {
     printf("Invalid number of arguments\n");
     return 1;
