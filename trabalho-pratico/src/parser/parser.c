@@ -6,7 +6,7 @@
 
 void addErrorsFile(char* name, char* line) {
     char path[100];
-    sprintf(path, "resultados/%s.txt", name);
+    sprintf(path, "resultados/%s", name);
 
     FILE *file = fopen(path, "a");
     if (!file) {
@@ -37,16 +37,16 @@ void parser(char *dataset_path, FlightTable* f, GHashTable* arprt, GHashTable* a
             lerCSV_Flights(f, full_path);
         } 
         else if (strcmp(entry->d_name, "passengers.csv") == 0) {
-            //lerCSV_Passengers(full_path);
+            //lerCSV_Passageiros(full_path);
         } 
         else if (strcmp(entry->d_name, "reservations.csv") == 0) {
             //lerCSV_Reservations(full_path);
         } 
         else if (strcmp(entry->d_name, "airports.csv") == 0) {
-            //lerCSV_Airports(arprt, full_path);
+            lerCSV_Aeroportos(arprt, full_path);
         } 
         else if (strcmp(entry->d_name, "aircrafts.csv") == 0) {
-            //lerCSV_Airplanes(arnvs, full_path);
+            //lerCSV_Aeronaves(arnvs, full_path);
         } 
         else {
             printf("Aviso: ficheiro %s não reconhecido, ignorado.\n", entry->d_name);

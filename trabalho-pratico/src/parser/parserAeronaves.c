@@ -5,16 +5,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-//tira as aspas no inicio e no fim de cada palavra
-char *tiraAspas(char *s) {
-    size_t len = strlen(s);
-    if (s[0] == '"' && s[len - 1] == '"') {
-        s[len - 1] = '\0';
-        s++;
-    }
-    return s;
-}
-
 //avanca para o proximo campo do ficheiro csv (ate à virgula)
 char *proximoCampo() {
     char *atual = strtok(NULL, ",");
@@ -67,7 +57,7 @@ void parserAeronaves(GHashTable *t, const char *linha) {
     }
     
     if(verifica) insertHashTable(t, identifier, manufacturer, model, year, capacity, range);
-    else ;// addErrorsFile (aircrafts_errors.csv, linha);
+    else addErrorsFile ("aircrafts_errors.csv", linha);
 
     free(identifier);
     free(manufacturer);

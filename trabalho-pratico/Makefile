@@ -1,6 +1,6 @@
 # Compilador e flags
 CC = gcc
-CFLAGS = -Wall -Wextra -Iinclude `pkg-config --cflags glib-2.0`
+CFLAGS = -Wall -Wextra -Iinclude  -g `pkg-config --cflags glib-2.0`
 LDFLAGS = `pkg-config --libs glib-2.0` -lm
 
 # Pastas
@@ -70,6 +70,11 @@ runtestes: programa-testes
 
 runinterativo: programa-interativo
 	./programa-interativo $(DATASET) $(QUERIES)
+
+valgrind: programa-principal
+	valgrind --leak-check=full --show-leak-kinds=all \
+	         --track-origins=yes --verbose \
+	         ./programa-principal $(DATASET) $(QUERIES)
 
 clean:
 	rm -rf $(OBJ_DIR)

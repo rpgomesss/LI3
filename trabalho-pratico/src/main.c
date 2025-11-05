@@ -22,7 +22,7 @@ int main(int argc, char** argv) {
 
     destroyFlightTable(f);
     destroyHashTableAeronaves(arnvs);
-    destroyHashTable(arprt);
+    destroyHashTable_Aeroporto(arprt);
 
   } else {
     printf("Invalid number of arguments\n");

@@ -1,7 +1,7 @@
 #include <glib.h>
 #include "queries.h"
-#include "include/gestores/gestorAeroportos.h"
+#include "gestores/gestorAeroportos.h"
 
-char* query1 (GHashTable *t, char* code) { 
+char* query1 (char* code, GHashTable *t) { 
     return procuraHashTable_Aeroporto(t,code);
 }

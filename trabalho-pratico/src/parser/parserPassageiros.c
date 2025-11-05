@@ -6,38 +6,6 @@
 #include <ctype.h>
 #include <glib.h>
 
-
-//tira as aspas no inicio e no fim de cada palavra
-char *tiraAspas(char *s) {
-    size_t len = strlen(s);
-    if (s[0] == '"' && s[len - 1] == '"') {
-        s[len - 1] = '\0';
-        s++;
-    }
-    return s;
-}
-
-char *proximoCampoSeguro(char **contexto) {
-    char *campo = strtok_r(NULL, ",", contexto);
-    if (!campo) return NULL;
-
-    // Se o campo começa com aspas mas não termina, junta até fechar
-    if (campo[0] == '"' && campo[strlen(campo) - 1] != '"') {
-        char buffer[512] = "";
-        strcat(buffer, campo);
-
-        while ((campo = strtok_r(NULL, ",", contexto))) {
-            strcat(buffer, ",");
-            strcat(buffer, campo);
-            if (campo[strlen(campo) - 1] == '"') break;
-        }
-
-        return strdup(tiraAspas(buffer));
-    }
-
-    return strdup(tiraAspas(campo));
-}
-
 int verificaEmail(const char *email) {
     if (email == NULL) return 0;
 
@@ -120,7 +88,7 @@ void parserPassageiros(const char *linha) {
     if (!verificaDocumentNumber(documentNumber)) valido = 0;
     if (!verificaGender(gender)) valido = 0;
 
-    if (!valido) //errorsFile(ficheiro,linha);
+    if (!valido) addErrorsFile("passengers_errors.csv",linha);
 
     free(documentNumber);
     free(firstName);

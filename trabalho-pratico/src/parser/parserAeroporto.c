@@ -6,7 +6,6 @@
 #include <ctype.h>
 #include <glib.h>
 
-
 //tira as aspas no inicio e no fim de cada palavra
 char *tiraAspas(char *s) {
     size_t len = strlen(s);

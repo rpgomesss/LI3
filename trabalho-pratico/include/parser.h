@@ -6,6 +6,14 @@
 
 void lerCSV_Flights(FlightTable *t, char* ficheiro);
 
+void lerCSV_Aeronaves(GHashTable *t, const char *ficheiro);
+
+void lerCSV_Aeroportos(GHashTable *t, const char *ficheiro);
+
+char *tiraAspas(char *s);
+
+char *proximoCampoSeguro(char **contexto);
+
 void parser(char *dataset_path, FlightTable* f, GHashTable* arprt, GHashTable* arnvs) ;
 
 #endif

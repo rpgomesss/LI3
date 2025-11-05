@@ -7,12 +7,11 @@
 GHashTable *createHashTable_Aeroporto();
 
 void insertHashTable_Aeroporto(GHashTable *t, char *code, char *name, char *city, 
-char *country, double latitude, double longitude, char *icao, char *type);
+                        char *country, double latitude, double longitude, 
+                        char *icao, char *type);
 
 char *procuraHashTable_Aeroporto(GHashTable *t, const char *key);
 
 void destroyHashTable_Aeroporto(GHashTable *t);
-
-
 
 #endif
