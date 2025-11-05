@@ -27,10 +27,10 @@ void insertHashTable(GHashTable *t, char *identifier, char *manufacturer, char *
     g_hash_table_insert(t, identifier, a);
 }
 
-gpointer procuraHashTableAeronave(GHashTable *t, char *key){
+gpointer procuraHashTableAeronaves(GHashTable *t, char *key){
     return g_hash_table_lookup(t, key);
 }
 
-void destroyHashTableAeronave(GHashTable *t){
+void destroyHashTableAeronaves(GHashTable *t){
     g_hash_table_destroy(t);
 }

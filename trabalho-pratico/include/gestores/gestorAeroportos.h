@@ -11,10 +11,6 @@ char *country, double latitude, double longitude, char *icao, char *type);
 
 gpointer procuraHashTable(GHashTable *t, char *key);
 
-
-
-
-
-
+void destroyHashTable(GHashTable *t);
 
 #endif
