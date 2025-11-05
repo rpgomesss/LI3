@@ -1,12 +1,14 @@
 #ifndef QUERIES_H
 #define QUERIES_H
 
-char* query1 (char* code);
+#include "gestores/gestorVoos.h"
 
-char* query2 (char* n, char* manufacturer);
+char* query1 (char* code, GHashTable* arprt) ;
 
-char* query3 (char* initial_date, char* final_date);
+char* query2 (char* n, char* manufacturer, FlightTable* f, GHashTable* arnvs);
 
-void queries(char* file);
+char* query3 (char* initial_date, char* final_date, FlightTable* f, GHashTable* arprt);
+
+void queries(char *file, FlightTable* f, GHashTable* arprt, GHashTable* arnvs) ;
 
 #endif 

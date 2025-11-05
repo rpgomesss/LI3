@@ -59,8 +59,8 @@ $(OBJ_DIR)/tests/%.o: $(TEST_DIR)/%.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
 # Run commands
-DATASET = ../../dataset-fase1/dataset-fase-1/sem_erros/
-QUERIES = src/queries/inputs_fase1.txt
+DATASET = dataset-fase-1/sem_erros/
+QUERIES = inputs_fase1.txt
 
 run: programa-principal
 	./programa-principal $(DATASET) $(QUERIES)

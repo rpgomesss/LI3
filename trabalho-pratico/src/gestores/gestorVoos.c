@@ -155,16 +155,18 @@ void newFlight(FlightTable* t, char* id, Datetime departure, Datetime arrival,
 
     Flight* f = createFlight();
     if (!f) return;
-    setFlight_id(f, id);
+
+    setFlight_id(f, id ? id : "");
     setDeparture(f, departure);
     setArrival(f, arrival);
-    setOrigin(f, origin);
-    setDestination(f, destination);
-    setAircraft(f, aircraft);
-    setAirline(f, (char*)airline);
-    setTracking_url(f, (char*)tracking_url);
+    setOrigin(f, origin ? origin : "");
+    setDestination(f, destination ? destination : "");
+    setAircraft(f, aircraft ? aircraft : "");
+    setAirline(f, airline ? airline : "");
+    setTracking_url(f, tracking_url ? tracking_url : "");
     setStatus(f, status);
     setGate(f, gate);
     
     insertFlight(t, f);
 }
+
