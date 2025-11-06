@@ -60,7 +60,7 @@ int verificaDocumentNumber(const char *documentNumber){
 int verificaGender(const char *gender){
     int len = strlen(gender);
     if(len > 1) return 0;
-    if(gender[0] != 'M' || gender[0] != 'F' || gender[0] != 'O') return 0;
+    if(gender[0] != 'M' && gender[0] != 'F' && gender[0] != 'O') return 0;
     return 1;
 }
 
@@ -100,6 +100,7 @@ void parserPassageiros(const char *linha) {
     free(phone);
     free(address);
     free(photo);
+    free(dup);
 }
 
 void lerCSV_Passageiros(const char *ficheiro) {

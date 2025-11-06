@@ -56,15 +56,21 @@ void parserAeronaves(GHashTable *t, const char *linha) {
         range = atoi(tiraAspas(atual));
     }
 
-    if (verifica)
+    if (verifica){
         insertHashTable(t, identifier, manufacturer, model, year, capacity, range);
-    else
+
+        free(manufacturer);
+        free(model);
+        free(dup);
+    }
+    else{
         addErrorsFile("aircrafts_errors.csv", linha);
 
-    //free(identifier);
-    free(manufacturer);
-    free(model);
-    free(dup);
+        free(identifier);
+        free(manufacturer);
+        free(model);
+        free(dup);
+    }
 }
 
 void lerCSV_Aeronaves(GHashTable *t, const char *ficheiro) {

@@ -78,7 +78,7 @@ valgrind: programa-principal
 
 clean:
 	rm -rf $(OBJ_DIR)
-	rm -f $(RESULTS_DIR)/*.
+	rm -f $(RESULTS_DIR)/*
 
 fclean: clean
 	rm -f $(EXECUTABLES)
