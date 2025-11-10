@@ -14,6 +14,8 @@ char *tiraAspas(char *s);
 
 char *proximoCampoSeguro(char **contexto);
 
+char *proximoCampo(char **saveptr);
+
 void parser(char *dataset_path, FlightTable* f, GHashTable* arprt, GHashTable* arnvs) ;
 
 #endif

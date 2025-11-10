@@ -51,6 +51,7 @@ int verificaEmail(const char *email) {
 
 int verificaDocumentNumber(const char *documentNumber){
     int len = strlen(documentNumber);
+    if (len != 9) return 0;
     for(int i = 0 ; i < len ; i++){
         if(!isdigit(documentNumber[i])) return 0;
         if(documentNumber[i] == ' ') return 0;
@@ -62,6 +63,42 @@ int verificaGender(const char *gender){
     int len = strlen(gender);
     if(len > 1) return 0;
     if(gender[0] != 'M' && gender[0] != 'F' && gender[0] != 'O') return 0;
+    return 1;
+}
+
+char *proximoCampoData(char **saveptr) {
+    char *atual = strtok_r(NULL, "-", saveptr);
+    if (!atual) return NULL;
+    return strdup((atual));
+}
+
+int verificaDob(const char *dob){
+    int i, len = strlen(dob);
+    if (len != 10) return 0;
+    for (i = 0; i < 10; i++) {
+        if (i == 4 || i == 7) {
+            if (dob[i] != '-') return 0;
+        } else if (!isdigit(dob[i])) {
+            return 0;
+        }
+    }
+    char *dup = strdup(dob);
+    char *contexto = NULL;
+
+    char *token = strtok_r(dup, "-", &contexto);
+
+    char *ano = strdup(token);
+    char *mes = proximoCampoData(&contexto);
+    char *dia = proximoCampoData(&contexto);
+
+    if(strlen(ano) != 4 || atoi(ano) > 2025) return 0;
+    if(strlen(mes) != 2 || atoi(mes) > 12 || mes == "00") return 0;
+    if(strlen(dia) != 2 || atoi(dia) > 31 || dia == "00") return 0;
+
+    free(ano);
+    free(mes);
+    free(dia);
+    
     return 1;
 }
 
@@ -88,6 +125,7 @@ void parserPassageiros(const char *linha) {
     if (!verificaEmail(email)) valido = 0;
     if (!verificaDocumentNumber(documentNumber)) valido = 0;
     if (!verificaGender(gender)) valido = 0;
+    if (!verificaDob(dob)) valido = 0;
 
     if (!valido) addErrorsFile("passengers_errors.csv",linha);
 
