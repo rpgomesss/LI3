@@ -14,7 +14,7 @@ char *proximoCampo(char **saveptr) {
 
 int verificaAno(char *ano) {
     int tamanho = strlen(ano);
-    if (tamanho > 4) return 0;
+    if (tamanho =! 4 ) return 0;
     else if (atoi(ano) > 2025) return 0;
     for (int i = 0; i < tamanho; i++) {
         if (ano[i] < '0' || ano[i] > '9') return 0;

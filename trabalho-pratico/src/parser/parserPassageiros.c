@@ -53,6 +53,7 @@ int verificaDocumentNumber(const char *documentNumber){
     int len = strlen(documentNumber);
     for(int i = 0 ; i < len ; i++){
         if(!isdigit(documentNumber[i])) return 0;
+        if(documentNumber[i] == ' ') return 0;
     }
     return 1;
 }
