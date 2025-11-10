@@ -56,7 +56,7 @@ char *procuraHashTable_Aeroporto(GHashTable *t, const char *key) {
     if (!atributos) return NULL;
 
     // Construir a linha CSV
-    snprintf(atributos, tamanho, "%s,%s,%s,%s,%s,%s",
+    snprintf(atributos, tamanho, "%s,%s,%s,%s,%s",
              code, name , city, country,
              /* lat, lon, icao */ type);
 
