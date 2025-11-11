@@ -1,6 +1,6 @@
 # Compilador e flags
 CC = gcc
-CFLAGS = -Wall -Wextra -Iinclude  -g `pkg-config --cflags glib-2.0`
+CFLAGS = -Wall -Wextra -Iinclude -g `pkg-config --cflags glib-2.0`
 LDFLAGS = `pkg-config --libs glib-2.0` -lm
 
 # Pastas
@@ -16,10 +16,11 @@ $(shell mkdir -p $(OBJ_DIR) $(RESULTS_DIR))
 EXECUTABLES = programa-principal programa-testes programa-interativo
 
 # Ficheiros fonte e objetos
-TEST_SRC_FILES := $(shell find $(TEST_DIR) -name '*.c')
-TEST_OBJ_FILES := $(patsubst $(TEST_DIR)/%.c,$(OBJ_DIR)/tests/%.o,$(TEST_SRC_FILES))
 SRC_FILES := $(shell find $(SRC_DIR) -name '*.c')
 OBJ_FILES := $(patsubst $(SRC_DIR)/%.c,$(OBJ_DIR)/%.o,$(SRC_FILES))
+
+TEST_SRC_FILES := $(shell find $(TEST_DIR) -name '*.c')
+TEST_OBJ_FILES := $(patsubst $(TEST_DIR)/%.c,$(OBJ_DIR)/tests/%.o,$(TEST_SRC_FILES))
 
 # Main objects
 MAIN_PRINCIPAL = $(OBJ_DIR)/main.o
@@ -27,7 +28,7 @@ MAIN_TESTES = $(OBJ_DIR)/tests/main_tests.o
 MAIN_INTERATIVO = $(OBJ_DIR)/main_interativo.o
 
 # Objetos comuns (todos exceto os mains)
-COMMON_OBJS = $(filter-out $(MAIN_PRINCIPAL) $(MAIN_TESTES) $(MAIN_INTERATIVO), $(OBJ_FILES))
+COMMON_OBJS = $(filter-out $(MAIN_PRINCIPAL) $(MAIN_INTERATIVO), $(OBJ_FILES))
 
 # Regra padrão
 all: programa-principal programa-testes # programa-interativo
@@ -41,8 +42,8 @@ interativo: programa-interativo
 programa-principal: $(COMMON_OBJS) $(MAIN_PRINCIPAL)
 	$(CC) $(CFLAGS) $(COMMON_OBJS) $(MAIN_PRINCIPAL) $(LDFLAGS) -o $@
 
-programa-testes: $(COMMON_OBJS) $(MAIN_TESTES)
-	$(CC) $(CFLAGS) $(COMMON_OBJS) $(MAIN_TESTES) $(LDFLAGS) -o $@
+programa-testes: $(COMMON_OBJS) $(TEST_OBJ_FILES)
+	$(CC) $(CFLAGS) $(COMMON_OBJS) $(TEST_OBJ_FILES) $(LDFLAGS) -o $@
 
 programa-interativo: $(COMMON_OBJS) $(MAIN_INTERATIVO)
 	$(CC) $(CFLAGS) $(COMMON_OBJS) $(MAIN_INTERATIVO) $(LDFLAGS) -o $@
@@ -59,14 +60,15 @@ $(OBJ_DIR)/tests/%.o: $(TEST_DIR)/%.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
 # Run commands
-DATASET = dataset-fase-1/sem_erros/
+DATASET = dataset-fase-1/com_erros/
 QUERIES = inputs_fase1.txt
+EXPECTED = resultados-esperados
 
 run: programa-principal
 	./programa-principal $(DATASET) $(QUERIES)
 
 runtestes: programa-testes
-	./programa-testes $(DATASET) $(QUERIES)
+	./programa-testes $(DATASET) $(QUERIES) $(EXPECTED)
 
 runinterativo: programa-interativo
 	./programa-interativo $(DATASET) $(QUERIES)
@@ -85,4 +87,4 @@ fclean: clean
 
 rebuild: fclean all
 
-.PHONY: all clean fclean rebuild principal testes interativo run run_testes run_interativo
+.PHONY: all clean fclean rebuild principal testes interativo run runtestes runinterativo
