@@ -4,6 +4,8 @@
 
 #include "gestores/gestorVoos.h"
 
+void processOutput(char *output, int lineNum, int deveLiberar);
+
 char* query1 (char* code, GHashTable* arprt) ;
 
 char* query2 (char* n, char* manufacturer, FlightTable* f, GHashTable* arnvs);
