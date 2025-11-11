@@ -16,6 +16,8 @@ char *proximoCampoSeguro(char **contexto);
 
 char *proximoCampo(char **saveptr);
 
+int verificaDocumentNumber(const char *documentNumber);
+
 void parser(char *dataset_path, FlightTable* f, GHashTable* arprt, GHashTable* arnvs) ;
 
 #endif

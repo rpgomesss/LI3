@@ -95,6 +95,7 @@ int verificaDob(const char *dob){
     if(strlen(mes) != 2 || atoi(mes) > 12 || mes == "00") return 0;
     if(strlen(dia) != 2 || atoi(dia) > 31 || dia == "00") return 0;
 
+    free(dup);
     free(ano);
     free(mes);
     free(dia);

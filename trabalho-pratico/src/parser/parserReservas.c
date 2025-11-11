@@ -1,4 +1,4 @@
-/* #include "../../include/parser.h"
+#include "../../include/parser.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -6,57 +6,74 @@
 #include <ctype.h>
 #include <glib.h>
 
-//tira as aspas no inicio e no fim de cada palavra
-char *tiraAspas(char *s) {
-    size_t len = strlen(s);
-    if (s[0] == '"' && s[len - 1] == '"') {
-        s[len - 1] = '\0';
-        s++;
-    }
-    return s;
+int verificaP(char *flightsIds){
+    int len = strlen(flightsIds);
+    if(flightsIds[0] != '[' || flightsIds[len-1] != ']') return 0;
+    return 1;
 }
 
-char *tiraParenteses(char *s){
-    size_t len = strlen(s);
-    if (s[0] == '[' && s[len - 1] == ']') {
-        s[len - 1] = '\0';
-        s++;
+char *tiraP(char *str) {
+    size_t len = strlen(str);
+
+    if (len > 0 && str[0] == '[') {
+        // move tudo uma posição para a esquerda
+        memmove(str, str + 1, len);
+        len--;
     }
-    len--;
-    if (s[0] == "'" && s[len - 1] == "'") {
-        s[len - 1] = '\0';
-        s++;
+    if (len > 0 && str[len - 1] == ']') {
+        str[len - 1] = '\0';
     }
-    return s;
+    return str;
 }
 
-int verificaFlightID(const char *id) {
-    if (strlen(id) != 7) return 0;
-    if (!isupper(id[0]) || !isupper(id[1])) return 0;
-    for (int i = 2; i < 7; i++)
+int verificaFlightId(const char *id) {
+    if (strlen(id) != 9) return 0;
+    if (!isupper(id[1]) || !isupper(id[2])) return 0;
+    for (int i = 3; i < 8; i++)
         if (!isdigit(id[i])) return 0;
     return 1;
 }
 
-char *proximoCampoSeguro(char **contexto) {
-    char *campo = strtok_r(NULL, ",", contexto);
-    if (!campo) return NULL;
+int verificaFlightsIds(char *flightsIds) {
 
-    // Se o campo começa com aspas mas não termina, junta até fechar
-    if (campo[0] == '"' && campo[strlen(campo) - 1] != '"') {
-        char buffer[512] = "";
-        strcat(buffer, campo);
+if (strchr(flightsIds, ',') == NULL) return verificaFlightId(flightsIds);
 
-        while ((campo = strtok_r(NULL, ",", contexto))) {
-            strcat(buffer, ",");
-            strcat(buffer, campo);
-            if (campo[strlen(campo) - 1] == '"') break;
+    char *dup = strdup(flightsIds);
+    char *contexto = NULL;
+
+    char *token = strtok_r(dup, ",", &contexto);
+    if (!token) { free(dup); return 0; }
+    
+
+    while(token){
+
+/*         while (*token == "'") token++;
+        char *end = token + strlen(token) - 1;
+        while (end > token && *end == "'") {
+            *end = '\0';
+            end--;
+        } */
+    
+        if(verificaFlightId(token)) token = strtok_r(NULL, ",", &contexto);
+
+        else {
+            free(dup);
+            return 0;
         }
+    }    
 
-        return strdup(tiraAspas(buffer));
+    free(dup);
+    return 1;
+}
+
+int verificaReservationId(const char *reservationId){
+    int i, len = strlen(reservationId);
+    if(len > 10) return  0;
+    if(reservationId[0] != 'R') return 0;
+    for(i=1; i<len ;i++){
+        if(!isdigit(reservationId[i])) return 0;
     }
-
-    return strdup(tiraAspas(campo));
+    return 1;
 }
 
 void parserReservas(const char *linha) {
@@ -77,25 +94,28 @@ void parserReservas(const char *linha) {
 
     int valido = 1;
 
-    if (!verificaEmail(email)) valido = 0;
+    if(verificaP(flightsIds)){
+            if (!verificaFlightsIds(tiraP(flightsIds))) valido = 0;
+    }
+    else valido = 0;
+
+    if (!verificaReservationId(reservationId)) valido = 0;
     if (!verificaDocumentNumber(documentNumber)) valido = 0;
-    if (!verificaGender(gender)) valido = 0;
 
-    if (!valido) //errorsFile(ficheiro,linha);
+    if (!valido) addErrorsFile("reservations_errors.csv",linha);
 
+    free(reservationId);
+    free(flightsIds);
     free(documentNumber);
-    free(firstName);
-    free(lastName);
-    free(dob);
-    free(nationality);
-    free(gender);
-    free(email);
-    free(phone);
-    free(address);
-    free(photo);
+    free(seat);
+    free(price);
+    free(extraLuggage);
+    free(priorityBoarding);
+    free(qrCode);
+    free(dup);
 }
 
-void lerCSV_Passageiros(const char *ficheiro) {
+void lerCSV_Reservations(const char *ficheiro) {
     FILE *f = fopen(ficheiro, "r");
     if (!f) {
         perror("Erro ao abrir ficheiro");
@@ -111,9 +131,9 @@ void lerCSV_Passageiros(const char *ficheiro) {
     // Ler linha a linha
     while (getline(&linha, &len, f) != -1) {
         linha[strcspn(linha, "\n")] = '\0'; // remover \n
-        parserPassageiros(linha);
+        parserReservas(linha);
     }
 
     free(linha);
     fclose(f);
-} */
+}

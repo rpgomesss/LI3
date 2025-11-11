@@ -40,12 +40,15 @@ void parser(char *dataset_path, FlightTable* f, GHashTable* arprt, GHashTable* a
             lerCSV_Passageiros(full_path);
         } 
         else if (strcmp(entry->d_name, "reservations.csv") == 0) {
-            //lerCSV_Reservations(full_path);
+            printf("ola");
+            lerCSV_Reservations(full_path);
         } 
         else if (strcmp(entry->d_name, "airports.csv") == 0) {
             lerCSV_Aeroportos(arprt, full_path);
         } 
         else if (strcmp(entry->d_name, "aircrafts.csv") == 0) {
+            printf("ola");
+
             lerCSV_Aeronaves(arnvs, full_path);
         } 
         else {
