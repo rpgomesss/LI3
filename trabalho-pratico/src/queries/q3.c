@@ -48,7 +48,7 @@ char* mostFrequentString(char **arr, size_t* c) {
     g_hash_table_iter_init(&iter, freq);
     while (g_hash_table_iter_next(&iter, &key, &value)) {
         int countVal = *(int *)value;
-        if (countVal > maxCount) {
+        if (countVal > maxCount || (countVal == maxCount && mostFrequent && strcmp((char *)key, mostFrequent) < 0)) {
             maxCount = countVal;
             mostFrequent = key;
         }
