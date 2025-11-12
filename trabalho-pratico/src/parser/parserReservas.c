@@ -54,12 +54,15 @@ if (strchr(flightsIds, ',') == NULL) return verificaFlightId(flightsIds);
             end--;
         } */
     
-        if(verificaFlightId(token)) token = strtok_r(NULL, ",", &contexto);
-
+        if(verificaFlightId(token)){
+            token = strtok_r(NULL, ",", &contexto);
+        }
         else {
             free(dup);
             return 0;
         }
+        if(token!=NULL)
+        token ++;
     }    
 
     free(dup);
