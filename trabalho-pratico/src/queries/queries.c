@@ -7,27 +7,22 @@
 #define MAX_LINE 100
 #define MAX_ARGS 3
 
-void processOutput(char *output, int lineNum, int deveLiberar) {
+void processOutput(char *output, int lineNum) {
     char filePath[100];
     snprintf(filePath, sizeof(filePath), "%s/command%d_output.txt", "resultados", lineNum);
 
     FILE *fp = fopen(filePath, "w");
     if (!fp) {
         printf("Erro ao criar o ficheiro '%s'\n", filePath);
-        if (deveLiberar && output) free(output);
+        if (output) free(output);
         return;
     }
 
-    if (output && strlen(output) > 0)
-        fprintf(fp, "%s", output);
-    else
-        fprintf(fp, "\n");
-
+    if (output && strlen(output) > 0) fprintf(fp, "%s\n", output);
+    else fprintf(fp, "\n");
     fclose(fp);
-
-    if (deveLiberar && output) free(output);  
+    if (output) free(output);  
 }
-
 
 void processQueryLine(char *line, int lineNum, FlightTable* f, GHashTable* arprt, GHashTable* arnvs) {
     if (!line || strlen(line) == 0) return;
@@ -49,12 +44,12 @@ void processQueryLine(char *line, int lineNum, FlightTable* f, GHashTable* arprt
                 fprintf(stderr, "Linha %d: query 1 inválida (esperado: '1 <code>')\n", lineNum);
                 return;
             }
-            processOutput(query1(tokens[1], arprt), lineNum,1);
+            processOutput(query1(tokens[1], arprt), lineNum);
             break;
 
         case 2:
-            if (count == 2) processOutput(query2(tokens[1], NULL, f, arnvs), lineNum,0);
-            else if (count == 3) processOutput(query2(tokens[1], tokens[2], f, arnvs), lineNum,0);
+            if (count == 2) processOutput(query2(tokens[1], NULL, f, arnvs), lineNum);
+            else if (count == 3) processOutput(query2(tokens[1], tokens[2], f, arnvs), lineNum);
             else fprintf(stderr, "Linha %d: query 2 inválida (esperado: '2 <N> [manufacturer]')\n", lineNum);
             break;
 
@@ -63,7 +58,7 @@ void processQueryLine(char *line, int lineNum, FlightTable* f, GHashTable* arprt
                 fprintf(stderr, "Linha %d: query 3 inválida (esperado: '3 <data_inicial> <data_final>')\n", lineNum);
                 return;
             }
-            processOutput(query3(tokens[1], tokens[2], f, arprt), lineNum,0);
+            processOutput(query3(tokens[1], tokens[2], f, arprt), lineNum);
             break;
 
         default:

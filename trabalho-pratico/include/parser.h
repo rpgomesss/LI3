@@ -10,6 +10,8 @@ void lerCSV_Aeronaves(GHashTable *t, const char *ficheiro);
 
 void lerCSV_Aeroportos(GHashTable *t, const char *ficheiro);
 
+void lerCSV_Passageiros(const char *ficheiro);
+
 char *tiraAspas(char *s);
 
 char *proximoCampoSeguro(char **contexto);

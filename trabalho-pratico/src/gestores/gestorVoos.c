@@ -39,12 +39,18 @@ typedef struct {
     size_t capacity;   
 } DateRow;
 
+typedef struct AircraftCount {
+    char *aircraft;
+    int count;
+} AircraftCount;
+
 typedef struct flightTable {
     DateRow *rows;     
     size_t count;     
     size_t capacity; 
+    AircraftCount *aircrafts; 
+    size_t aircraft_count;
 } FlightTable;
-
 
 FlightTable* createFlightTable() {
     FlightTable *t = malloc(sizeof(FlightTable));
@@ -52,19 +58,91 @@ FlightTable* createFlightTable() {
     t->count = 0;
     t->capacity = 128;
     t->rows = calloc(t->capacity, sizeof(DateRow));
+    t->aircrafts = NULL; 
+    t->aircraft_count = 0;
     return t;
 }
 
 void destroyFlightTable(FlightTable *t) {
     if (!t) return;
+
     for (size_t i = 0; i < t->count; i++) {
         for (size_t j = 0; j < t->rows[i].count; j++) {
             destroyFlight(t->rows[i].flights[j]);
         }
         free(t->rows[i].flights);
     }
+
+    if (t->aircrafts) {
+        for (size_t i = 0; i < t->aircraft_count; i++)
+            free(t->aircrafts[i].aircraft);
+        free(t->aircrafts);
+    }
+
     free(t->rows);
     free(t);
+}
+
+void addAircrafts(FlightTable *t, char **codes, int *counts, int n) { 
+    if (!t || n <= 0 || !codes || !counts) return;
+
+    if (t->aircrafts) {
+        for (size_t i = 0; i < t->aircraft_count; i++)
+            free(t->aircrafts[i].aircraft);
+        free(t->aircrafts);
+    }
+
+    t->aircrafts = malloc(n * sizeof(AircraftCount));
+    t->aircraft_count = n;
+
+    for (int i = 0; i < n; i++) {
+        t->aircrafts[i].aircraft = strdup(codes[i]);
+        t->aircrafts[i].count = counts[i];
+    }
+}
+
+AircraftCount* getAircrafts(FlightTable *t, size_t *outCount) {
+    if (!t || !outCount || t->aircraft_count == 0) {
+        if (outCount) *outCount = 0;
+        return NULL;
+    }
+
+    *outCount = t->aircraft_count;
+    AircraftCount *copy = malloc(t->aircraft_count * sizeof(AircraftCount));
+    if (!copy) {
+        *outCount = 0;
+        return NULL;
+    }
+
+    for (size_t i = 0; i < t->aircraft_count; i++) {
+        copy[i].aircraft = strdup(t->aircrafts[i].aircraft);
+        copy[i].count = t->aircrafts[i].count;
+    }
+
+    return copy;
+}
+
+AircraftCount* getFirstAircrafts(FlightTable *t, int n, size_t *outCount) {
+    if (!t || !outCount || n <= 0 || t->aircraft_count == 0) {
+        if (outCount) *outCount = 0;
+        return NULL;
+    }
+
+    if ((size_t)n > t->aircraft_count) n = (int)t->aircraft_count;
+
+    *outCount = n;
+    AircraftCount *copy = malloc(n * sizeof(AircraftCount));
+    if (!copy) {
+        *outCount = 0;
+        return NULL;
+    }
+
+    for (int i = 0; i < n; i++) {
+        copy[i].aircraft = strdup(t->aircrafts[i].aircraft);
+        copy[i].count = t->aircrafts[i].count;
+    }
+
+    return copy;
 }
 
 int compareDates(Datetime a, Datetime b) {
@@ -93,25 +171,25 @@ char** findFlightsBetween(FlightTable *t, Datetime start, Datetime end, size_t *
     if (startIdx < 0) startIdx = -startIdx - 1;
     int endIdx = binarySearchDate(t, end);
     if (endIdx < 0) endIdx = -endIdx - 2;
-    if (startIdx > endIdx) return NULL;
-
+    if (startIdx > endIdx) {
+        return NULL;
+    }
     size_t total = 0;
     for (int i = startIdx; i <= endIdx; i++) {
         total += t->rows[i].count;
     }
     if (total == 0) return NULL;
-    char **aircrafts = malloc(total * sizeof(char*));
-    if (!aircrafts) return NULL;
-
+    char **airports = malloc(total * sizeof(char*));
+    if (!airports) return NULL;
     size_t idx = 0;
     for (int i = startIdx; i <= endIdx; i++) {
         for (size_t j = 0; j < t->rows[i].count; j++) {
             Flight *f = t->rows[i].flights[j];
-            aircrafts[idx++] = strdup(f->aircraft);
+            airports[idx++] = strdup(f->origin);
         }
     }
     *outCount = total;
-    return aircrafts;
+    return airports;
 }
 
 void insertFlight(FlightTable *t, Flight *f) {
@@ -120,7 +198,7 @@ void insertFlight(FlightTable *t, Flight *f) {
         destroyFlight(f);
         return;
     }
-    Datetime d = f->departure;
+    Datetime d = f->actual_departure;
     int idx = binarySearchDate(t, d);
 
     if (idx >= 0) {
@@ -148,7 +226,7 @@ void insertFlight(FlightTable *t, Flight *f) {
     t->count++;
 }
 
-void newFlight(FlightTable* t, char* id, Datetime departure, Datetime arrival,
+void newFlight(FlightTable* t, char* id, Datetime actual_departure, Datetime arrival,
                   char* origin, char* destination,
                   char* aircraft, char* airline,
                   char* tracking_url, Status status, int gate) {
@@ -157,7 +235,7 @@ void newFlight(FlightTable* t, char* id, Datetime departure, Datetime arrival,
     if (!f) return;
 
     setFlight_id(f, id ? id : "");
-    setDeparture(f, departure);
+    setActual_departure(f, actual_departure);
     setArrival(f, arrival);
     setOrigin(f, origin ? origin : "");
     setDestination(f, destination ? destination : "");

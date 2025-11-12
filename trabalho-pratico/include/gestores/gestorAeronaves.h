@@ -11,6 +11,10 @@ void insertHashTable(GHashTable *t, char* identifier, char *manufacturer,
 
 gpointer procuraHashTableAeronaves(GHashTable *t, char* key);
 
+char* getAircraftString(GHashTable *t, char *code);
+
+char* getManufacturerFromHash(GHashTable *arnvs, char *code);
+
 void destroyHashTableAeronaves(GHashTable *t);
 
 #endif

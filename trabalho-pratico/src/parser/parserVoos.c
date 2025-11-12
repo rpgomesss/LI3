@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <glib.h>
 #include "parser.h"
+#include "gestores/gestorVoos.h"
 
 typedef struct datetime {
     int year;
@@ -18,8 +19,92 @@ typedef enum status {
     CANCELLED
 } Status;
 
-int valida (){
-    return 0;
+typedef struct AircraftCount {
+    char *aircraft;
+    int count;
+} AircraftCount;
+
+typedef struct {
+    Datetime date;    
+    Flight **flights;  
+    size_t count;     
+    size_t capacity;   
+} DateRow;
+
+typedef struct flightTable {
+    DateRow *rows;     
+    size_t count;     
+    size_t capacity; 
+    AircraftCount *aircrafts; 
+    size_t aircraft_count;
+} FlightTable;
+
+// Atualiza a hash table com a contagem de aeronaves
+void incrementAircraftCount(GHashTable *ht, const char *aircraft) {
+    if (!ht || !aircraft) return;
+
+    gpointer value = g_hash_table_lookup(ht, aircraft);
+    if (!value) {
+        int *count = malloc(sizeof(int));
+        *count = 1;
+        g_hash_table_insert(ht, strdup(aircraft), count);
+    } else {
+        int *count = (int*)value;
+        (*count)++;
+    }
+}
+
+// Converte hash table em AircraftCount array e ordena
+int cmpAircraftCount(const void *a, const void *b) {
+    const AircraftCount *aa = (const AircraftCount *)a;
+    const AircraftCount *bb = (const AircraftCount *)b;
+
+    if (aa->count != bb->count)
+        return bb->count - aa->count; 
+
+    return strcmp(aa->aircraft, bb->aircraft); 
+}
+
+void fillAircraftCounts(FlightTable *table, GHashTable *ht) {
+    if (!table || !ht) return;
+
+    size_t n = g_hash_table_size(ht);
+    AircraftCount *arr = malloc(n * sizeof(AircraftCount));
+    if (!arr) return;
+
+    GHashTableIter iter;
+    gpointer key, value;
+    size_t i = 0;
+    g_hash_table_iter_init(&iter, ht);
+    while (g_hash_table_iter_next(&iter, &key, &value)) {
+        arr[i].aircraft = strdup((char*)key);
+        arr[i].count = *(int*)value;
+        i++;
+    }
+
+    qsort(arr, n, sizeof(AircraftCount), cmpAircraftCount);
+
+    if (table->aircrafts) {
+        for (size_t j = 0; j < table->aircraft_count; j++)
+            free(table->aircrafts[j].aircraft);
+        free(table->aircrafts);
+    }
+
+    table->aircrafts = arr;
+    table->aircraft_count = n;
+}
+
+// Função auxiliar para dar free da hash table temporária
+void freeAircraftCountHash(GHashTable *ht) {
+    if (!ht) return;
+    GHashTableIter iter;
+    gpointer key, value;
+    g_hash_table_iter_init(&iter, ht);
+    while (g_hash_table_iter_next(&iter, &key, &value)) {
+        free(key);
+        free(value);
+    }
+    g_hash_table_destroy(ht);
 }
 
 Datetime parseDatetime(const char *str) {
@@ -86,7 +171,7 @@ int splitCSV(char *line, char *fields[], int maxFields) {
     return i;
 }
 
-void parserFlight(FlightTable *table, char *line) {
+void parserFlight(FlightTable *table, char *line, GHashTable *ht) {
     line[strcspn(line, "\r\n")] = 0;
 
     char *fields[12];
@@ -110,11 +195,14 @@ void parserFlight(FlightTable *table, char *line) {
     char *airline = fields[10];
     char *tracking_url = fields[11];
 
-    Datetime departure = parseDatetime(departure_str);
+    Datetime actual_departure = parseDatetime(actual_departure_str);
     Datetime arrival = parseDatetime(arrival_str);
 
-    newFlight(table, id, departure, arrival, origin, destination,
+    if (status != CANCELLED) {
+        newFlight(table, id, actual_departure, arrival, origin, destination,
               aircraft, airline, tracking_url, status, gate);
+        incrementAircraftCount(ht, aircraft);
+    }
 }
 
 void lerCSV_Flights(FlightTable *t, char* ficheiro) {
@@ -124,13 +212,16 @@ void lerCSV_Flights(FlightTable *t, char* ficheiro) {
         return;
     }
 
+    GHashTable *ht = g_hash_table_new(g_str_hash, g_str_equal);
     char *linha = NULL;
     size_t len = 0;
     getline(&linha, &len, f);
     while (getline(&linha, &len, f) != -1) {
         linha[strcspn(linha, "\n")] = '\0'; 
-        parserFlight(t,linha);
+        parserFlight(t,linha, ht);
     }
 
+    fillAircraftCounts(t, ht);
+    freeAircraftCountHash(ht);
     free(linha);
 }

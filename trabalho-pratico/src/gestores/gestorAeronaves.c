@@ -27,8 +27,38 @@ void insertHashTable(GHashTable *t, char *identifier, char *manufacturer, char *
     g_hash_table_insert(t, identifier, a);
 }
 
+char* getAircraftString(GHashTable *t, char *code) {
+    if (!t || !code) return NULL;
+
+    Aeronave *a = g_hash_table_lookup(t, code);
+    if (!a) return NULL; 
+
+    char *identifier = getIdentifier(a);
+    char *manufacturer = getManufacturer(a);
+    char *model = getModel(a); 
+
+    if (!identifier || !manufacturer || !model)
+        return NULL;
+
+    size_t len = strlen(identifier) + strlen(manufacturer) + strlen(model) + 3;
+    char *result = malloc(len);
+    if (!result) return NULL;
+
+    snprintf(result, len, "%s,%s,%s", identifier, manufacturer, model);
+    free(identifier);
+    free(manufacturer);
+    free(model);
+    return result; 
+}
+
 gpointer procuraHashTableAeronaves(GHashTable *t, char *key){
     return g_hash_table_lookup(t, key);
+}
+
+char* getManufacturerFromHash(GHashTable *arnvs, char *code) {
+    gpointer ptr = procuraHashTableAeronaves(arnvs, (char*)code);
+    if (!ptr) return NULL;
+    return getManufacturer(ptr); 
 }
 
 void destroyHashTableAeronaves(GHashTable *t){
