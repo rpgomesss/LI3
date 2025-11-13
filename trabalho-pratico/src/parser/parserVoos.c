@@ -37,6 +37,7 @@ typedef struct flightTable {
     size_t capacity; 
     AircraftCount *aircrafts; 
     size_t aircraft_count;
+    GHashTable *flightIndex;
 } FlightTable;
 
 // Atualiza a hash table com a contagem de aeronaves
@@ -173,6 +174,7 @@ int splitCSV(char *line, char *fields[], int maxFields) {
 
 void parserFlight(FlightTable *table, char *line, GHashTable *ht) {
     line[strcspn(line, "\r\n")] = 0;
+    char *linhaOriginal = strdup(line);
 
     char *fields[12];
     int count = splitCSV(line, fields, 12);
@@ -197,12 +199,14 @@ void parserFlight(FlightTable *table, char *line, GHashTable *ht) {
 
     Datetime actual_departure = parseDatetime(actual_departure_str);
     Datetime arrival = parseDatetime(arrival_str);
-
-    if (status != CANCELLED) {
-        newFlight(table, id, actual_departure, arrival, origin, destination,
-              aircraft, airline, tracking_url, status, gate);
+    
+    if(verificaVoos(id, departure_str, actual_departure_str, fields[3], actual_arrival_str, origin, destination, fields[6])){
+        newFlight(table, id, actual_departure, arrival, origin, destination, aircraft, airline, tracking_url, status, gate);
         incrementAircraftCount(ht, aircraft);
     }
+    else addErrorsFile("flights_errors.csv",linhaOriginal);
+
+    free(linhaOriginal);
 }
 
 void lerCSV_Flights(FlightTable *t, char* ficheiro) {

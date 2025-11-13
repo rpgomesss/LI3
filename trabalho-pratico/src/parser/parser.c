@@ -18,9 +18,10 @@ void addErrorsFile(char* name, char* line) {
     fclose(file);
 }
 
-void parser(char *dataset_path, FlightTable* f, GHashTable* arprt, GHashTable* arnvs) {
+void parser(char *dataset_path, FlightTable* f, GHashTable* arprt, GHashTable* arnvs, GHashTable *passageiros) {
     DIR *dir;
     struct dirent *entry;
+    char reservations_path[100] = ""; 
 
     if ((dir = opendir(dataset_path)) == NULL) {
         perror("Erro ao abrir diretoria do dataset");
@@ -37,10 +38,7 @@ void parser(char *dataset_path, FlightTable* f, GHashTable* arprt, GHashTable* a
             lerCSV_Flights(f, full_path);
         } 
         else if (strcmp(entry->d_name, "passengers.csv") == 0) {
-            lerCSV_Passageiros(full_path);
-        } 
-        else if (strcmp(entry->d_name, "reservations.csv") == 0) {
-            lerCSV_Reservations(full_path);
+            lerCSV_Passageiros(full_path, passageiros);
         } 
         else if (strcmp(entry->d_name, "airports.csv") == 0) {
             lerCSV_Aeroportos(arprt, full_path);
@@ -48,10 +46,18 @@ void parser(char *dataset_path, FlightTable* f, GHashTable* arprt, GHashTable* a
         else if (strcmp(entry->d_name, "aircrafts.csv") == 0) {
             lerCSV_Aeronaves(arnvs, full_path);
         } 
+        else if (strcmp(entry->d_name, "reservations.csv") == 0) {
+            strcpy(reservations_path, full_path);
+        } 
         else {
             printf("Aviso: ficheiro %s não reconhecido, ignorado.\n", entry->d_name);
         }
     }
 
+    if (strlen(reservations_path) > 0) {
+        lerCSV_Reservations(reservations_path, passageiros, f);
+    } else {
+        fprintf(stderr, "Aviso: reservations.csv não encontrado no dataset.\n");
+    }
     closedir(dir);
 }

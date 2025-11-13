@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <glib.h>
 #include "gestores/gestorVoos.h" 
 
 typedef struct datetime {
@@ -50,7 +51,21 @@ typedef struct flightTable {
     size_t capacity; 
     AircraftCount *aircrafts; 
     size_t aircraft_count;
+    GHashTable *flightIndex;
 } FlightTable;
+
+typedef struct {
+    char *origin;
+    char *destination;
+} FlightInfo;
+
+void destroyFlightInfo(gpointer data) {
+    if (!data) return;
+    FlightInfo *fi = (FlightInfo*) data;
+    free(fi->origin);
+    free(fi->destination);
+    free(fi);
+}
 
 FlightTable* createFlightTable() {
     FlightTable *t = malloc(sizeof(FlightTable));
@@ -60,6 +75,7 @@ FlightTable* createFlightTable() {
     t->rows = calloc(t->capacity, sizeof(DateRow));
     t->aircrafts = NULL; 
     t->aircraft_count = 0;
+    t->flightIndex = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, destroyFlightInfo);
     return t;
 }
 
@@ -78,6 +94,7 @@ void destroyFlightTable(FlightTable *t) {
             free(t->aircrafts[i].aircraft);
         free(t->aircrafts);
     }
+    if (t->flightIndex) g_hash_table_destroy(t->flightIndex);
 
     free(t->rows);
     free(t);
@@ -194,6 +211,14 @@ char** findFlightsBetween(FlightTable *t, Datetime start, Datetime end, size_t *
 
 void insertFlight(FlightTable *t, Flight *f) {
     if (!t || !f ) return; 
+
+        // guardar hash table
+    FlightInfo *info = malloc(sizeof(FlightInfo));
+    info->origin = strdup(f->origin); // memory leaks
+    info->destination = strdup(f->destination); // memory leaks
+    g_hash_table_insert(t->flightIndex, strdup(f->flight_id), info);
+
+
     if (f->status == CANCELLED) {
         destroyFlight(f);
         return;
@@ -224,6 +249,21 @@ void insertFlight(FlightTable *t, Flight *f) {
     newRow->flights = malloc(newRow->capacity * sizeof(Flight*));
     newRow->flights[0] = f;
     t->count++;
+}
+
+int existeVoo(FlightTable *t, char *flight_id) {
+    return g_hash_table_contains(t->flightIndex, flight_id);
+}
+
+FlightInfo* getFlightInfo(FlightTable *t, char *flight_id) {
+    return g_hash_table_lookup(t->flightIndex, flight_id);
+}
+
+int voosConectados(FlightTable *t, char *id1, char *id2) {
+    FlightInfo *f1 = getFlightInfo(t, id1);
+    FlightInfo *f2 = getFlightInfo(t, id2);
+    if (!f1 || !f2) return 0;
+    return strcmp(f1->destination, f2->origin) == 0;
 }
 
 void newFlight(FlightTable* t, char* id, Datetime actual_departure, Datetime arrival,

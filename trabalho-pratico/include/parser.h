@@ -10,7 +10,9 @@ void lerCSV_Aeronaves(GHashTable *t, const char *ficheiro);
 
 void lerCSV_Aeroportos(GHashTable *t, const char *ficheiro);
 
-void lerCSV_Passageiros(const char *ficheiro);
+void lerCSV_Passageiros(const char *ficheiro, GHashTable *passageiros);
+
+void lerCSV_Reservations(const char *ficheiro, GHashTable *passageiros, FlightTable *voos);
 
 char *tiraAspas(char *s);
 
@@ -20,7 +22,14 @@ char *proximoCampo(char **saveptr);
 
 int verificaDocumentNumber(const char *documentNumber);
 
-void parser(char *dataset_path, FlightTable* f, GHashTable* arprt, GHashTable* arnvs) ;
+int verificaFlightId(const char *id);
+
+void parser(char *dataset_path, FlightTable* f, GHashTable* arprt, GHashTable* arnvs, GHashTable *passageiros);
+
+void addErrorsFile(char* name, char* line);
+
+int verificaVoos(const char *id, const char *departure, const char *actualDeparture,
+                 const char *arrival, const char *actualArrival, const char *origin,
+                 const char *destination, const char *status);
 
 #endif
-

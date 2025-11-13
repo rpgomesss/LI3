@@ -1,4 +1,5 @@
 #include "../../include/parser.h"
+#include "../../include/gestores/gestorPassageiros.h" 
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -26,7 +27,7 @@ char *tiraP(char *str) {
     return str;
 }
 
-int verificaFlightId(const char *id) {
+/* int verificaFlightId(const char *id) {
     if (strlen(id) != 9) return 0;
     if (!isupper(id[1]) || !isupper(id[2])) return 0;
     for (int i = 3; i < 8; i++)
@@ -35,39 +36,32 @@ int verificaFlightId(const char *id) {
 }
 
 int verificaFlightsIds(char *flightsIds) {
-
-if (strchr(flightsIds, ',') == NULL) return verificaFlightId(flightsIds);
-
-    char *dup = strdup(flightsIds);
-    char *contexto = NULL;
-
-    char *token = strtok_r(dup, ",", &contexto);
-    if (!token) { free(dup); return 0; }
+    if (strchr(flightsIds, ',') == NULL) return verificaFlightId(flightsIds);
     
-
-    while(token){
-
-/*         while (*token == "'") token++;
-        char *end = token + strlen(token) - 1;
-        while (end > token && *end == "'") {
-            *end = '\0';
-            end--;
-        } */
+        char *dup = strdup(flightsIds);
+        char *contexto = NULL;
     
-        if(verificaFlightId(token)){
-            token = strtok_r(NULL, ",", &contexto);
+        char *token = strtok_r(dup, ",", &contexto);
+    
+        for(int i=0 ; i < 2 && token ; i++){
+        
+            if(verificaFlightId(token)){
+                token = strtok_r(NULL, ",", &contexto);
+            }
+            else {
+                free(dup);
+                return 0;
+            }
+            if(token!=NULL)
+            token ++;
         }
-        else {
+        if(token != NULL){
             free(dup);
             return 0;
         }
-        if(token!=NULL)
-        token ++;
-    }    
-
-    free(dup);
-    return 1;
-}
+        free(dup);
+        return 1;
+} */
 
 int verificaReservationId(const char *reservationId){
     int i, len = strlen(reservationId);
@@ -79,7 +73,71 @@ int verificaReservationId(const char *reservationId){
     return 1;
 }
 
-void parserReservas(const char *linha) {
+int verificaDocumentNumberReservas(char *documentNumber, GHashTable *passageiros){
+    int len = strlen(documentNumber);
+    if (len != 9) return 0;
+    for(int i = 0 ; i < len ; i++){
+        if(!isdigit(documentNumber[i])) return 0;
+        if(documentNumber[i] == ' ') return 0;
+    }
+    if(!existePassageiro(passageiros,documentNumber)) return 0;
+
+    return 1;
+}
+
+char *tiraPlicas(char *str) {
+    size_t len = strlen(str);
+    if (len > 0 && str[0] == '\'') {
+        memmove(str, str + 1, len);
+        len--;
+    }
+    if (len > 0 && str[len - 1] == '\'') {
+        str[len - 1] = '\0';
+    }
+    return str;
+}
+
+int verificaFlightsExistemEConectam(FlightTable *voos, char *flightsIds) {
+    char *ids = tiraP(flightsIds);
+    char *dup = strdup(ids);
+    char *contexto = NULL;
+    char *token = strtok_r(dup, ",", &contexto);
+
+    char *id1 = NULL, *id2 = NULL;
+    int count = 0;
+
+    while (token) {
+        g_strstrip(token);
+        tiraPlicas(token);  
+        if (count == 0)
+            id1 = strdup(token);
+        else if (count == 1)
+            id2 = strdup(token);
+        else { 
+            free(dup);
+            free(id1);
+            free(id2);
+            return 0;
+        }
+        count++;
+        token = strtok_r(NULL, ",", &contexto);
+    }
+
+    int valido = 1;
+    if (count == 1) {
+        if (!existeVoo(voos, id1)) valido = 0;
+    } else if (count == 2) {
+        if (!existeVoo(voos, id1) || !existeVoo(voos, id2) ||
+            !voosConectados(voos, id1, id2)) valido = 0;
+    } else valido = 0;
+
+    free(dup);
+    free(id1);
+    free(id2);
+    return valido;
+}
+
+void parserReservas(const char *linha, GHashTable *passageiros, FlightTable *voos) {
     char *dup = strdup(linha);
     char *contexto = NULL;
 
@@ -97,15 +155,17 @@ void parserReservas(const char *linha) {
 
     int valido = 1;
 
-    if(verificaP(flightsIds)){
-            if (!verificaFlightsIds(tiraP(flightsIds))) valido = 0;
-    }
-    else valido = 0;
+    //if(verificaP(flightsIds)){
+    //        if (!verificaFlightsIds(tiraP(flightsIds))) valido = 0;
+    //}
+    //else valido = 0;
+    //if (verificaP(flightsIds)) {
+    //} else valido = 0; 
 
+    if (!verificaFlightsExistemEConectam(voos, flightsIds)) valido = 0; 
     if (!verificaReservationId(reservationId)) valido = 0;
-    if (!verificaDocumentNumber(documentNumber)) valido = 0;
-
-    if (!valido) addErrorsFile("reservations_errors.csv",linha);
+    if (!verificaDocumentNumberReservas(documentNumber, passageiros)) valido = 0;
+    if (!valido) addErrorsFile("reservations_errors.csv",linha); 
 
     free(reservationId);
     free(flightsIds);
@@ -118,7 +178,7 @@ void parserReservas(const char *linha) {
     free(dup);
 }
 
-void lerCSV_Reservations(const char *ficheiro) {
+void lerCSV_Reservations(const char *ficheiro, GHashTable *passageiros, FlightTable *voos) {
     FILE *f = fopen(ficheiro, "r");
     if (!f) {
         perror("Erro ao abrir ficheiro");
@@ -134,7 +194,7 @@ void lerCSV_Reservations(const char *ficheiro) {
     // Ler linha a linha
     while (getline(&linha, &len, f) != -1) {
         linha[strcspn(linha, "\n")] = '\0'; // remover \n
-        parserReservas(linha);
+        parserReservas(linha, passageiros, voos);
     }
 
     free(linha);

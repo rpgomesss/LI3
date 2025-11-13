@@ -24,7 +24,7 @@ void insertHashTable(GHashTable *t, char *identifier, char *manufacturer, char *
     setYear(a, year);
     setCapacity(a, capacity);
     setRange(a, range);
-    g_hash_table_insert(t, identifier, a);
+    g_hash_table_insert(t, strdup(identifier), a);
 }
 
 char* getAircraftString(GHashTable *t, char *code) {

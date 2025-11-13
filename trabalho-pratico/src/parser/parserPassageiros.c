@@ -1,4 +1,5 @@
 #include "../../include/parser.h"
+#include "../../include/gestores/gestorPassageiros.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -103,7 +104,7 @@ int verificaDob(const char *dob){
     return 1;
 }
 
-void parserPassageiros(const char *linha) {
+void parserPassageiros(const char *linha, GHashTable *passageiros) {
     char *dup = strdup(linha);
     char *contexto = NULL;
 
@@ -129,6 +130,9 @@ void parserPassageiros(const char *linha) {
     if (!verificaDob(dob)) valido = 0;
 
     if (!valido) addErrorsFile("passengers_errors.csv",linha);
+    else{
+        adicionaPassageiro(passageiros, documentNumber);
+    }
 
     free(documentNumber);
     free(firstName);
@@ -143,7 +147,7 @@ void parserPassageiros(const char *linha) {
     free(dup);
 }
 
-void lerCSV_Passageiros(const char *ficheiro) {
+void lerCSV_Passageiros(const char *ficheiro, GHashTable *passageiros) {
     FILE *f = fopen(ficheiro, "r");
     if (!f) {
         perror("Erro ao abrir ficheiro");
@@ -159,7 +163,7 @@ void lerCSV_Passageiros(const char *ficheiro) {
     // Ler linha a linha
     while (getline(&linha, &len, f) != -1) {
         linha[strcspn(linha, "\n")] = '\0'; // remover \n
-        parserPassageiros(linha);
+        parserPassageiros(linha, passageiros);
     }
 
     free(linha);

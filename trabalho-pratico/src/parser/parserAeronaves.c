@@ -59,6 +59,7 @@ void parserAeronaves(GHashTable *t, const char *linha) {
     if (verifica){
         insertHashTable(t, identifier, manufacturer, model, year, capacity, range);
 
+        free(identifier);
         free(manufacturer);
         free(model);
         free(dup);

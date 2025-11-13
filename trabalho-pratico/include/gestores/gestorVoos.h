@@ -26,4 +26,8 @@ AircraftCount* getAircrafts(FlightTable *t, size_t *outCount);
 
 AircraftCount* getFirstAircrafts(FlightTable *t, int n, size_t *outCount);
 
+int existeVoo(FlightTable *t, char *flight_id);
+
+int voosConectados(FlightTable *t, char *id1, char *id2) ;
+
 #endif
