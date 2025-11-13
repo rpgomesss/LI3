@@ -202,7 +202,7 @@ void parserFlight(FlightTable *table, char *line, GHashTable *ht, GHashTable *ar
     
     if(verificaVoos(id, departure_str, actual_departure_str, fields[3], actual_arrival_str, origin, destination, fields[6], aircraft, arnvs)){
         newFlight(table, id, actual_departure, arrival, origin, destination, aircraft, airline, tracking_url, status, gate);
-        incrementAircraftCount(ht, aircraft);
+        if( status != CANCELLED ) incrementAircraftCount(ht, aircraft);
     }
     else addErrorsFile("flights_errors.csv",linhaOriginal);
 
