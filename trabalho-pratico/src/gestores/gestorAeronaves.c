@@ -55,6 +55,10 @@ gpointer procuraHashTableAeronaves(GHashTable *t, char *key){
     return g_hash_table_lookup(t, key);
 }
 
+int existeAeronave(GHashTable *t, const char *key) {
+    return g_hash_table_contains(t, key);
+}
+
 char* getManufacturerFromHash(GHashTable *arnvs, char *code) {
     gpointer ptr = procuraHashTableAeronaves(arnvs, (char*)code);
     if (!ptr) return NULL;

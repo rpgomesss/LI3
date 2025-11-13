@@ -4,7 +4,7 @@
 #include <glib.h>
 #include "gestores/gestorVoos.h"
 
-void lerCSV_Flights(FlightTable *t, char* ficheiro);
+void lerCSV_Flights(FlightTable *t, char* ficheiro, GHashTable *arnvs);
 
 void lerCSV_Aeronaves(GHashTable *t, const char *ficheiro);
 
@@ -30,6 +30,6 @@ void addErrorsFile(char* name, char* line);
 
 int verificaVoos(const char *id, const char *departure, const char *actualDeparture,
                  const char *arrival, const char *actualArrival, const char *origin,
-                 const char *destination, const char *status);
+                 const char *destination, const char *status, char *aircraft, GHashTable *arnvs);
 
 #endif

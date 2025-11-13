@@ -35,7 +35,7 @@ void parser(char *dataset_path, FlightTable* f, GHashTable* arprt, GHashTable* a
         snprintf(full_path, sizeof(full_path), "%s/%s", dataset_path, entry->d_name);
         if (!strstr(entry->d_name, ".csv")) continue;
         if (strcmp(entry->d_name, "flights.csv") == 0) {
-            lerCSV_Flights(f, full_path);
+            lerCSV_Flights(f, full_path, arnvs);
         } 
         else if (strcmp(entry->d_name, "passengers.csv") == 0) {
             lerCSV_Passageiros(full_path, passageiros);

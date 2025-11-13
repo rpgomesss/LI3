@@ -13,6 +13,8 @@ gpointer procuraHashTableAeronaves(GHashTable *t, char* key);
 
 char* getAircraftString(GHashTable *t, char *code);
 
+int existeAeronave(GHashTable *t, const char *key);
+
 char* getManufacturerFromHash(GHashTable *arnvs, char *code);
 
 void destroyHashTableAeronaves(GHashTable *t);

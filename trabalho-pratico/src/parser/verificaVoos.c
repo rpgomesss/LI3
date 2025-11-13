@@ -3,6 +3,7 @@
 #include <ctype.h>
 #include <time.h>
 #include "parser.h"
+#include "gestores/gestorAeronaves.h"
 
 // ---- Funções auxiliares ----
 
@@ -64,7 +65,7 @@ int verificaCodigoIATA(const char *codigo) {
 
 int verificaVoos(const char *id, const char *departure, const char *actualDeparture,
                  const char *arrival, const char *actualArrival, const char *origin,
-                 const char *destination, const char *status) {
+                 const char *destination, const char *status, char *aircraft, GHashTable *arnvs) {
     int valido = 1;
     // --- Sintático ---
     if (!verificaFlightId(id)) return 0;
@@ -77,6 +78,7 @@ int verificaVoos(const char *id, const char *departure, const char *actualDepart
         strcmp(status, "Delayed") != 0 &&
         strcmp(status, "On Time") != 0)
         return 0;
+    if(!existeAeronave(arnvs, aircraft)) return 0;
 
     // --- Lógico ---
     // Destination != origin
@@ -92,14 +94,14 @@ int verificaVoos(const char *id, const char *departure, const char *actualDepart
 
     // Status-specific checks
     // Status-specific checks
-if (strcmp(status, "Cancelled") == 0) {
-    // Cancelled: actual DEVE ser "N/A"
-    if (strcmp(actualDeparture, "N/A") != 0 || strcmp(actualArrival, "N/A") != 0)
-        return 0;
-} else if (strcmp(status, "Delayed") == 0) {
-    // Delayed: actual NÃO PODE ser "N/A"
-    if (strcmp(actualDeparture, "N/A") == 0 || strcmp(actualArrival, "N/A") == 0)
-        return 0;
+    if (strcmp(status, "Cancelled") == 0) {
+        // Cancelled: actual DEVE ser "N/A"
+        if (strcmp(actualDeparture, "N/A") != 0 || strcmp(actualArrival, "N/A") != 0)
+            return 0;
+    } else if (strcmp(status, "Delayed") == 0) {
+        // Delayed: actual NÃO PODE ser "N/A"
+        if (strcmp(actualDeparture, "N/A") == 0 || strcmp(actualArrival, "N/A") == 0)
+            return 0;
     
     // Actual não pode ser anterior a scheduled
     if (dataAnterior(actualDeparture, departure))
@@ -120,16 +122,16 @@ if (strcmp(status, "Cancelled") == 0) {
     }
     
     if (!temAtraso) return 0;  // Se não há atraso, status está errado
-} else if (strcmp(status, "On Time") == 0) {
-    // On Time: actual NÃO PODE ser "N/A"
-    if (strcmp(actualDeparture, "N/A") == 0 || strcmp(actualArrival, "N/A") == 0)
-        return 0;
-    // E actual não pode ser anterior a scheduled
-    if (dataAnterior(actualDeparture, departure))
-        return 0;
-    if (dataAnterior(actualArrival, arrival))
-        return 0;
-}
+    } else if (strcmp(status, "On Time") == 0) {
+        // On Time: actual NÃO PODE ser "N/A"
+        if (strcmp(actualDeparture, "N/A") == 0 || strcmp(actualArrival, "N/A") == 0)
+            return 0;
+        // E actual não pode ser anterior a scheduled
+        if (dataAnterior(actualDeparture, departure))
+            return 0;
+        if (dataAnterior(actualArrival, arrival))
+            return 0;
+    }
 
     return valido;
 }
