@@ -18,13 +18,10 @@ int validaData(const char *data) {
     if (ano < 1900 || mes < 1 || mes > 12 || dia < 1 || dia > 31) return 0;
     if (hora < 0 || hora > 23 || min < 0 || min > 59) return 0;
 
-    // Verifica se a data não é no futuro
-    time_t t = time(NULL);
-    struct tm atual = *localtime(&t); //errado
-
-    if (ano > atual.tm_year + 1900) return 0;
-    if (ano == atual.tm_year + 1900 && mes > atual.tm_mon + 1) return 0;
-    if (ano == atual.tm_year + 1900 && mes == atual.tm_mon + 1 && dia > atual.tm_mday) return 0;
+    // Verifica se a data não é no futuro (comparar com 2025-09-30)
+    if (ano > 2025) return 0;
+    if (ano == 2025 && mes > 9) return 0;
+    if (ano == 2025 && mes == 9 && dia > 30) return 0;
 
     return 1;
 }
@@ -69,7 +66,6 @@ int verificaVoos(const char *id, const char *departure, const char *actualDepart
                  const char *arrival, const char *actualArrival, const char *origin,
                  const char *destination, const char *status) {
     int valido = 1;
-
     // --- Sintático ---
     if (!verificaFlightId(id)) return 0;
     if (!validaData(departure)) return 0;
@@ -87,21 +83,53 @@ int verificaVoos(const char *id, const char *departure, const char *actualDepart
     if (strcmp(origin, destination) == 0) return 0;
 
     // Arrival >= Departure
-    if (!dataAnterior(departure, arrival)) return 0;
+    if (dataAnterior(arrival, departure)) return 0;
 
     // Actual arrival/departure devem respeitar as mesmas regras se não forem "N/A"
     if (strcmp(actualDeparture, "N/A") != 0 && strcmp(actualArrival, "N/A") != 0) {
-        if (!dataAnterior(actualDeparture, actualArrival)) return 0;
+        if (dataAnterior(actualArrival, actualDeparture)) return 0; // Se actualArrival < actualDeparture, rejeita
     }
 
     // Status-specific checks
-    if (strcmp(status, "Cancelled") == 0) {
-        if (strcmp(actualDeparture, "N/A") != 0 || strcmp(actualArrival, "N/A") != 0)
-            return 0;
-    } else if (strcmp(status, "Delayed") == 0) {
-        if (dataAnterior(actualDeparture, departure) || dataAnterior(actualArrival, arrival))
-            return 0;
+    // Status-specific checks
+if (strcmp(status, "Cancelled") == 0) {
+    // Cancelled: actual DEVE ser "N/A"
+    if (strcmp(actualDeparture, "N/A") != 0 || strcmp(actualArrival, "N/A") != 0)
+        return 0;
+} else if (strcmp(status, "Delayed") == 0) {
+    // Delayed: actual NÃO PODE ser "N/A"
+    if (strcmp(actualDeparture, "N/A") == 0 || strcmp(actualArrival, "N/A") == 0)
+        return 0;
+    
+    // Actual não pode ser anterior a scheduled
+    if (dataAnterior(actualDeparture, departure))
+        return 0;
+    if (dataAnterior(actualArrival, arrival))
+        return 0;
+    
+    // FALTAVA: Pelo menos um dos actual deve ser POSTERIOR ao scheduled
+    // (senão não há atraso!)
+    int temAtraso = 0;
+    if (!dataAnterior(actualDeparture, departure) && 
+        strcmp(actualDeparture, departure) != 0) {
+        temAtraso = 1;  // actualDeparture > departure
     }
+    if (!dataAnterior(actualArrival, arrival) && 
+        strcmp(actualArrival, arrival) != 0) {
+        temAtraso = 1;  // actualArrival > arrival
+    }
+    
+    if (!temAtraso) return 0;  // Se não há atraso, status está errado
+} else if (strcmp(status, "On Time") == 0) {
+    // On Time: actual NÃO PODE ser "N/A"
+    if (strcmp(actualDeparture, "N/A") == 0 || strcmp(actualArrival, "N/A") == 0)
+        return 0;
+    // E actual não pode ser anterior a scheduled
+    if (dataAnterior(actualDeparture, departure))
+        return 0;
+    if (dataAnterior(actualArrival, arrival))
+        return 0;
+}
 
     return valido;
 }

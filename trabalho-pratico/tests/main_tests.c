@@ -6,6 +6,7 @@
 #include "gestores/gestorAeronaves.h"
 #include "gestores/gestorAeroportos.h"
 #include "gestores/gestorVoos.h"
+#include "gestores/gestorPassageiros.h"
 #include "parser.h"
 #include "tests.h"
 
@@ -107,11 +108,12 @@ int main(int argc, char** argv) {
     FlightTable* f = createFlightTable();
     GHashTable* arprt = createHashTable_Aeroporto();
     GHashTable* arnvs = createHashTable();
+    GHashTable *passageiros = createHashTablePassageiros();
     double times[3] = {0.0, 0.0, 0.0};
 
     char* dataset_path = argv[1];
     char* queries_file = argv[2];
-    parser(dataset_path, f, arprt, arnvs);
+    parser(dataset_path, f, arprt, arnvs, passageiros);
     
 
     struct timespec startQ, endQ;
@@ -129,14 +131,15 @@ int main(int argc, char** argv) {
     medirMemoria();
 
     printf("Tempos de execução:\n");
-    printf("    Q1: %.3f µs\n", times[0]*1e6);
-    printf("    Q2: %.3f µs\n", times[1]*1e6);
-    printf("    Q3: %.3f µs\n", times[2]*1e6);
-    printf("Tempo total: %.3f ms\n", tTotal*1e3);
+    printf("    Q1: %.3f s\n", times[0]);
+    printf("    Q2: %.3f s\n", times[1]);
+    printf("    Q3: %.3f s\n", times[2]);
+    printf("Tempo total: %.3f s\n", tTotal);
 
     destroyFlightTable(f);
     destroyHashTableAeronaves(arnvs);
     destroyHashTable_Aeroporto(arprt);
+    destroyHashTable_Passageiros(passageiros);
 
   } else {
     printf("Invalid number of arguments\n");
