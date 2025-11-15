@@ -20,6 +20,7 @@ int main(int argc, char** argv) {
     char* dataset_path = argv[1];
     char* queries_file = argv[2];
     parser(dataset_path, f, arprt, arnvs, passageiros);
+    closeAllErrorFiles();
     queries(queries_file, f, arprt, arnvs);
 
     destroyFlightTable(f);

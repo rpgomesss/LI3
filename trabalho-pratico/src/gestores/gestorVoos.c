@@ -71,7 +71,7 @@ FlightTable* createFlightTable() {
     FlightTable *t = malloc(sizeof(FlightTable));
     if (!t) return NULL;
     t->count = 0;
-    t->capacity = 128;
+    t->capacity = 365;
     t->rows = calloc(t->capacity, sizeof(DateRow));
     t->aircrafts = NULL; 
     t->aircraft_count = 0;
@@ -212,10 +212,9 @@ char** findFlightsBetween(FlightTable *t, Datetime start, Datetime end, size_t *
 void insertFlight(FlightTable *t, Flight *f) {
     if (!t || !f ) return; 
 
-        // guardar hash table
     FlightInfo *info = malloc(sizeof(FlightInfo));
-    info->origin = strdup(f->origin); // memory leaks
-    info->destination = strdup(f->destination); // memory leaks
+    info->origin = strdup(f->origin); 
+    info->destination = strdup(f->destination); 
     g_hash_table_insert(t->flightIndex, strdup(f->flight_id), info);
 
 
@@ -244,7 +243,7 @@ void insertFlight(FlightTable *t, Flight *f) {
     memmove(&t->rows[idx + 1], &t->rows[idx], (t->count - idx) * sizeof(DateRow));
     DateRow *newRow = &t->rows[idx];
     newRow->date = d;
-    newRow->capacity = 8;
+    newRow->capacity = 512;
     newRow->count = 1;
     newRow->flights = malloc(newRow->capacity * sizeof(Flight*));
     newRow->flights[0] = f;

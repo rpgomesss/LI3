@@ -1,27 +1,60 @@
 #include <stdio.h>
 #include <dirent.h>
 #include <string.h>
-#include  <glib.h>
+#include <glib.h>
 #include "parser.h"
 
-void addErrorsFile(char* name, char* line) {
-    char path[100];
-    sprintf(path, "resultados/%s", name);
+#define MAX_ERROR_FILES 5
 
-    FILE *file = fopen(path, "a");
-    if (!file) {
-        printf("Erro ao abrir ficheiro %s", name);
-        return;
+char *error_file_names[MAX_ERROR_FILES] = {
+    "flights_errors.csv",
+    "passengers_errors.csv",
+    "airports_errors.csv",
+    "aircrafts_errors.csv",
+    "reservations_errors.csv"
+};
+
+FILE *error_files[MAX_ERROR_FILES] = {0};
+
+FILE* get_error_file(const char *name) {
+    for (int i = 0; i < MAX_ERROR_FILES; i++) {
+        if (strcmp(name, error_file_names[i]) == 0) {
+            if (!error_files[i]) {
+                char path[256];
+                snprintf(path, sizeof(path), "resultados/%s", name);
+                error_files[i] = fopen(path, "a");
+                if (!error_files[i]) {
+                    fprintf(stderr, "Erro ao abrir ficheiro %s\n", path);
+                    return NULL;
+                }
+            }
+            return error_files[i];
+        }
     }
-
-    fprintf(file, "%s\n", line);
-    fclose(file);
+    return NULL;
 }
 
-void parser(char *dataset_path, FlightTable* f, GHashTable* arprt, GHashTable* arnvs, GHashTable *passageiros) {
+void addErrorsFile(char *name, char *line) {
+    FILE *f = get_error_file(name);
+    if (!f) return;
+    fprintf(f, "%s\n", line);
+}
+
+void closeAllErrorFiles() {
+    for (int i = 0; i < MAX_ERROR_FILES; i++) {
+        if (error_files[i]) {
+            fclose(error_files[i]);
+            error_files[i] = NULL;
+        }
+    }
+}
+
+void parser(char *dataset_path, FlightTable* f, GHashTable* arprt,
+            GHashTable* arnvs, GHashTable *passageiros) {
+
     DIR *dir;
     struct dirent *entry;
-    char reservations_path[100] = ""; 
+    char reservations_path[100] = "";
 
     if ((dir = opendir(dataset_path)) == NULL) {
         perror("Erro ao abrir diretoria do dataset");
@@ -29,35 +62,33 @@ void parser(char *dataset_path, FlightTable* f, GHashTable* arprt, GHashTable* a
     }
 
     while ((entry = readdir(dir)) != NULL) {
-        if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0) continue;
+        if (!strcmp(entry->d_name, ".") || !strcmp(entry->d_name, ".."))
+            continue;
+
+        if (!strstr(entry->d_name, ".csv"))
+            continue;
 
         char full_path[512];
         snprintf(full_path, sizeof(full_path), "%s/%s", dataset_path, entry->d_name);
-        if (!strstr(entry->d_name, ".csv")) continue;
-        if (strcmp(entry->d_name, "flights.csv") == 0) {
+
+        if (strcmp(entry->d_name, "flights.csv") == 0)
             lerCSV_Flights(f, full_path, arnvs);
-        } 
-        else if (strcmp(entry->d_name, "passengers.csv") == 0) {
+        else if (strcmp(entry->d_name, "passengers.csv") == 0)
             lerCSV_Passageiros(full_path, passageiros);
-        } 
-        else if (strcmp(entry->d_name, "airports.csv") == 0) {
+        else if (strcmp(entry->d_name, "airports.csv") == 0)
             lerCSV_Aeroportos(arprt, full_path);
-        } 
-        else if (strcmp(entry->d_name, "aircrafts.csv") == 0) {
+        else if (strcmp(entry->d_name, "aircrafts.csv") == 0)
             lerCSV_Aeronaves(arnvs, full_path);
-        } 
-        else if (strcmp(entry->d_name, "reservations.csv") == 0) {
+        else if (strcmp(entry->d_name, "reservations.csv") == 0)
             strcpy(reservations_path, full_path);
-        } 
-        else {
+        else
             printf("Aviso: ficheiro %s não reconhecido, ignorado.\n", entry->d_name);
-        }
     }
 
-    if (strlen(reservations_path) > 0) {
+    if (strlen(reservations_path) > 0)
         lerCSV_Reservations(reservations_path, passageiros, f);
-    } else {
+    else
         fprintf(stderr, "Aviso: reservations.csv não encontrado no dataset.\n");
-    }
+
     closedir(dir);
 }

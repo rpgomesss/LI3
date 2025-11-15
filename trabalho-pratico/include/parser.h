@@ -28,8 +28,10 @@ void parser(char *dataset_path, FlightTable* f, GHashTable* arprt, GHashTable* a
 
 void addErrorsFile(char* name, char* line);
 
-int verificaVoos(const char *id, const char *departure, const char *actualDeparture,
-                 const char *arrival, const char *actualArrival, const char *origin,
-                 const char *destination, const char *status, char *aircraft, GHashTable *arnvs);
+void closeAllErrorFiles();
+
+int verificaVoos(char *id, char *departure, char *actualDeparture,
+                 char *arrival, char *actualArrival, char *origin,
+                 char *destination, char *status, char *aircraft, GHashTable *arnvs) ;
 
 #endif

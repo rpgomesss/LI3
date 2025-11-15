@@ -141,35 +141,29 @@ void sortAircraftList(char **list, size_t n) {
 }
 
 int splitCSV(char *line, char *fields[], int maxFields) {
-    int i = 0;
-    char *ptr = line;
-    int inQuotes = 0;
-    char *start = ptr;
-
-    while (*ptr && i < maxFields) {
-        if (*ptr == '"') {
-            inQuotes = !inQuotes; 
-        } else if (*ptr == ',' && !inQuotes) {
-            *ptr = '\0';
-            fields[i++] = start;
-            start = ptr + 1;
+    int count = 0;
+    char *p = line;
+    char *start = line;
+    int in_quotes = 0;
+    while (*p && count < maxFields) {
+        if (*p == '"') in_quotes ^= 1;
+        else if (*p == ',' && !in_quotes) {
+            *p = '\0';
+            if (*start == '"') start++;
+            char *end = p - 1;
+            if (*end == '"') *end = '\0';
+            fields[count++] = start;
+            start = p + 1;
         }
-        ptr++;
+        p++;
     }
-
-    if (i < maxFields) {
-        fields[i++] = start;
+    if (count < maxFields) {
+        if (*start == '"') start++;
+        char *end = p - 1;
+        if (*end == '"') *end = '\0';
+        fields[count++] = start;
     }
-
-    for (int j = 0; j < i; j++) {
-        char *s = fields[j];
-        if (s[0] == '"') s++;
-        size_t len = strlen(s);
-        if (len > 0 && s[len - 1] == '"') s[len - 1] = '\0';
-        fields[j] = s;
-    }
-
-    return i;
+    return count;
 }
 
 void parserFlight(FlightTable *table, char *line, GHashTable *ht, GHashTable *arnvs) {
