@@ -3,24 +3,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "queries.h"
-#include "gestores/gestorVoos.h"
-#include "gestores/gestorAeroportos.h"
-
-typedef struct datetime {
-    int year;
-    int month;
-    int day;
-    int hour;
-    int minute;
-} Datetime;
-
-Datetime stringToDatetime (char* date) {
-    Datetime dt;
-    sscanf(date, "%d-%d-%d %d:%d",
-           &dt.year, &dt.month, &dt.day,
-           &dt.hour, &dt.minute);
-    return dt;
-}
+#include "managers/flightsManager.h"
+#include "managers/airportsManager.h"
+#include "utils/datetime.h"
 
 char* mostFrequentString(char **arr, size_t* c) {
     if (!arr || c == 0) return NULL;
@@ -63,22 +48,17 @@ char* mostFrequentString(char **arr, size_t* c) {
 char* query3 (char* initial_date, char* final_date, FlightTable* f, GHashTable* arprt) { 
     size_t count = 0;
     char** r = findFlightsBetween(f, stringToDatetime(initial_date), stringToDatetime(final_date), &count);
-
-    if (!r || count == 0) {
-        if (r) free(r);      
-        return strdup("");
-    }
+    if (!r || count == 0) { if (r) free(r); return strdup(""); }
 
     size_t origCount = count;     
     char *code = mostFrequentString(r, &count); 
-
     if (!code) {
         for (size_t i = 0; i < origCount; i++) free(r[i]);
         free(r);
         return strdup("");
     }
 
-    char *airportStr = procuraHashTable_Aeroporto(arprt, code);
+    char *airportStr = searchHashTableAirports(arprt, code);
     if (!airportStr) {
         free(code);
         for (size_t i = 0; i < origCount; i++) free(r[i]);
@@ -87,7 +67,7 @@ char* query3 (char* initial_date, char* final_date, FlightTable* f, GHashTable* 
     }
 
     char *airportCopy = strdup(airportStr);
-    free(airportStr); // ...
+    free(airportStr);
     if (!airportCopy) {
         free(code);
         for (size_t i = 0; i < origCount; i++) free(r[i]);

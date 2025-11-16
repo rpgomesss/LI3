@@ -1,9 +1,9 @@
 #include <stdio.h>
 #include <glib.h>
-#include "gestores/gestorAeronaves.h"
-#include "gestores/gestorAeroportos.h"
-#include "gestores/gestorVoos.h"
-#include "gestores/gestorPassageiros.h"
+#include "managers/aircraftsManager.h"
+#include "managers/airportsManager.h"
+#include "managers/flightsManager.h"
+#include "managers/passengersManager.h"
 #include "parser.h"
 #include "queries.h"
 
@@ -13,20 +13,20 @@ int main(int argc, char** argv) {
     printf("\nMain Program\n");
 
     FlightTable* f = createFlightTable();
-    GHashTable* arprt = createHashTable_Aeroporto();
-    GHashTable* arnvs = createHashTable();
-    GHashTable *passageiros = createHashTablePassageiros();
+    GHashTable* airports = createHashTableAirports();
+    GHashTable* aircrafts = createHashTableAircrafts();
+    GHashTable *passengers = createHashTablePassengers();
 
     char* dataset_path = argv[1];
     char* queries_file = argv[2];
-    parser(dataset_path, f, arprt, arnvs, passageiros);
+    parser(dataset_path, f, airports, aircrafts, passengers);
     closeAllErrorFiles();
-    queries(queries_file, f, arprt, arnvs);
+    queries(queries_file, f, airports, aircrafts);
 
     destroyFlightTable(f);
-    destroyHashTableAeronaves(arnvs);
-    destroyHashTable_Aeroporto(arprt);
-    destroyHashTable_Passageiros(passageiros);
+    destroyHashTableAircrafts(aircrafts);
+    destroyHashTableAirports(airports);
+    destroyHashTablePassengers(passengers);
 
   } else {
     printf("Invalid number of arguments\n");

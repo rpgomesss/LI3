@@ -3,10 +3,10 @@
 #include <stdio.h>
 #include <stdio.h>
 #include <sys/resource.h>
-#include "gestores/gestorAeronaves.h"
-#include "gestores/gestorAeroportos.h"
-#include "gestores/gestorVoos.h"
-#include "gestores/gestorPassageiros.h"
+#include "managers/aircraftsManager.h"
+#include "managers/airportsManager.h"
+#include "managers/flightsManager.h"
+#include "managers/passengersManager.h"
 #include "parser.h"
 #include "tests.h"
 
@@ -18,11 +18,11 @@
 
 typedef struct {
     int queryNum;
-    int linha;
-    char ficheiro[128];
-} Discrepancia;
+    int line;
+    char file[128];
+} Discrepancy;
 
-void medirMemoria() {
+void getMemoryUsage() {
     struct rusage r_usage;
     getrusage(RUSAGE_SELF, &r_usage);
     printf("Memória utilizada: %ld KB (%.2f MB)\n",
@@ -30,73 +30,72 @@ void medirMemoria() {
 }
 
 
-int compararFicheiros(const char *esperado, const char *obtido, int queryNum, Discrepancia *diffs, int *numDiffs) {
-    FILE *esp = fopen(esperado, "r");
-    FILE *obt = fopen(obtido, "r");
-    if (!esp || !obt) {
-        if (esp) fclose(esp);
+int cmpFiles(const char *expected, const char *obtained, int queryNum, Discrepancy *diffs, int *numDiffs) {
+    FILE *exp = fopen(expected, "r");
+    FILE *obt = fopen(obtained, "r");
+    if (!exp || !obt) {
+        if (exp) fclose(exp);
         if (obt) fclose(obt);
         return -1;
     }
 
     char l1[BUFFER_SIZE], l2[BUFFER_SIZE];
-    int linha = 1;
+    int line = 1;
     int diff = 0;
 
     while (1) {
-        char *res1 = fgets(l1, sizeof(l1), esp);
+        char *res1 = fgets(l1, sizeof(l1), exp);
         char *res2 = fgets(l2, sizeof(l2), obt);
 
-        if (!res1 && !res2) break; // fim de ambos os ficheiros
+        if (!res1 && !res2) break; 
 
-        // normalizar strings para remover \n
         if (res1) l1[strcspn(l1, "\n")] = '\0';
         if (res2) l2[strcspn(l2, "\n")] = '\0';
 
         if (!res1 || !res2 || strcmp(l1, l2) != 0) {
-            if (*numDiffs < 512) { // limite do array
+            if (*numDiffs < 512) { 
                 diff = 1;
                 diffs[*numDiffs].queryNum = queryNum;
-                diffs[*numDiffs].linha = linha;
-                snprintf(diffs[*numDiffs].ficheiro, sizeof(diffs[*numDiffs].ficheiro), "%s", obtido);
+                diffs[*numDiffs].line = line;
+                snprintf(diffs[*numDiffs].file, sizeof(diffs[*numDiffs].file), "%s", obtained);
                 (*numDiffs)++;
             }
         }
 
-        linha++;
+        line++;
     }
 
-    fclose(esp);
+    fclose(exp);
     fclose(obt);
 
     return diff; 
 }
 
 
-int testarQueries(int n, int startIndex, const char *prefixo, const char *label) {
-    int corretos = 0;
-    Discrepancia diffs[512];
+int testQueries(int n, int startIndex, const char *prefix, const char *label) {
+    int correct = 0;
+    Discrepancy diffs[512];
     int numDiffs = 0;
 
     for (int i = 1; i <= n; i++) {
         int idx = startIndex + i - 1;
-        char esperado[128], obtido[128];
-        snprintf(esperado, sizeof(esperado), "resultados-esperados/%s%d_output.txt", prefixo, idx);
-        snprintf(obtido, sizeof(obtido), "resultados/%s%d_output.txt", prefixo, idx);
+        char expected[128], obtained[128];
+        snprintf(expected, sizeof(expected), "resultados-esperados/%s%d_output.txt", prefix, idx);
+        snprintf(obtained, sizeof(obtained), "resultados/%s%d_output.txt", prefix, idx);
 
-        if (compararFicheiros(esperado, obtido, idx, diffs, &numDiffs) == 0)
-            corretos++;
+        if (cmpFiles(expected, obtained, idx, diffs, &numDiffs) == 0)
+            correct++;
     }
 
-    printf("%s: %d de %d testes ok!\n", label, corretos, n);
+    printf("%s: %d de %d testes ok!\n", label, correct, n);
 
-    // mostrar discrepâncias no fim
+    
     for (int i = 0; i < numDiffs; i++) {
-        printf("    Discrepância na query %d: linha %d de \"%s\"\n",
-               diffs[i].queryNum, diffs[i].linha, diffs[i].ficheiro);
+        printf("    Discrepância na query %d: line %d de \"%s\"\n",
+               diffs[i].queryNum, diffs[i].line, diffs[i].file);
     }
 
-    return corretos;
+    return correct;
 }
 
 
@@ -106,29 +105,29 @@ int main(int argc, char** argv) {
     printf("\nTests Program\n");
 
     FlightTable* f = createFlightTable();
-    GHashTable* arprt = createHashTable_Aeroporto();
-    GHashTable* arnvs = createHashTable();
-    GHashTable *passageiros = createHashTablePassageiros();
+    GHashTable* arprt = createHashTableAirports();
+    GHashTable* arcrf = createHashTableAircrafts();
+    GHashTable *passengers = createHashTablePassengers();
     double times[3] = {0.0, 0.0, 0.0};
 
     char* dataset_path = argv[1];
     char* queries_file = argv[2];
-    parser(dataset_path, f, arprt, arnvs, passageiros);
+    parser(dataset_path, f, arprt, arcrf, passengers);
     
 
     struct timespec startQ, endQ;
     double tTotal;    
     clock_gettime(CLOCK_REALTIME, &startQ);
-    queriesTime(times, queries_file, f, arprt, arnvs);
+    queriesTime(times, queries_file, f, arprt, arcrf);
     clock_gettime(CLOCK_REALTIME, &endQ);
     tTotal = (endQ.tv_sec - startQ.tv_sec) + (endQ.tv_nsec - startQ.tv_nsec) / 1e9;
 
 
-    testarQueries(NUM_Q1, 1, "command", "Q1");
-    testarQueries(NUM_Q2, 41, "command", "Q2");
-    testarQueries(NUM_Q3, 81, "command", "Q3");
+    testQueries(NUM_Q1, 1, "command", "Q1");
+    testQueries(NUM_Q2, 41, "command", "Q2");
+    testQueries(NUM_Q3, 81, "command", "Q3");
 
-    medirMemoria();
+    getMemoryUsage();
 
     printf("Tempos de execução:\n");
     printf("    Q1: %.3f s\n", times[0]);
@@ -137,9 +136,9 @@ int main(int argc, char** argv) {
     printf("Tempo total: %.3f s\n", tTotal);
 
     destroyFlightTable(f);
-    destroyHashTableAeronaves(arnvs);
-    destroyHashTable_Aeroporto(arprt);
-    destroyHashTable_Passageiros(passageiros);
+    destroyHashTableAircrafts(arcrf);
+    destroyHashTableAirports(arprt);
+    destroyHashTablePassengers(passengers);
 
   } else {
     printf("Invalid number of arguments\n");

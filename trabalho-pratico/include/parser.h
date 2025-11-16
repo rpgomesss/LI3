@@ -2,27 +2,27 @@
 #define PARSER_H
 
 #include <glib.h>
-#include "gestores/gestorVoos.h"
+#include "managers/flightsManager.h"
 
-void lerCSV_Flights(FlightTable *t, char* ficheiro, GHashTable *arnvs);
+void lerCSVFlights(FlightTable *t, char* ficheiro, GHashTable *arnvs);
 
-void lerCSV_Aeronaves(GHashTable *t, const char *ficheiro);
+void lerCSVAircrafts(GHashTable *t, const char *ficheiro);
 
-void lerCSV_Aeroportos(GHashTable *t, const char *ficheiro);
+void lerCSVAirports(GHashTable *t, const char *ficheiro);
 
-void lerCSV_Passageiros(const char *ficheiro, GHashTable *passageiros);
+void lerCSVPassengers(const char *ficheiro, GHashTable *passageiros);
 
-void lerCSV_Reservations(const char *ficheiro, GHashTable *passageiros, FlightTable *voos);
+void lerCSVReservations(const char *ficheiro, GHashTable *passageiros, FlightTable *voos);
 
-char *tiraAspas(char *s);
+char *removeDoubleQuotes(char *s);
 
-char *proximoCampoSeguro(char **contexto);
+char *nextSafeField(char **contexto);
 
-char *proximoCampo(char **saveptr);
+char *nextField(char **saveptr);
 
-int verificaDocumentNumber(const char *documentNumber);
+int verifyDocumentNumber(const char *documentNumber);
 
-int verificaFlightId(const char *id);
+int verifyFlightId(const char *id);
 
 void parser(char *dataset_path, FlightTable* f, GHashTable* arprt, GHashTable* arnvs, GHashTable *passageiros);
 
@@ -30,7 +30,7 @@ void addErrorsFile(char* name, char* line);
 
 void closeAllErrorFiles();
 
-int verificaVoos(char *id, char *departure, char *actualDeparture,
+int verifyFlights(char *id, char *departure, char *actualDeparture,
                  char *arrival, char *actualArrival, char *origin,
                  char *destination, char *status, char *aircraft, GHashTable *arnvs) ;
 

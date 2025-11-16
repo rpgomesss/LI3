@@ -2,37 +2,23 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
-
-typedef struct datetime {
-    int year;
-    int month;
-    int day;
-    int hour;
-    int minute;
-} Datetime;
-
-typedef enum status {
-    ON_TIME,
-    DELAYED,
-    CANCELLED
-} Status;
+#include "utils/datetime.h"
+#include "utils/status.h"
 
 typedef struct flight {
-    char flight_id[8]; // 7 + \0
+    char flight_id[8]; 
     Datetime departure;
     Datetime actual_departure;
     Datetime arrival;
     Datetime actual_arrival;
     int gate;
     Status status;
-    char origin[4]; // 3 + '\0'
-    char destination[4]; // 3 + '\0'
-    char aircraft[9]; // 8 + '\0'
+    char origin[4]; 
+    char destination[4];
+    char aircraft[9];
     char* airline;
     char* tracking_url;
 } Flight;
-
-// create
 
 Flight* createFlight() {
     Flight *f = malloc(sizeof(Flight));
@@ -42,9 +28,7 @@ Flight* createFlight() {
     return f;
 }
 
-// sets
-
-void setFlight_id(Flight *f, char* fi){
+void setFlightId(Flight *f, char* fi){
     strncpy(f->flight_id, fi, 7);
     f->flight_id[7] = '\0';
 } 
@@ -53,7 +37,7 @@ void setDeparture(Flight *f, Datetime d){
     f->departure = d; 
 }
 
-void setActual_departure(Flight *f, Datetime ad){
+void setActualDeparture(Flight *f, Datetime ad){
     f->actual_departure = ad; 
 
 }
@@ -61,7 +45,7 @@ void setArrival(Flight *f, Datetime a){
     f->arrival = a; 
 }
 
-void setActual_arrival(Flight *f, Datetime aa){ 
+void setActualArrival(Flight *f, Datetime aa){ 
     f->actual_arrival = aa;
 }
 
@@ -95,16 +79,14 @@ void setAirline(Flight *f, char *a){
     strcpy(f->airline, a);
 }
 
-void setTracking_url(Flight *f, char *url){
+void setTrackingUrl(Flight *f, char *url){
     if (!f || !url) return;
     if (f->tracking_url) free(f->tracking_url);
     f->tracking_url = malloc(strlen(url) + 1);
     strcpy(f->tracking_url, url);
 }
 
-// gets
-
-char* getFlight_id(Flight *f){
+char* getFlightId(Flight *f){
     return strdup(f->flight_id);
 }
 
@@ -112,7 +94,7 @@ Datetime getDeparture(Flight *f){
     return f->departure; 
 }
 
-Datetime getActual_departure(Flight *f){ 
+Datetime getActualDeparture(Flight *f){ 
     return f->actual_departure; 
 }
 
@@ -120,7 +102,7 @@ Datetime getArrival(Flight *f){
     return f->arrival; 
 }
 
-Datetime getActual_arrival(Flight *f){ 
+Datetime getActualArrival(Flight *f){ 
     return f->actual_arrival; 
 }
 
@@ -149,12 +131,10 @@ char* getAirline(Flight *f){
     else return NULL; 
 }
 
-char* getTracking_url(Flight *f){ 
+char* getTrackingUrl(Flight *f){ 
     if (f->tracking_url) return strdup(f->tracking_url);
     else return NULL; 
 }
-
-// destroy
 
 void destroyFlight(Flight *f){
     if (!f) return;

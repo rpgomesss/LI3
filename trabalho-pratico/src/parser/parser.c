@@ -6,7 +6,7 @@
 
 #define MAX_ERROR_FILES 5
 
-char *error_file_names[MAX_ERROR_FILES] = {
+char *errorFilesNames[MAX_ERROR_FILES] = {
     "flights_errors.csv",
     "passengers_errors.csv",
     "airports_errors.csv",
@@ -16,9 +16,9 @@ char *error_file_names[MAX_ERROR_FILES] = {
 
 FILE *error_files[MAX_ERROR_FILES] = {0};
 
-FILE* get_error_file(const char *name) {
+FILE* getErrorFile(const char *name) {
     for (int i = 0; i < MAX_ERROR_FILES; i++) {
-        if (strcmp(name, error_file_names[i]) == 0) {
+        if (strcmp(name, errorFilesNames[i]) == 0) {
             if (!error_files[i]) {
                 char path[256];
                 snprintf(path, sizeof(path), "resultados/%s", name);
@@ -35,7 +35,7 @@ FILE* get_error_file(const char *name) {
 }
 
 void addErrorsFile(char *name, char *line) {
-    FILE *f = get_error_file(name);
+    FILE *f = getErrorFile(name);
     if (!f) return;
     fprintf(f, "%s\n", line);
 }
@@ -49,8 +49,8 @@ void closeAllErrorFiles() {
     }
 }
 
-void parser(char *dataset_path, FlightTable* f, GHashTable* arprt,
-            GHashTable* arnvs, GHashTable *passageiros) {
+void parser(char *dataset_path, FlightTable* flights, GHashTable* airports,
+            GHashTable* aircrafts, GHashTable *passengers) {
 
     DIR *dir;
     struct dirent *entry;
@@ -72,13 +72,13 @@ void parser(char *dataset_path, FlightTable* f, GHashTable* arprt,
         snprintf(full_path, sizeof(full_path), "%s/%s", dataset_path, entry->d_name);
 
         if (strcmp(entry->d_name, "flights.csv") == 0)
-            lerCSV_Flights(f, full_path, arnvs);
+            lerCSVFlights(flights, full_path, aircrafts);
         else if (strcmp(entry->d_name, "passengers.csv") == 0)
-            lerCSV_Passageiros(full_path, passageiros);
+            lerCSVPassengers(full_path, passengers);
         else if (strcmp(entry->d_name, "airports.csv") == 0)
-            lerCSV_Aeroportos(arprt, full_path);
+            lerCSVAirports(airports, full_path);
         else if (strcmp(entry->d_name, "aircrafts.csv") == 0)
-            lerCSV_Aeronaves(arnvs, full_path);
+            lerCSVAircrafts(aircrafts, full_path);
         else if (strcmp(entry->d_name, "reservations.csv") == 0)
             strcpy(reservations_path, full_path);
         else
@@ -86,7 +86,7 @@ void parser(char *dataset_path, FlightTable* f, GHashTable* arprt,
     }
 
     if (strlen(reservations_path) > 0)
-        lerCSV_Reservations(reservations_path, passageiros, f);
+        lerCSVReservations(reservations_path, passengers, flights);
     else
         fprintf(stderr, "Aviso: reservations.csv não encontrado no dataset.\n");
 

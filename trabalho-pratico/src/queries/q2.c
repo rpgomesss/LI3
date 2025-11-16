@@ -2,97 +2,63 @@
 #include <stdlib.h>
 #include <glib.h>
 #include "queries.h"
-#include "gestores/gestorVoos.h"
-#include "gestores/gestorAeronaves.h"
-
-typedef struct datetime {
-    int year;
-    int month;
-    int day;
-    int hour;
-    int minute;
-} Datetime;
-
-typedef struct {
-    Datetime date;    
-    Flight **flights;  
-    size_t count;     
-    size_t capacity;   
-} DateRow;
-
-typedef struct AircraftCount {
-    char *aircraft;
-    int count;
-} AircraftCount;
-
-typedef struct flightTable {
-    DateRow *rows;     
-    size_t count;     
-    size_t capacity; 
-    AircraftCount *aircrafts; 
-    size_t aircraft_count;
-} FlightTable;
+#include "managers/flightsManager.h"
+#include "managers/aircraftsManager.h"
+#include "utils/datetime.h"
 
 char* query2(char* n, char* manufacturer, FlightTable* f, GHashTable* arnvs) {
-    if (!f || !n || !arnvs) return NULL;
-
+    if (!f || !n || !arnvs) return strdup("");
     int N = atoi(n);
-    if (N <= 0) return NULL;
-    size_t count = f->aircraft_count;
-    if (count == 0) return NULL;
+    if (N <= 0) return strdup("");
 
-    char **lines = malloc(count * sizeof(char*));
-    if (!lines) return NULL;
+    size_t totalAircrafts;
+    AircraftCount* aircrafts = getAircrafts(f, &totalAircrafts);
+    if (!aircrafts || totalAircrafts == 0) return strdup("");
+    char **lines = malloc(N * sizeof(char*)); 
+    if (!lines) { free(aircrafts); return strdup(""); }
     int added = 0;
 
-    for (size_t i = 0; i < count && added < N; i++) {
-        AircraftCount ac = f->aircrafts[i];
-
+    for (size_t i = 0; i < totalAircrafts && added < N; i++) {
+        char *aircraft_id = getAircraftId(aircrafts, i);
+        int aircraft_count = getAircraftCountValue(aircrafts, i);
         if (manufacturer) {
-            char* m = getManufacturerFromHash(arnvs, ac.aircraft);
-            if (!m || strcmp(m, manufacturer) != 0) {free(m); continue;}
+            char* m = getManufacturerFromHash(arnvs, aircraft_id);
+            if (!m || strcmp(m, manufacturer) != 0) { free(m); continue; }
             free(m);
         }
-
-        char *base = getAircraftString(arnvs, ac.aircraft);
+        char *base = getAircraftString(arnvs, aircraft_id);
         if (!base) continue;
-
-        size_t len = strlen(base) + 16; 
+        size_t len = strlen(base) + 16;
         char *line = malloc(len);
         if (!line) { free(base); continue; }
-
-        snprintf(line, len, "%s,%d", base, ac.count);
+        snprintf(line, len, "%s,%d", base, aircraft_count);
         free(base);
-
         lines[added++] = line;
     }
+    free(aircrafts);
 
     if (added == 0) {
         free(lines);
-        return NULL;
+        return strdup("");
     }
-
     size_t totalLen = 0;
     for (int i = 0; i < added; i++)
-        totalLen += strlen(lines[i]) + 1; // +1 para '\n'
-
+        totalLen += strlen(lines[i]) + 1;
     char *result = malloc(totalLen + 1);
     if (!result) {
         for (int i = 0; i < added; i++) free(lines[i]);
         free(lines);
-        return NULL;
+        return strdup("");
     }
-
     result[0] = '\0';
-    int i;
-    for (i = 0; i < added-1; i++) {
+    for (int i = 0; i < added-1; i++) {
         strcat(result, lines[i]);
         strcat(result, "\n");
         free(lines[i]);
     }
-    strcat(result, lines[i]);
-    free(lines[i]);
-
+    strcat(result, lines[added-1]);
+    free(lines[added-1]);
     free(lines);
+
     return result;
 }

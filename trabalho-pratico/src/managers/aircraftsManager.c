@@ -1,23 +1,23 @@
-#include "../../include/entidades/aeronaves.h"
+#include "managers/aircraftsManager.h"
 
 #include <stdio.h> 
 #include <stdlib.h>
 #include <string.h>
 #include <glib.h>
 
-GHashTable *createHashTable(){
-    GHashTable *aeronaves = g_hash_table_new_full(
+GHashTable *createHashTableAircrafts(){
+    GHashTable *aircrafts = g_hash_table_new_full(
         g_str_hash,
         g_str_equal,
         g_free,              
-        destroyAeronave    
+        destroyAircraft    
     );
 
-    return aeronaves;
+    return aircrafts;
 }
 
-void insertHashTable(GHashTable *t, char *identifier, char *manufacturer, char *model, int year, int capacity, int range){
-    Aeronave* a = createAeronave();
+void insertHashTableAircrafts(GHashTable *t, char *identifier, char *manufacturer, char *model, int year, int capacity, int range){
+    Aircraft* a = createAircraft();
     setIdentifier(a, identifier);
     setManufacturer(a, manufacturer);
     setModel(a, model);
@@ -30,7 +30,7 @@ void insertHashTable(GHashTable *t, char *identifier, char *manufacturer, char *
 char* getAircraftString(GHashTable *t, char *code) {
     if (!t || !code) return NULL;
 
-    Aeronave *a = g_hash_table_lookup(t, code);
+    Aircraft *a = g_hash_table_lookup(t, code);
     if (!a) return NULL; 
 
     char *identifier = getIdentifier(a);
@@ -51,20 +51,20 @@ char* getAircraftString(GHashTable *t, char *code) {
     return result; 
 }
 
-gpointer procuraHashTableAeronaves(GHashTable *t, char *key){
+gpointer searchHashTableAircrafts(GHashTable *t, char *key){
     return g_hash_table_lookup(t, key);
 }
 
-int existeAeronave(GHashTable *t, const char *key) {
+int existsAircraft(GHashTable *t, const char *key) {
     return g_hash_table_contains(t, key);
 }
 
-char* getManufacturerFromHash(GHashTable *arnvs, char *code) {
-    gpointer ptr = procuraHashTableAeronaves(arnvs, (char*)code);
-    if (!ptr) return NULL;
-    return getManufacturer(ptr); 
+char* getManufacturerFromHash(GHashTable *t, char *key) {
+    gpointer aircraft = searchHashTableAircrafts(t, key);
+    if (!aircraft) return NULL;
+    return getManufacturer(aircraft);
 }
 
-void destroyHashTableAeronaves(GHashTable *t){
+void destroyHashTableAircrafts(GHashTable *t){
     g_hash_table_destroy(t);
 }

@@ -1,8 +1,8 @@
-#ifndef GESTORVOOS_H
-#define GESTORVOOS_G
+#ifndef FLIGHTSMANAGER_H
+#define FLIGHTSMANAGER_H
 
 #include <stdlib.h>
-#include "entidades/voos.h"
+#include "entities/flights.h"
 
 typedef struct datetime Datetime;
 typedef enum status Status;
@@ -26,8 +26,18 @@ AircraftCount* getAircrafts(FlightTable *t, size_t *outCount);
 
 AircraftCount* getFirstAircrafts(FlightTable *t, int n, size_t *outCount);
 
-int existeVoo(FlightTable *t, char *flight_id);
+int existsFlight(FlightTable *t, char *flight_id);
 
-int voosConectados(FlightTable *t, char *id1, char *id2) ;
+int conectedFlights(FlightTable *t, char *id1, char *id2) ;
+
+void incrementAircraftCount(GHashTable *ht, const char *aircraft);
+
+void fillAircraftCounts(FlightTable *table, GHashTable *ht);
+
+void freeAircraftCountHash(GHashTable *ht);
+
+char* getAircraftId(AircraftCount *ac, size_t index);
+
+int getAircraftCountValue(AircraftCount *ac, size_t index);
 
 #endif

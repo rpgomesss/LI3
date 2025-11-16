@@ -1,19 +1,19 @@
-#include "../../include/entidades/aeronaves.h"
+#include "entities/aircrafts.h"
 
 #include <string.h>
 #include <glib.h>
 
-struct aeronave{
+typedef struct aircraft{
     char *identifier;
     char *manufacturer;
     char *model;
     int year;
     int capacity;
     int range;
-};
+} Aircraft;
 
-Aeronave *createAeronave(){
-    Aeronave *a = malloc(sizeof(Aeronave));
+Aircraft *createAircraft(){
+    Aircraft *a = malloc(sizeof(Aircraft));
     a->identifier = NULL;
     a->manufacturer = NULL;
     a->model = NULL;
@@ -23,59 +23,59 @@ Aeronave *createAeronave(){
     return a;
 }
 
-char *getIdentifier(const Aeronave *a){
+char *getIdentifier(const Aircraft *a){
     return(strdup(a->identifier));
 }
 
-void setIdentifier(Aeronave *a, const char *i){
+void setIdentifier(Aircraft *a, const char *i){
     free(a->identifier);
     a->identifier = (strdup(i));
 }
 
-char *getManufacturer(const Aeronave *a){
+char *getManufacturer(const Aircraft *a){
     return(strdup(a->manufacturer));
 }
 
-void setManufacturer(Aeronave *a, const char *m){
+void setManufacturer(Aircraft *a, const char *m){
     free(a->manufacturer);
     a->manufacturer = (strdup(m));
 }
 
-char *getModel(const Aeronave *a){
+char *getModel(const Aircraft *a){
     return(strdup(a->model));
 }
 
-void setModel(Aeronave *a, const char *m){
+void setModel(Aircraft *a, const char *m){
     free(a->model);
     a->model = (strdup(m));
 }
 
-int getYear(const Aeronave *a){
+int getYear(const Aircraft *a){
     return(a->year);
 }
 
-void setYear(Aeronave *a, const int y){
+void setYear(Aircraft *a, const int y){
     a->year = y;
 }
 
-int getCapacity(const Aeronave *a){
+int getCapacity(const Aircraft *a){
     return(a->capacity);
 }
 
-void setCapacity(Aeronave *a, const int c){
+void setCapacity(Aircraft *a, const int c){
     a->capacity = c;
 }
 
-int getRange(const Aeronave *a){
+int getRange(const Aircraft *a){
     return(a->range);
 }
 
-void setRange(Aeronave *a, const int r){
+void setRange(Aircraft *a, const int r){
     a->range = r;
 }
 
-void destroyAeronave(gpointer aeronave){
-    Aeronave *a = (Aeronave *) aeronave;
+void destroyAircraft(gpointer aircraft){
+    Aircraft *a = (Aircraft *) aircraft;
     free(a->identifier);
     free(a->manufacturer);
     free(a->model);

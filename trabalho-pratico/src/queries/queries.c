@@ -28,11 +28,12 @@ void processQueryLine(char *line, int lineNum, FlightTable* f, GHashTable* arprt
     if (!line || strlen(line) == 0) return;
     char *tokens[MAX_ARGS];
     int count = 0;
-    char *token = strtok(line, " ");
+    char *saveptr = NULL;
+    char *token = strtok_r(line, " ", &saveptr);
 
     while (token && count < MAX_ARGS) {
         tokens[count++] = token;
-        token = strtok(NULL, " ");
+        token = strtok_r(NULL, " ", &saveptr);
     }
 
     if (count == 0) return;
