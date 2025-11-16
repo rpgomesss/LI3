@@ -13,9 +13,9 @@ char* query2(char* n, char* manufacturer, FlightTable* f, GHashTable* arnvs) {
 
     size_t totalAircrafts;
     AircraftCount* aircrafts = getAircrafts(f, &totalAircrafts);
-    if (!aircrafts || totalAircrafts == 0) return strdup("");
+    if (!aircrafts || totalAircrafts == 0) { freeAircrafts(aircrafts, totalAircrafts); return strdup(""); }
     char **lines = malloc(N * sizeof(char*)); 
-    if (!lines) { free(aircrafts); return strdup(""); }
+    if (!lines) { freeAircrafts(aircrafts, totalAircrafts); return strdup(""); }
     int added = 0;
 
     for (size_t i = 0; i < totalAircrafts && added < N; i++) {
@@ -35,7 +35,7 @@ char* query2(char* n, char* manufacturer, FlightTable* f, GHashTable* arnvs) {
         free(base);
         lines[added++] = line;
     }
-    free(aircrafts);
+    freeAircrafts(aircrafts, totalAircrafts);
 
     if (added == 0) {
         free(lines);

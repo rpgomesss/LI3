@@ -187,6 +187,13 @@ AircraftCount* getFirstAircrafts(FlightTable *t, int n, size_t *outCount) {
     return copy;
 }
 
+void freeAircrafts(AircraftCount *ac, size_t count) {
+    if (!ac) return;
+    for (size_t i = 0; i < count; i++)
+        free(ac[i].aircraft);
+    free(ac);
+}
+
 int getAircraftCount(FlightTable *table) {
     if (!table) return 0;
     return table->aircraft_count;
