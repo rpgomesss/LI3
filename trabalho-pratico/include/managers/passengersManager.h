@@ -1,14 +1,41 @@
 #ifndef PASSENGERSMANAGER_H
-#define PASSENGERSMANAGER_H 
+#define PASSENGERSMANAGER_H
 
 #include <glib.h>
 
+/**
+ * @brief Creates a new hash table for storing passenger document numbers.
+ *
+ * Keys are duplicated strings and values are set to NULL.
+ *
+ * @return Pointer to a newly created GHashTable.
+ */
 GHashTable *createHashTablePassengers();
 
+/**
+ * @brief Destroys the passenger hash table and frees all keys.
+ *
+ * @param t Hash table to destroy.
+ */
 void destroyHashTablePassengers(GHashTable *t);
 
+/**
+ * @brief Adds a passenger to the hash table.
+ *
+ * The document number is duplicated internally.
+ *
+ * @param t Hash table where the passenger will be inserted.
+ * @param documentNumber Passenger document number.
+ */
 void addPassengers(GHashTable *t, const char *documentNumber);
 
+/**
+ * @brief Checks if a passenger exists in the hash table.
+ *
+ * @param t Hash table to search.
+ * @param documentNumber Passenger document number to check.
+ * @return 1 if passenger exists, 0 otherwise.
+ */
 int existsPassengers(GHashTable *t, const char *documentNumber);
 
 #endif
