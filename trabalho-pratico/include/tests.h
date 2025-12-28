@@ -3,6 +3,8 @@
 #include <glib.h>
 
 #include "managers/flightsManager.h"
+#include "managers/airportsManager.h"
+
 
 /** 
  * @brief Executes all queries from a file and accumulates the execution time for each type.
@@ -13,7 +15,7 @@
  * @param arprt  Airport hash table (GHashTable).
  * @param arcrf  Aircraft hash table (GHashTable). 
  */
-void queriesTime(double *times, char *file, FlightTable* f, GHashTable* arprt, GHashTable* arcrf);
+void queriesTime(double *times, char *file, FlightTable* f, AirportsManager* arprt, GHashTable* arcrf);
 
 
 #endif

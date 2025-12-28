@@ -5,18 +5,23 @@
 #include <stdio.h>
 #include <glib.h>
 
-GHashTable *createHashTableAirports(){
-    GHashTable *airports = g_hash_table_new_full(
+
+struct airportsManager {
+    GHashTable *table;
+};
+
+AirportsManager* createAirportsManager(){
+    AirportsManager *manager = malloc(sizeof(AirportsManager));
+    manager->table = g_hash_table_new_full(
         g_str_hash,
         g_str_equal,
         free,              
-        destroyAirport    
+        (GDestroyNotify)destroyAirport    
     );
-
-    return airports;
+    return manager;
 }
 
-void insertHashTableAirports(GHashTable *t, char *code, char *name, char *city, 
+void insertAirport(AirportsManager *t, char *code, char *name, char *city, 
     char *country, double latitude, double longitude, char *icao, char *type)
 {
     Airport* a = createAirport();
@@ -28,12 +33,11 @@ void insertHashTableAirports(GHashTable *t, char *code, char *name, char *city,
     setLongitude(a,longitude);
     setIcao(a,icao);
     setType(a,type);
-    g_hash_table_insert(t, strdup(code),a);
+    g_hash_table_insert(t->table, strdup(code), a);
 }
 
-char *searchHashTableAirports(GHashTable *t, const char *key) {
-
-    Airport *a = g_hash_table_lookup(t, key);
+char* searchAirport(AirportsManager *t, const char *key) {
+    Airport *a = g_hash_table_lookup(t->table, key);
     if (!a) return NULL; 
 
     char *code = getCode(a);
@@ -46,11 +50,17 @@ char *searchHashTableAirports(GHashTable *t, const char *key) {
                      strlen(country) + strlen(type) + 16;
 
     char *attributes = malloc(size);
-    if (!attributes) return NULL;
-
+    if (!attributes) {
+        free(code);
+        free(name);
+        free(city);
+        free(country);
+        free(type);
+        return NULL;
+    }
 
     snprintf(attributes, size, "%s,%s,%s,%s,%s",
-             code, name , city, country, type);
+             code, name, city, country, type);
 
     free(code);
     free(name);
@@ -61,7 +71,7 @@ char *searchHashTableAirports(GHashTable *t, const char *key) {
     return attributes; 
 }
 
-void destroyHashTableAirports(GHashTable *t) {
-    g_hash_table_destroy(t);
+void destroyAirportsManager(AirportsManager *t) {
+    g_hash_table_destroy(t->table);
+    free(t);
 }
-

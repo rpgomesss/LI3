@@ -3,6 +3,8 @@
 
 #include <glib.h>
 #include "managers/flightsManager.h"
+#include "managers/airportsManager.h"  
+
 
 /**
  * @brief Reads flights from a CSV file and populates the FlightTable.
@@ -24,10 +26,10 @@ void lerCSVAircrafts(GHashTable *t, const char *file);
 /**
  * @brief Reads airports from a CSV file and populates a hash table.
  *
- * @param t Hash table to populate.
+ * @param t AirportsManager to populate.
  * @param file Path to airports CSV file.
  */
-void lerCSVAirports(GHashTable *t, const char *file);
+void lerCSVAirports(AirportsManager *t, const char *file);
 
 /**
  * @brief Reads passengers from a CSV file and populates a hash table.
@@ -93,11 +95,11 @@ int verifyFlightId(const char *id);
  *
  * @param dataset_path Path to dataset directory.
  * @param flights FlightTable pointer.
- * @param airports Hash table for airports.
+ * @param airports AirportsManager pointer.
  * @param aircrafts Hash table for aircrafts.
  * @param passengers Hash table for passengers.
  */
-void parser(char *dataset_path, FlightTable* flights, GHashTable* airports, GHashTable* aircrafts, GHashTable *passengers);
+void parser(char *dataset_path, FlightTable* flights, AirportsManager* airports, GHashTable* aircrafts, GHashTable *passengers);
 
 /**
  * @brief Adds a line to the corresponding error file.

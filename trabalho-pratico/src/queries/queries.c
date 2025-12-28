@@ -24,7 +24,7 @@ void processOutput(char *output, int lineNum) {
     if (output) free(output);  
 }
 
-void processQueryLine(char *line, int lineNum, FlightTable* f, GHashTable* arprt, GHashTable* arnvs) {
+void processQueryLine(char *line, int lineNum, FlightTable* f, AirportsManager* arprt, GHashTable* arnvs) {
     if (!line || strlen(line) == 0) return;
     char *tokens[MAX_ARGS];
     int count = 0;
@@ -68,7 +68,7 @@ void processQueryLine(char *line, int lineNum, FlightTable* f, GHashTable* arprt
     }
 }
 
-void queries(char *file, FlightTable* f, GHashTable* arprt, GHashTable* arnvs) {
+void queries(char *file, FlightTable* f, AirportsManager* arprt, GHashTable* arnvs) {
     if (!file) {
         fprintf(stderr, "Erro: nome do ficheiro é NULL.\n");
         return;

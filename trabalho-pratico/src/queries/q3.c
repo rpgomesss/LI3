@@ -45,7 +45,7 @@ char* mostFrequentString(char **arr, size_t* c) {
     return result;
 }
 
-char* query3 (char* initial_date, char* final_date, FlightTable* f, GHashTable* arprt) { 
+char* query3 (char* initial_date, char* final_date, FlightTable* f, AirportsManager* arprt) { 
     size_t count = 0;
     char** r = findFlightsBetween(f, stringToDatetime(initial_date), stringToDatetime(final_date), &count);
     if (!r || count == 0) { if (r) free(r); return strdup(""); }
@@ -58,7 +58,7 @@ char* query3 (char* initial_date, char* final_date, FlightTable* f, GHashTable* 
         return strdup("");
     }
 
-    char *airportStr = searchHashTableAirports(arprt, code);
+    char *airportStr = searchAirport(arprt, code);
     if (!airportStr) {
         free(code);
         for (size_t i = 0; i < origCount; i++) free(r[i]);

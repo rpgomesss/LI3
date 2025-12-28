@@ -49,7 +49,7 @@ void closeAllErrorFiles() {
     }
 }
 
-void parser(char *dataset_path, FlightTable* flights, GHashTable* airports,
+void parser(char *dataset_path, FlightTable* flights, AirportsManager* airports,
             GHashTable* aircrafts, GHashTable *passengers) {
 
     DIR *dir;

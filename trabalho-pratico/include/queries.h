@@ -3,6 +3,8 @@
 
 #include <glib.h>
 #include "managers/flightsManager.h"
+#include "managers/airportsManager.h"
+
 
 void processOutput(char *output, int lineNum);
 
@@ -22,7 +24,7 @@ void processOutput(char *output, int lineNum);
  * @param airports GHashTable containing airport information.
  * @return Dynamically allocated string containing the query result. Must be freed by the caller.
  */
-char* query1(char* code, GHashTable* airports);
+char* query1(char* code, AirportsManager* airports);
 
 /**
  * @brief Query 2: Get top N aircraft optionally filtered by manufacturer.
@@ -44,7 +46,7 @@ char* query2(char* n, char* manufacturer, FlightTable* f, GHashTable* aircrafts)
  * @param airports GHashTable containing airport information.
  * @return Dynamically allocated string containing the query result. Must be freed by the caller.
  */
-char* query3(char* initial_date, char* final_date, FlightTable* f, GHashTable* airports);
+char* query3(char* initial_date, char* final_date, FlightTable* f, AirportsManager* airports);
 
 /**
  * @brief Processes a file containing multiple queries and writes results to output files.
@@ -58,6 +60,6 @@ char* query3(char* initial_date, char* final_date, FlightTable* f, GHashTable* a
  * @param airports GHashTable containing airport information.
  * @param aircrafts GHashTable mapping aircraft codes to manufacturers.
  */
-void queries(char *file, FlightTable* f, GHashTable* airports, GHashTable* aircrafts);
+void queries(char *file, FlightTable* f, AirportsManager* airports, GHashTable* aircrafts);
 
 #endif
