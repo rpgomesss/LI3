@@ -135,6 +135,7 @@ QueryResult4* query4(char* begin_date, char* end_date) {
     // preencher q4
     QueryResult4* q4 = buildQueryResult4(document_number, count);
 
-    // escrever q4 || return ??????
+    free(current);
+    free(last);
     return q4;
 }
