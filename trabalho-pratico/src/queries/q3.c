@@ -1,98 +1,122 @@
-#include <glib.h>
-#include <string.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include "queries.h"
 #include "managers/flightsManager.h"
 #include "managers/airportsManager.h"
-#include "utils/datetime.h"
+#include "utils/date.h"
 
-char* mostFrequentString(char **arr, size_t* c) {
-    if (!arr || c == 0) return NULL;
-    int count = *c;
-    GHashTable *freq = g_hash_table_new_full(g_str_hash, g_str_equal, free, free);
+struct queryresult3 {
+    char *code;
+    char *name;
+    char *city;
+    char *country;
+    int departure_count;
+};
 
-    for (int i = 0; i < count; i++) {
-        if (!arr[i]) continue;
+typedef struct { 
+    char code[4]; 
+    int count;
+} AirportCount;
 
-        int *pCount = g_hash_table_lookup(freq, arr[i]);
-        if (pCount) {
-            (*pCount)++;
-        } else {
-            int *newCount = malloc(sizeof(int));
-            *newCount = 1;
-            g_hash_table_insert(freq, strdup(arr[i]), newCount); 
-        }
-    }
+#define MAX_AIRPORTS 10000 // <----
 
-    GHashTableIter iter;
-    gpointer key, value;
-    char *mostFrequent = NULL;
-    int maxCount = 0;
 
-    g_hash_table_iter_init(&iter, freq);
-    while (g_hash_table_iter_next(&iter, &key, &value)) {
-        int countVal = *(int *)value;
-        if (countVal > maxCount || (countVal == maxCount && mostFrequent && strcmp((char *)key, mostFrequent) < 0)) {
-            maxCount = countVal;
-            mostFrequent = key;
-        }
-    }
-
-    char *result = mostFrequent ? strdup(mostFrequent) : NULL;
-    *c = maxCount;
-    g_hash_table_destroy(freq);
-    return result;
+void format_query3(QueryResult3* q3, char* output, int size, char separator){
+    if (!q3 || !output) return;
+    
+    snprintf(output, size, "%s%c%s%c%s%c%s%c%d\n",
+                q3->code, separator,
+                q3->name, separator,
+                q3->city, separator,
+                q3->country, separator,
+                q3->departure_count);
 }
 
-char* query3 (char* initial_date, char* final_date, FlightTable* f, AirportsManager* arprt) { 
-    size_t count = 0;
-    char** r = findFlightsBetween(f, stringToDatetime(initial_date), stringToDatetime(final_date), &count);
-    if (!r || count == 0) { if (r) free(r); return strdup(""); }
+QueryResult3* buildQuery3(char* code, char* name, char* city, char* country, int departure_count) {
+    QueryResult3* q = (QueryResult3*)malloc(sizeof(QueryResult3));
+    if (!q) return NULL;
 
-    size_t origCount = count;     
-    char *code = mostFrequentString(r, &count); 
-    if (!code) {
-        for (size_t i = 0; i < origCount; i++) free(r[i]);
-        free(r);
-        return strdup("");
+    q->code = code ? strdup(code) : strdup("");
+    q->name = name ? strdup(name) : strdup("");
+    q->city = city ? strdup(city) : strdup("");
+    q->country = country ? strdup(country) : strdup("");
+    q->departure_count = departure_count;
+
+    if (!q->code || !q->name || !q->city || !q->country) { freeQueryResult3(q); return NULL; }
+    return q;
+}
+
+void freeQueryResult3(QueryResult3* q) {
+    if (!q) return;
+    free(q->code);
+    free(q->name);
+    free(q->city);
+    free(q->country);
+    free(q);
+}
+
+void addDepartures(AirportCount* ac, char** codes, int* counts, int size, int *len){
+    for (int i = 0; i < size; i++) {
+        int found = 0;
+
+        for (int j = 0; j < *len; j++) { // ineficiente
+            if (strcmp(ac[j].code, codes[i]) == 0) {
+                ac[j].count += counts[i];
+                found = 1;
+                break;
+            }
+        }
+
+        if (!found /* && *len < MAX_AIRPORTS */) {
+            strcpy(ac[*len].code, codes[i]);
+            ac[*len].count = counts[i];
+            (*len)++;
+        }
+    }
+}
+
+void findmostCommon(AirportCount* ac, int *len, char* code, int *count){
+    if (*len == 0) { *count = 0; code[0] = '\0'; return; }
+
+    int best = 0;
+    for (int i = 1; i < *len; i++) {
+        if (ac[i].count > ac[best].count ||
+           (ac[i].count == ac[best].count &&
+            strcmp(ac[i].code, ac[best].code) < 0)) {
+            best = i;
+        }
     }
 
-    char *airportStr = searchAirport(arprt, code);
-    if (!airportStr) {
-        free(code);
-        for (size_t i = 0; i < origCount; i++) free(r[i]);
-        free(r);
-        return strdup("");
+    strcpy(code, ac[best].code);
+    *count = ac[best].count;
+}
+
+QueryResult3* query3(AirportManager* airports, FlightManager* flights, char* begin_date, char* end_date){
+    // contar as partidas por aeroporto, em cada dia
+    // determinar o mais comum
+    // sacar dados do aeroporto e preencher queryresult3
+
+    Date* current = parse_date(begin_date);
+    Date* end = parse_date(end_date);
+    AirportCount* ac = malloc(MAX_AIRPORTS * sizeof(AirportCount)); // array
+    int len = 0;
+    while (date_compare(current, end) <= 0) {
+        char** codes = NULL; // alocar memória ?
+        int* counts = NULL;
+        int size = 0;
+        getAirportDepartures(flights, current, codes, counts, &size); 
+        addDepartures(ac, codes, counts, size, &len);
+        current = add_days(current, 1);
     }
 
-    char *airportCopy = strdup(airportStr);
-    free(airportStr);
-    if (!airportCopy) {
-        free(code);
-        for (size_t i = 0; i < origCount; i++) free(r[i]);
-        free(r);
-        return strdup("");
-    }
+    char* code = malloc(4*sizeof(char)); // é preciso alocar?
+    int count;
+    findMostCommon(ac, &len, code, &count);
 
-    char* lastComma = strrchr(airportCopy, ',');
-    if (lastComma) *lastComma = '\0';
+    char* name = getAirportName(code);
+    char* city = getAirportCity(code);
+    char* country = getAiportCountry(code);
+    QueryResult3* q3 = buildQuery3(code, name, city, country, count);
 
-    size_t len = strlen(airportCopy) + 32; 
-    char* final = malloc(len);
-    if (!final) {
-        free(airportCopy);
-        free(code);
-        for (size_t i = 0; i < origCount; i++) free(r[i]);
-        free(r);
-        return strdup("");
-    }
-    snprintf(final, len, "%s,%zu", airportCopy, (size_t)count);
-
-    free(airportCopy);
-    free(code);
-    for (size_t i = 0; i < origCount; i++) free(r[i]);
-    free(r);
-
-    return final; 
+    free(ac);
+    return q3;
 }
