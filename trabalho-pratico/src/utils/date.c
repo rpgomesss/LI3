@@ -1,94 +1,54 @@
-#include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
-#include <time.h>
+#include <stdio.h>
 #include "utils/date.h"
 
 struct date {
-    int year;
-    int month;
-    int day;
+    int days; // dias desde 1970-01-01
 };
 
-Date* parse_date(char* date) {
+int is_leap(int y) {
+    return (y % 4 == 0 && y % 100 != 0) || (y % 400 == 0);
+}
+
+int days_before_year(int y) {
+    return 365 * y + y/4 - y/100 + y/400;
+}
+
+int days_before_month(int y, int m) {
+    int cum_days[] =
+        {0,31,59,90,120,151,181,212,243,273,304,334};
+
+    int d = cum_days[m-1];
+    if (m > 2 && is_leap(y)) d++;
+    return d;
+}
+
+Date* parse_date(char* s) {
+    int y, m, d;
+    if (!s || sscanf(s, "%d-%d-%d", &y, &m, &d) != 3) return NULL;
+
+    Date* date = malloc(sizeof(Date));
     if (!date) return NULL;
 
-    Date* d = malloc(sizeof(Date));
-    if (!d) return NULL;
+    date->days =
+        days_before_year(y - 1)
+      + days_before_month(y, m)
+      + d
+      - days_before_year(1969);
 
-    sscanf(date, "%d-%d-%d", &d->year, &d->month, &d->day);
-    return d;
+    return date;
 }
 
 int date_compare(Date* a, Date* b) {
-    if (!a || !b) return 0;
-
-    if (a->year != b->year)
-        return a->year - b->year;
-    if (a->month != b->month)
-        return a->month - b->month;
-    return a->day - b->day;
-}
-
-int is_leap(int year) {
-    return (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
-}
-
-int days_in_month(int year, int month) {
-    static int days[] = {31,28,31,30,31,30,31,31,30,31,30,31};
-    if (month == 2 && is_leap(year)) return 29;
-    return days[month - 1];
+    return a->days - b->days;
 }
 
 Date* add_days(Date* date, int n) {
-    if (!date || n < 0) return NULL;
-
-    Date* d = malloc(sizeof(Date));
-    *d = *date;
-
-    while (n--) {
-        d->day++;
-        if (d->day > days_in_month(d->year, d->month)) {
-            d->day = 1;
-            d->month++;
-            if (d->month > 12) {
-                d->month = 1;
-                d->year++;
-            }
-        }
-    }
-
-    free(date);
-    return d;
+    date->days += n;
+    return date;
 }
-
 Date* get_sunday(Date* date) {
-    if (!date) return NULL;
-
-    struct tm tm = {0};
-    tm.tm_year = date->year - 1900;
-    tm.tm_mon  = date->month - 1;
-    tm.tm_mday = date->day;
-
-    mktime(&tm);  // normaliza e calcula tm_wday
-
-    int diff = tm.tm_wday; // quantos dias recuar até domingo
-
-    Date* d = malloc(sizeof(Date));
-    *d = *date;
-
-    while (diff--) {
-        d->day--;
-        if (d->day == 0) {
-            d->month--;
-            if (d->month == 0) {
-                d->month = 12;
-                d->year--;
-            }
-            d->day = days_in_month(d->year, d->month);
-        }
-    }
-
-    free(date);
-    return d;
+    int weekday = (date->days + 4) % 7; // 0 = domingo
+    date->days -= weekday;
+    return date;
 }
