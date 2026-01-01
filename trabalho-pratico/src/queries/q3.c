@@ -118,5 +118,7 @@ QueryResult3* query3(AirportManager* airports, FlightManager* flights, char* beg
     QueryResult3* q3 = buildQuery3(code, name, city, country, count);
 
     free(ac);
+    free(current);
+    free(end);
     return q3;
 }
