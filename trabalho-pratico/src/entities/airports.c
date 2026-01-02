@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include <glib.h>
 
-typedef struct airport {
+struct airport {
     char *code;
     char *name;
     char *city;
@@ -13,7 +13,9 @@ typedef struct airport {
     double longitude;
     char *icao;
     char *type;
-} Airport;
+    int arrivalPassengers;
+    int departurePassengers;
+};
 
 Airport* createAirport(){
     Airport *a = malloc(sizeof(Airport));
@@ -25,6 +27,8 @@ Airport* createAirport(){
     a->longitude = 0;
     a->icao = NULL;
     a->type = NULL;
+    a->arrivalPassengers = 0;
+    a ->departurePassengers = 0;
 
     return a;
 }
@@ -99,8 +103,23 @@ void setType(Airport *a, const char *t){
     a->type = strdup(t);
 }
 
-void destroyAirport(gpointer airport){
-    Airport *a = (Airport*) airport;
+int getArrivalPassengers(const Airport *a){
+    return(a->arrivalPassengers);
+}
+
+void addArrivalPassengers(Airport *a) {
+    a->arrivalPassengers++;
+}
+
+int getDeparturePassengers(const Airport *a){
+    return(a->departurePassengers);
+}
+
+void addDeparturePassengers(Airport *a) {
+    a->departurePassengers++;
+}
+
+void destroyAirport(Airport *a){
     free(a->code);
     free(a->name);
     free(a->city);

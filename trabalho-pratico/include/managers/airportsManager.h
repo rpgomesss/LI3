@@ -29,19 +29,41 @@ void insertAirport(AirportsManager *t, char *code, char *name, char *city,
     char *country, double latitude, double longitude, char *icao, char *type);
 
 /**
- * @brief Searches for an airport in the manager.
- * 
- * @param t Pointer to the airports manager.
- * @param key Airport code to search.
- * @return A string with airport attributes or NULL if not found.
- */
-char* searchAirport(AirportsManager *t, const char *key);
-
-/**
  * @brief Destroys the airports manager.
  * 
  * @param t Pointer to the airports manager.
  */
 void destroyAirportsManager(AirportsManager *t);
+
+/**
+ * @brief Gets airport data by airport code.
+ *
+ * @param t Pointer to the airports manager.
+ * @param code Airport code.
+ * @param out_code Pointer to store the airport code.
+ * @param out_name Pointer to store the airport name.
+ * @param out_city Pointer to store the airport city.
+ * @param out_country Pointer to store the airport country.
+ * @param out_type Pointer to store the airport type.
+ * @param out_arrivals Pointer to store the arrival passengers count.
+ * @param out_departures Pointer to store the departure passengers count.
+ *
+ * @return 1 if the airport was found, 0 otherwise.
+ */
+int getAirportsManagerData(AirportsManager *t, const char *code,
+    char *out_code, char *out_name, char *out_city, char *out_country,
+    char *out_type, int *out_arrivals, int *out_departures);
+
+/**
+ * @brief Increments arrival and departure passenger counters for the
+ * destination and origin airports respectively.
+ *
+ * @param t Pointer to the airports manager.
+ * @param origin Origin airport code.
+ * @param destination Destination airport code.
+ */
+void incrementADCounts(AirportsManager *t, char *origin, char *destination);
+
+
 
 #endif
