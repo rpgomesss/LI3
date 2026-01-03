@@ -3,6 +3,7 @@
 
 #include <glib.h>
 #include "managers/flightsManager.h"
+#include "managers/passengersManager.h"
 
 void processOutput(char *output, int lineNum);
 
@@ -58,6 +59,21 @@ char* query3(char* initial_date, char* final_date, FlightTable* f, GHashTable* a
  * @param airports GHashTable containing airport information.
  * @param aircrafts GHashTable mapping aircraft codes to manufacturers.
  */
+
+ 
+
+
+typedef struct q2 Q2;
+
+Q2 **query2(AircraftManager *am, int N, char *manufacturerFilter);
+
+typedef struct q6 Q6;
+
+Q6 *query6(PassengerManager *p, char *nationality);
+
+
+
+
 void queries(char *file, FlightTable* f, GHashTable* airports, GHashTable* aircrafts);
 
 #endif
