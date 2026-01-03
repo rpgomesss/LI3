@@ -3,6 +3,8 @@
 
 #include <glib.h>
 
+typedef struct passengerManager PassengerManager;
+
 /**
  * @brief Creates a new hash table for storing passenger document numbers.
  *
@@ -37,5 +39,22 @@ void addPassengers(GHashTable *t, const char *documentNumber);
  * @return 1 if passenger exists, 0 otherwise.
  */
 int existsPassengers(GHashTable *t, const char *documentNumber);
+
+
+
+
+typedef struct passengerManager PassengerManager;
+
+PassengerManager *createPassengerManager();
+
+void freeNationalityData(NationalityData *data);
+
+void addAirportToNationality(PassengerManager *p, char *nationality, char *airportCode);
+
+void mostCommonAirport(PassengerManager *p, const char *nationality, char ***codes, int **counts, int *n);
+
+void setTop10(PassengersManager *pm, const char *documentNumber, double price,  Date departure);
+
+void getTop10(PassengersManager *pm, Date current, char **top10);
 
 #endif

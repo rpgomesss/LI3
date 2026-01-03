@@ -3,8 +3,14 @@
 
 #include <glib.h>
 #include "managers/flightsManager.h"
+#include "managers/passengersManager.h"
 #include "managers/airportsManager.h"
 
+typedef struct queryresult1 QueryResult1;
+typedef struct queryresult5line QueryResult5Line;
+typedef struct queryresult5 QueryResult5;
+
+void formatQuery1(QueryResult1* q1, char* output, int size, char separator);
 
 void processOutput(char *output, int lineNum);
 
@@ -24,7 +30,7 @@ void processOutput(char *output, int lineNum);
  * @param airports GHashTable containing airport information.
  * @return Dynamically allocated string containing the query result. Must be freed by the caller.
  */
-char* query1(char* code, AirportsManager* airports);
+QueryResult1* query1(char *code, AirportsManager *t);
 
 /**
  * @brief Query 2: Get top N aircraft optionally filtered by manufacturer.
@@ -48,6 +54,9 @@ char* query2(char* n, char* manufacturer, FlightTable* f, GHashTable* aircrafts)
  */
 char* query3(char* initial_date, char* final_date, FlightTable* f, AirportsManager* airports);
 
+
+QueryResult5* query5(AirlineStatsManager *m, int N);
+
 /**
  * @brief Processes a file containing multiple queries and writes results to output files.
  *
@@ -60,6 +69,17 @@ char* query3(char* initial_date, char* final_date, FlightTable* f, AirportsManag
  * @param airports GHashTable containing airport information.
  * @param aircrafts GHashTable mapping aircraft codes to manufacturers.
  */
+
+
+typedef struct q2 Q2;
+
+Q2 **query2(AircraftManager *am, int N, char *manufacturerFilter);
+
+typedef struct q6 Q6;
+
+Q6 *query6(PassengerManager *p, char *nationality);
+
 void queries(char *file, FlightTable* f, AirportsManager* airports, GHashTable* aircrafts);
+
 
 #endif

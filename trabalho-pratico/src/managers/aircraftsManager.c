@@ -1,70 +1,119 @@
 #include "managers/aircraftsManager.h"
-
-#include <stdio.h> 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <glib.h>
 
-GHashTable *createHashTableAircrafts(){
-    GHashTable *aircrafts = g_hash_table_new_full(
+typedef struct aircraftCount {
+    char *aircraftId;
+    char *manufacturer;
+    char *model;
+    int flightCount;
+} AircraftCount;
+
+typedef struct aircraftManager {
+    GArray     *aircraftCounts;
+    GHashTable *indexById;
+}AircraftManager;
+
+AircraftManager *createAircraftManager() {
+    AircraftManager *am = malloc(sizeof(AircraftManager));
+
+    am->aircraftCounts = g_array_new(FALSE, FALSE, sizeof(AircraftCount));
+
+    am->indexById = g_hash_table_new_full(
         g_str_hash,
         g_str_equal,
-        g_free,              
-        destroyAircraft    
+        free,
+        NULL
     );
 
-    return aircrafts;
+    return am;
 }
 
-void insertHashTableAircrafts(GHashTable *t, char *identifier, char *manufacturer, char *model, int year, int capacity, int range){
-    Aircraft* a = createAircraft();
-    setIdentifier(a, identifier);
-    setManufacturer(a, manufacturer);
-    setModel(a, model);
-    setYear(a, year);
-    setCapacity(a, capacity);
-    setRange(a, range);
-    g_hash_table_insert(t, strdup(identifier), a);
+void freeAircraftManager(AircraftManager *am) {
+    for (guint i = 0; i < am->aircraftCounts->len; i++) {
+        AircraftCount *ac = &g_array_index(am->aircraftCounts, AircraftCount, i);
+        free(ac->aircraftId);
+        free(ac->manufacturer);
+        free(ac->model);
+    }
+
+    g_array_free(am->aircraftCounts, TRUE);
+    g_hash_table_destroy(am->indexById);
+    free(am);
 }
 
-char* getAircraftString(GHashTable *t, char *code) {
-    if (!t || !code) return NULL;
+void incrementAircraftFlight(AircraftManager *am, char *aircraftId, char *manufacturer, char *model){
+    gpointer value = g_hash_table_lookup(am->indexById, aircraftId);
 
-    Aircraft *a = g_hash_table_lookup(t, code);
-    if (!a) return NULL; 
+    if (value) {
+        int index = GPOINTER_TO_INT(value);
+        AircraftCount *ac =
+            &g_array_index(am->aircraftCounts, AircraftCount, index);
 
-    char *identifier = getIdentifier(a);
-    char *manufacturer = getManufacturer(a);
-    char *model = getModel(a); 
+        ac->flightCount++;
+        return;
+    }
 
-    if (!identifier || !manufacturer || !model)
+    AircraftCount newAC;
+    newAC.aircraftId  = g_strdup(aircraftId);
+    newAC.manufacturer = g_strdup(manufacturer);
+    newAC.model       = g_strdup(model);
+    newAC.flightCount = 1;
+
+    g_array_append_val(am->aircraftCounts, newAC);
+
+    int newIndex = am->aircraftCounts->len - 1;
+
+    g_hash_table_insert(
+        am->indexById,
+        g_strdup(aircraftId),
+        GINT_TO_POINTER(newIndex)
+    );
+}
+
+int compareAircraftCount(void *a, void *b) {
+    const AircraftCount *x = a;
+    const AircraftCount *y = b;
+
+    if (y->flightCount != x->flightCount)
+        return y->flightCount - x->flightCount;
+
+    return strcmp(x->aircraftId, y->aircraftId);
+}
+
+void sortAircraftCounts(AircraftManager *am) {
+    g_array_sort(am->aircraftCounts, compareAircraftCount);
+}
+
+int getAircraftCountSize(AircraftManager *am) {
+    return am->aircraftCounts->len;
+}
+
+AircraftCount *getAircraftCountAt(AircraftManager *am, int index) {
+    if (index < 0 || index >= (int)am->aircraftCounts->len)
         return NULL;
 
-    size_t len = strlen(identifier) + strlen(manufacturer) + strlen(model) + 3;
-    char *result = malloc(len);
-    if (!result) return NULL;
-
-    snprintf(result, len, "%s,%s,%s", identifier, manufacturer, model);
-    free(identifier);
-    free(manufacturer);
-    free(model);
-    return result; 
+    return &g_array_index(am->aircraftCounts, AircraftCount, index);
 }
 
-gpointer searchHashTableAircrafts(GHashTable *t, char *key){
-    return g_hash_table_lookup(t, key);
-}
+void getAircraftCounts(AircraftManager *am, char ***aircraftIds, char ***manufacturers, char ***models, int **counts, int *n){
+    int size = am->aircraftCounts->len;
 
-int existsAircraft(GHashTable *t, const char *key) {
-    return g_hash_table_contains(t, key);
-}
+    *aircraftIds   = malloc(sizeof(char*) * size);
+    *manufacturers = malloc(sizeof(char*) * size);
+    *models        = malloc(sizeof(char*) * size);
+    *counts        = malloc(sizeof(int) * size);
 
-char* getManufacturerFromHash(GHashTable *t, char *key) {
-    gpointer aircraft = searchHashTableAircrafts(t, key);
-    if (!aircraft) return NULL;
-    return getManufacturer(aircraft);
-}
+    *n = size;
 
-void destroyHashTableAircrafts(GHashTable *t){
-    g_hash_table_destroy(t);
+    for (int i = 0; i < size; i++) {
+        AircraftCount *ac = &g_array_index(am->aircraftCounts, AircraftCount, i);
+
+        (*aircraftIds)[i]   = strdup(ac->aircraftId);
+        (*manufacturers)[i] = strdup(ac->manufacturer);
+        (*models)[i]        = strdup(ac->model);
+        (*counts)[i]        = ac->flightCount;
+    }
 }

@@ -1,0 +1,22 @@
+#ifndef IO_H
+#define IO_H
+
+#include "catalog.h"
+#include "queries.h"
+
+
+/**
+ * @brief Adds a line to the corresponding error file.
+ *
+ * @param name Name of the error file.
+ * @param line Line to append.
+ */
+void addErrorsFile(char* name, char* line);
+
+/**
+ * @brief Closes all opened error files.
+ */
+void closeAllErrorFiles();
+
+
+#endif

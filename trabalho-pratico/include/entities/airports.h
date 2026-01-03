@@ -17,7 +17,7 @@ Airport* createAirport();
  * 
  * @param airport A pointer to the Airport structure to be destroyed.
  */
-void destroyAirport(gpointer airport);
+void destroyAirport(Airport *a);
 
 // Getters
 
@@ -150,6 +150,37 @@ void setIcao(Airport *a, const char *i);
  * @param t A string containing the new type of the airport.
  */
 void setType(Airport *a, const char *t); 
+
+/**
+ * @brief Gets the number of arriving passengers.
+ * 
+ * @param a A pointer to the Airport structure.
+ * @return The number of arriving passengers.
+ */
+int getArrivalPassengers(const Airport *a);
+
+/**
+ * @brief Adds one arriving passenger.
+ * 
+ * @param a A pointer to the Airport structure.
+ */
+void addArrivalPassengers(Airport *a);
+
+/**
+ * @brief Gets the number of departing passengers.
+ * 
+ * @param a A pointer to the Airport structure.
+ * @return The number of departing passengers.
+ */
+int getDeparturePassengers(const Airport *a);
+
+/**
+ * @brief Adds one departing passenger.
+ * 
+ * @param a A pointer to the Airport structure.
+ */
+void addDeparturePassengers(Airport *a);
+
 
 
 #endif

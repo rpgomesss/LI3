@@ -135,6 +135,7 @@ QueryResult4* query4(PassengerManager* passengers, char* begin_date, char* end_d
     // preencher q4
     QueryResult4* q4 = buildQueryResult4(document_number, count);
 
-    // escrever q4 || return ??????
+    free(current);
+    free(last);
     return q4;
 }
