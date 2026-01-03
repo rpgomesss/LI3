@@ -94,7 +94,7 @@ int verifyCode (const char *code){
     return 1;
 }
 
-void parserAirports(GHashTable *t, const char *line) {
+void parserAirports(AirportsManager *t, const char *line) {
     char *buffer = strdup(line);
     char *state = NULL;
 
@@ -132,7 +132,7 @@ void parserAirports(GHashTable *t, const char *line) {
             perror("Erro ao abrir airports_errors.csv");
         }
     } else {
-        insertHashTableAirports(t, code, name, city, country, latitude, longitude, icao, type);
+        insertAirport(t, code, name, city, country, latitude, longitude, icao, type);
     }
 
     free(code);
@@ -146,7 +146,7 @@ void parserAirports(GHashTable *t, const char *line) {
     free(buffer);
 }
 
-void lerCSVAirports(GHashTable *t, const char *file) {
+void lerCSVAirports(AirportsManager *t, const char *file) {
     FILE *f = fopen(file, "r");
     if (!f) {
         perror("Erro ao abrir ficheiro");

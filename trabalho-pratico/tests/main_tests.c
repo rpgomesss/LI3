@@ -105,7 +105,7 @@ int main(int argc, char** argv) {
     printf("\nTests Program\n");
 
     FlightTable* f = createFlightTable();
-    GHashTable* arprt = createHashTableAirports();
+    AirportsManager* arprt = createAirportsManager();
     GHashTable* arcrf = createHashTableAircrafts();
     GHashTable *passengers = createHashTablePassengers();
     double times[3] = {0.0, 0.0, 0.0};
@@ -137,7 +137,7 @@ int main(int argc, char** argv) {
 
     destroyFlightTable(f);
     destroyHashTableAircrafts(arcrf);
-    destroyHashTableAirports(arprt);
+    destroyAirportsManager(arprt);
     destroyHashTablePassengers(passengers);
 
   } else {

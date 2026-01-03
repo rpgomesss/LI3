@@ -78,6 +78,21 @@ valgrind: programa-principal
 	         --track-origins=yes --verbose \
 	         ./programa-principal $(DATASET) $(QUERIES)
 
+# Report
+REPORT_SRC = report/main.typ
+REPORT_OUT = relatorio-fase2.pdf
+
+check-typst:
+	@command -v typst >/dev/null 2>&1 || \
+		(echo "Erro: Typst não está instalado"; exit 1)
+
+report: check-typst
+	typst compile $(REPORT_SRC) $(REPORT_OUT)
+
+report-watch: check-typst
+	typst watch $(REPORT_SRC) $(REPORT_OUT)
+
+
 clean:
 	rm -rf $(OBJ_DIR)
 	rm -f $(RESULTS_DIR)/*
@@ -87,4 +102,4 @@ fclean: clean
 
 rebuild: fclean all
 
-.PHONY: all clean fclean rebuild principal testes interativo run runtestes runinterativo
+.PHONY: all clean fclean rebuild principal testes interativo run runtestes runinterativo report report-watch check-typst

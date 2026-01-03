@@ -11,7 +11,7 @@
 #define MAX_ARGS 3
 
 
-void processQueryLineTimes(double *times, char *line, int lineNum, FlightTable* f, GHashTable* arprt, GHashTable* arcrf) {
+void processQueryLineTimes(double *times, char *line, int lineNum, FlightTable* f, AirportsManager* arprt, GHashTable* arcrf) {
     if (!line || strlen(line) == 0) return;
     char *tokens[MAX_ARGS];
     int count = 0;
@@ -72,7 +72,7 @@ void processQueryLineTimes(double *times, char *line, int lineNum, FlightTable* 
     }
 }
 
-void queriesTime(double *times, char *file, FlightTable* f, GHashTable* arprt, GHashTable* arcrf) {
+void queriesTime(double *times, char *file, FlightTable* f, AirportsManager* arprt, GHashTable* arcrf) {
     if (!file) {
         fprintf(stderr, "Erro: nome do ficheiro é NULL.\n");
         return;

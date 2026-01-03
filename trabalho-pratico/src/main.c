@@ -13,7 +13,7 @@ int main(int argc, char** argv) {
     printf("\nMain Program\n");
 
     FlightTable* f = createFlightTable();
-    GHashTable* airports = createHashTableAirports();
+    AirportsManager* airports = createAirportsManager();
     GHashTable* aircrafts = createHashTableAircrafts();
     GHashTable *passengers = createHashTablePassengers();
 
@@ -25,7 +25,7 @@ int main(int argc, char** argv) {
 
     destroyFlightTable(f);
     destroyHashTableAircrafts(aircrafts);
-    destroyHashTableAirports(airports);
+    destroyAirportsManager(airports);
     destroyHashTablePassengers(passengers);
 
   } else {
