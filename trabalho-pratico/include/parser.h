@@ -4,6 +4,7 @@
 #include <glib.h>
 #include "managers/flightsManager.h"
 #include "managers/airportsManager.h"  
+#include "catalog.h"
 
 
 /**
@@ -91,28 +92,12 @@ int verifyDocumentNumber(const char *documentNumber);
 int verifyFlightId(const char *id);
 
 /**
- * @brief Parses the dataset directory and loads all CSV files.
+ * @brief Parses dataset CSV files and loads their data into the catalog.
  *
- * @param dataset_path Path to dataset directory.
- * @param flights FlightTable pointer.
- * @param airports AirportsManager pointer.
- * @param aircrafts Hash table for aircrafts.
- * @param passengers Hash table for passengers.
+ * @param catalog Pointer to the catalog containing all data managers.
+ * @param filenames Array of CSV file paths.
  */
-void parser(char *dataset_path, FlightTable* flights, AirportsManager* airports, GHashTable* aircrafts, GHashTable *passengers);
-
-/**
- * @brief Adds a line to the corresponding error file.
- *
- * @param name Name of the error file.
- * @param line Line to append.
- */
-void addErrorsFile(char* name, char* line);
-
-/**
- * @brief Closes all opened error files.
- */
-void closeAllErrorFiles();
+void parser(Catalog *catalog, char *filenames[5]);
 
 /**
  * @brief Verifies the correctness of flight fields.

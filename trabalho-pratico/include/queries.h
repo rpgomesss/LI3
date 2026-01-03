@@ -9,6 +9,7 @@ typedef struct queryresult1 QueryResult1;
 typedef struct queryresult5line QueryResult5Line;
 typedef struct queryresult5 QueryResult5;
 
+void formatQuery1(QueryResult1* q1, char* output, int size, char separator);
 
 void processOutput(char *output, int lineNum);
 
