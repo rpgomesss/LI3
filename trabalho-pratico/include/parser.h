@@ -14,7 +14,7 @@
  * @param file Path to flights CSV file.
  * @param aircrafts Hash table containing aircrafts (used for validation).
  */
-void lerCSVFlights(FlightTable *t, char* file, GHashTable *aircrafts);
+void lerCSVFlights(FlightsManager *t, char* ficheiro, AircraftsManager *arnvs);
 
 /**
  * @brief Reads aircrafts from a CSV file and populates a hash table.
@@ -115,7 +115,7 @@ void parser(Catalog *catalog, char *filenames[5]);
  * @return 1 if all fields are valid, 0 otherwise.
  */
 int verifyFlights(char *id, char *departure, char *actualDeparture,
-                  char *arrival, char *actualArrival, char *origin,
-                  char *destination, char *status, char *aircraft, GHashTable *aircrafts);
+                 char *arrival, char *actualArrival, char *origin,
+                 char *destination, char *status, char *aircraft, AircraftsManager* aircrafts)
 
 #endif

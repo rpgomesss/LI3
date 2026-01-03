@@ -12,12 +12,12 @@ struct queryresult3 {
     int departure_count;
 };
 
-typedef struct { 
+/* typedef struct { 
     char code[4]; 
     int count;
 } AirportCount;
 
-#define MAX_AIRPORTS 10000 // <----
+#define MAX_AIRPORTS 10000 // <---- */
 
 
 void format_query3(QueryResult3* q3, char* output, int size, char separator){
@@ -54,6 +54,7 @@ void freeQueryResult3(QueryResult3* q) {
     free(q);
 }
 
+/*
 void addDepartures(AirportCount* ac, char** codes, int* counts, int size, int *len){
     for (int i = 0; i < size; i++) {
         int found = 0;
@@ -66,7 +67,7 @@ void addDepartures(AirportCount* ac, char** codes, int* counts, int size, int *l
             }
         }
 
-        if (!found /* && *len < MAX_AIRPORTS */) {
+        if (!found && *len < MAX_AIRPORTS ) {
             strcpy(ac[*len].code, codes[i]);
             ac[*len].count = counts[i];
             (*len)++;
@@ -103,7 +104,7 @@ QueryResult3* query3(AirportManager* airports, FlightManager* flights, char* beg
         char** codes = NULL; // alocar memória ?
         int* counts = NULL;
         int size = 0;
-        getAirportDepartures(flights, current, codes, counts, &size); 
+        getFlightsOrigin(flights, current, codes, counts, &size); 
         addDepartures(ac, codes, counts, size, &len);
         current = add_days(current, 1);
     }
@@ -112,13 +113,34 @@ QueryResult3* query3(AirportManager* airports, FlightManager* flights, char* beg
     int count;
     findMostCommon(ac, &len, code, &count);
 
-    char* name = getAirportName(code);
-    char* city = getAirportCity(code);
-    char* country = getAiportCountry(code);
+    char* name = getAirportName(airports, code);
+    char* city = getAirportCity(airports, code);
+    char* country = getAiportCountry(airports, code);
     QueryResult3* q3 = buildQuery3(code, name, city, country, count);
 
     free(ac);
     free(current);
     free(end);
+    return q3;
+} */
+
+QueryResult3* query3(AirportsManager* airports, FlightsManager* flights, char* begin_date, char* end_date) {
+    if (!flights || !airports || !begin_date || !end_date) return buildQuery3(NULL, NULL, NULL, NULL, 0);
+
+    char best_code[4] = {0};
+    int departure_count = 0;
+
+    // pede ao FlightManager que determine o aeroporto com mais partidas
+    int found = getTopAirportByDepartures(flights, begin_date, end_date, best_code, &departure_count);
+    if (!found) return buildQuery3(NULL, NULL, NULL, NULL, 0);
+
+    // obter dados do aeroporto
+    char* name = getAirportName(airports, best_code);     // podem ser NULL
+    char* city = getAirportCity(airports, best_code);
+    char* country = getAirportCountry(airports, best_code);
+
+    // buildQuery3 duplica as strings internamente (strdup), por isso é seguro passar ponteiros
+    QueryResult3* q3 = buildQuery3(best_code, (char*)name, (char*)city, (char*)country, departure_count);
+
     return q3;
 }

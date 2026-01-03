@@ -33,7 +33,7 @@ int splitCSV(char *line, char *fields[], int maxFields) {
     return count;
 }
 
-void parserFlight(FlightTable *table, char *line, GHashTable *ht, GHashTable *arnvs) {
+void parserFlight(FlightsManager *table, char *line, GHashTable *ht, AircraftsManager *arnvs) {
     line[strcspn(line, "\r\n")] = 0;
     char *linhaOriginal = strdup(line);
 
@@ -59,11 +59,12 @@ void parserFlight(FlightTable *table, char *line, GHashTable *ht, GHashTable *ar
     char *tracking_url = fields[11];
 
     Datetime actual_departure = parseDatetime(actual_departure_str);
+    Datetime departure = parseDatetime(departure_str);
     Datetime arrival = parseDatetime(arrival_str);
     
     if(verifyFlights(id, departure_str, actual_departure_str, fields[3], 
             actual_arrival_str, origin, destination, fields[6], aircraft, arnvs)){
-        newFlight(table, id, actual_departure, arrival, origin, destination, aircraft, 
+        newFlight(table, id, actual_departure, departure, arrival, origin, destination, aircraft, 
                 airline, tracking_url, status, gate);
         if( status != CANCELLED ) incrementAircraftCount(ht, aircraft);
     }
@@ -72,7 +73,7 @@ void parserFlight(FlightTable *table, char *line, GHashTable *ht, GHashTable *ar
     free(linhaOriginal);
 }
 
-void lerCSVFlights(FlightTable *t, char* ficheiro, GHashTable *arnvs) {
+void lerCSVFlights(FlightsManager *t, char* ficheiro, AircraftsManager *arnvs) {
     FILE *f = fopen(ficheiro, "r");
     if (!f) {
         printf("Erro ao abrir ficheiro\n");
@@ -88,7 +89,7 @@ void lerCSVFlights(FlightTable *t, char* ficheiro, GHashTable *arnvs) {
         parserFlight(t,linha, ht, arnvs);
     }
 
-    fillAircraftCounts(t, ht);
-    freeAircraftCountHash(ht);
+    fillAircraftCounts(t, ht); // erro
+    freeAircraftCountHash(ht); // erro
     free(linha);
 }

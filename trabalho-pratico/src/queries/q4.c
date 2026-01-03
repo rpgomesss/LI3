@@ -110,7 +110,7 @@ void freeQueryResult4(QueryResult4* q4) {
     free(q4);
 }
 
-QueryResult4* query4(char* begin_date, char* end_date) {
+QueryResult4* query4(PassengerManager* passengers, char* begin_date, char* end_date) {
     // determinar semanas em questão
     // determinar utilizador que mais se repete consecutivamente
 
@@ -123,7 +123,7 @@ QueryResult4* query4(char* begin_date, char* end_date) {
     // Percorrer semanas
     while (date_compare(current, last) <= 0) {
         int top10[10];
-        int n = getTop10(current, top10); // função do manager
+        int n = getTop10(passengers, current, top10); // função do manager
         updatePassengers(top10, 10, pc, &pc_size);
         current = add_days(current, 7);
     }
