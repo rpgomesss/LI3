@@ -124,7 +124,7 @@ QueryResult3* query3(AirportManager* airports, FlightManager* flights, char* beg
     return q3;
 } */
 
-QueryResult3* query3(AirportsManager* airports, FlightManager* flights, char* begin_date, char* end_date) {
+QueryResult3* query3(AirportsManager* airports, FlightsManager* flights, char* begin_date, char* end_date) {
     if (!flights || !airports || !begin_date || !end_date) return buildQuery3(NULL, NULL, NULL, NULL, 0);
 
     char best_code[4] = {0};

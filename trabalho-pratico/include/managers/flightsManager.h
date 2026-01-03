@@ -1,157 +1,191 @@
-#ifndef FLIGHTSMANAGER_H
-#define FLIGHTSMANAGER_H
+#ifndef FLIGHTS_MANAGER_H
+#define FLIGHTS_MANAGER_H
 
-#include <stdlib.h>
+#include <glib.h>
 #include "entities/flights.h"
-
-typedef struct datetime Datetime;
-typedef enum status Status;
-typedef struct AircraftCount AircraftCount;
-typedef struct flightTable FlightTable;
+#include "utils/status.h"
+#include "utils/datetime.h"
 
 /**
- * @brief Creates an empty flight table.
- * 
- * @return Pointer to a newly allocated FlightTable. NULL if allocation fails.
+ * @file flightsManager.h
+ * @brief Flight manager responsible for storing flights and supporting flight-related queries.
+ *
+ * This module owns all Flight objects and maintains auxiliary data structures
+ * to efficiently answer queries:
+ *
+ *  - Q3: Airport with most departures in a date range
+ *  - Q5: Airline delay statistics (average delay per airline)
+ *
+ * The manager is optimized for large datasets (millions of flights),
+ * using GLib hash tables and trees.
  */
-FlightTable* createFlightTable();
+
+/* ------------------------------------------------------------------------- */
+/* Opaque types                                                               */
+/* ------------------------------------------------------------------------- */
 
 /**
- * @brief Frees all memory used by a FlightTable, including flights and aircrafts.
- * 
- * @param t Pointer to the FlightTable to destroy.
+ * @brief Opaque type representing the FlightManager.
  */
-void destroyFlightTable(FlightTable *t);
+typedef struct flightsmanager FlightsManager;
 
 /**
- * @brief Finds all flight origins between two dates.
- * 
- * @param t Pointer to the FlightTable.
- * @param start Start date (inclusive).
- * @param end End date (inclusive).
- * @param outCount Pointer to store the number of results.
- * @return Array of strings with flight origins. NULL if none found or on error.
- *         Caller is responsible for freeing the returned array and its strings.
+ * @brief Opaque type representing the AirlineStatsManager (Q5).
  */
-char** findFlightsBetween(FlightTable *t, Datetime start, Datetime end, size_t *outCount);
+typedef struct airlineStatsManager AirlineStatsManager;
 
 /**
- * @brief Creates a new flight and inserts it into the FlightTable.
- * 
- * @param t Pointer to the FlightTable.
- * @param id Flight identifier.
- * @param departure Actual departure time.
- * @param arrival Arrival time.
- * @param origin Flight origin airport code.
- * @param destination Flight destination airport code.
- * @param aircraft Aircraft code.
- * @param airline Airline code.
- * @param tracking_url Tracking URL for the flight.
- * @param status Flight status.
- * @param gate Gate number.
+ * @brief Structure representing delay statistics for a single airline.
+ *
+ * This structure is immutable from the outside and should only be accessed
+ * through the provided getter functions.
  */
-void newFlight(FlightTable* t, char* id, Datetime departure, Datetime arrival,
-               char* origin, char* destination,
-               char* aircraft, char* airline,
-               char* tracking_url, Status status, int gate);
+typedef struct airlineStats AirlineStats;
+
+/* ------------------------------------------------------------------------- */
+/* FlightManager lifecycle                                                    */
+/* ------------------------------------------------------------------------- */
 
 /**
- * @brief Adds multiple aircrafts and their counts to a FlightTable.
- * 
- * @param t Pointer to the FlightTable.
- * @param codes Array of aircraft codes.
- * @param counts Array of aircraft counts corresponding to codes.
- * @param n Number of aircrafts to add.
+ * @brief Creates and initializes a new FlightManager.
+ *
+ * Allocates all internal data structures:
+ *  - flight hash table
+ *  - departure tree by day
+ *  - airline delay statistics manager
+ *
+ * @return Pointer to the newly created FlightManager, or NULL on allocation failure.
  */
-void addAircrafts(FlightTable *t, char **codes, int *counts, int n);
+FlightsManager* createFlightManager(void);
 
 /**
- * @brief Returns a copy of the list of aircrafts and their counts.
- * 
- * @param t Pointer to the FlightTable.
- * @param outCount Pointer to store the number of aircrafts returned.
- * @return Newly allocated array of AircraftCount. NULL if none or on error.
- *         Caller must free each string and the array using freeAircrafts().
+ * @brief Frees all memory associated with a FlightManager.
+ *
+ * Destroys all internal data structures and owned Flight objects.
+ *
+ * @param m Pointer to the FlightManager to destroy.
  */
-AircraftCount* getAircrafts(FlightTable *t, size_t *outCount);
+void freeFlightManager(FlightsManager* m);
+
+/* ------------------------------------------------------------------------- */
+/* Flight insertion                                                           */
+/* ------------------------------------------------------------------------- */
 
 /**
- * @brief Returns a copy of the first n aircrafts from the table.
- * 
- * @param t Pointer to the FlightTable.
- * @param n Number of aircrafts to return.
- * @param outCount Pointer to store the actual number returned.
- * @return Newly allocated array of AircraftCount. NULL if none or on error.
- *         Caller must free each string and the array using freeAircrafts().
+ * @brief Creates and registers a new flight in the system.
+ *
+ * This function:
+ *  - Allocates a new Flight
+ *  - Inserts it into the internal flight hash table
+ *  - Updates auxiliary structures for:
+ *      - Q3 (departures by day)
+ *      - Q5 (airline delay statistics)
+ *
+ * @param m                  Pointer to the FlightManager.
+ * @param id                 Flight identifier.
+ * @param actual_departure   Actual departure datetime.
+ * @param departure          Scheduled departure datetime.
+ * @param arrival            Scheduled arrival datetime.
+ * @param origin              Origin airport code.
+ * @param destination         Destination airport code.
+ * @param aircraft            Aircraft identifier.
+ * @param airline             Airline name.
+ * @param tracking_url        Tracking URL.
+ * @param status              Flight status.
+ * @param gate                Gate number.
  */
-AircraftCount* getFirstAircrafts(FlightTable *t, int n, size_t *outCount);
+void newFlight(FlightsManager* m,
+               char* id,
+               Datetime actual_departure,
+               Datetime departure,
+               Datetime arrival,
+               char* origin,
+               char* destination,
+               char* aircraft,
+               char* airline,
+               char* tracking_url,
+               Status status,
+               int gate);
+
+/* ------------------------------------------------------------------------- */
+/* Q3 – Departures by airport                                                 */
+/* ------------------------------------------------------------------------- */
 
 /**
- * @brief Frees an array of AircraftCount previously returned by getAircrafts or getFirstAircrafts.
- * 
- * @param ac Pointer to the array to free.
- * @param count Number of elements in the array.
+ * @brief Determines the airport with the highest number of departures
+ *        within a given date range.
+ *
+ * Dates are inclusive and must be provided in ISO format (YYYY-MM-DD).
+ * In case of a tie, the airport with the lexicographically smallest code
+ * is selected.
+ *
+ * @param m         Pointer to the FlightManager.
+ * @param begin     Start date (inclusive), format YYYY-MM-DD.
+ * @param end       End date (inclusive), format YYYY-MM-DD.
+ * @param out_code  Output buffer for airport code (must have space for at least 4 chars).
+ * @param out_count Output integer where the departure count will be stored.
+ *
+ * @return 1 if a result was found, 0 otherwise.
  */
-void freeAircrafts(AircraftCount *ac, size_t count);
+int getTopAirportByDepartures(FlightsManager* m,
+                              const char* begin,
+                              const char* end,
+                              char* out_code,
+                              int* out_count);
+
+/* ------------------------------------------------------------------------- */
+/* Q5 – Airline delay statistics                                              */
+/* ------------------------------------------------------------------------- */
 
 /**
- * @brief Checks if a flight with the given ID exists.
- * 
- * @param t Pointer to the FlightTable.
- * @param flight_id Flight identifier.
- * @return 1 if exists, 0 otherwise.
+ * @brief Finalizes airline delay statistics.
+ *
+ * Computes average delays and sorts airlines according to the query rules.
+ * Must be called after all flights have been loaded.
+ *
+ * @param m Pointer to the FlightManager.
  */
-int existsFlight(FlightTable *t, char *flight_id);
+void finalizeAirlineStats(AirlineStatsManager* m);
 
 /**
- * @brief Checks if two flights are connected (destination of first = origin of second).
- * 
- * @param t Pointer to the FlightTable.
- * @param id1 First flight ID.
- * @param id2 Second flight ID.
- * @return 1 if connected, 0 otherwise.
+ * @brief Returns the number of airlines with delay statistics.
+ *
+ * @param m Pointer to the AirlineStatsManager.
+ * @return Number of airlines.
  */
-int conectedFlights(FlightTable *t, char *id1, char *id2);
+int airlineStatsSize(AirlineStatsManager* m);
 
 /**
- * @brief Increments the count of a specific aircraft in a hash table.
- * 
- * @param ht Hash table mapping aircraft codes to counts.
- * @param aircraft Aircraft code.
+ * @brief Retrieves delay statistics for a given position in the sorted list.
+ *
+ * @param m     Pointer to the AirlineStatsManager.
+ * @param index Index in the sorted statistics array.
+ * @return Pointer to AirlineStats, or NULL if index is invalid.
  */
-void incrementAircraftCount(GHashTable *ht, const char *aircraft);
+AirlineStats* getAirlineStats(AirlineStatsManager* m, int index);
 
 /**
- * @brief Fills the FlightTable's aircraft array from a hash table of counts.
- * 
- * @param table Pointer to the FlightTable.
- * @param ht Hash table mapping aircraft codes to counts.
+ * @brief Returns the airline name from an AirlineStats structure.
+ *
+ * @param as Pointer to AirlineStats.
+ * @return Newly allocated string with the airline name (caller must free).
  */
-void fillAircraftCounts(FlightTable *table, GHashTable *ht);
+char* getAirline(const AirlineStats* as);
 
 /**
- * @brief Frees a hash table containing aircraft counts.
- * 
- * @param ht Pointer to the GHashTable.
+ * @brief Returns the number of delayed flights for an airline.
+ *
+ * @param as Pointer to AirlineStats.
+ * @return Number of delayed flights.
  */
-void freeAircraftCountHash(GHashTable *ht);
+int getDelayedCount(const AirlineStats* as);
 
 /**
- * @brief Retrieves the aircraft code at a specific index in an AircraftCount array.
- * 
- * @param ac Pointer to the AircraftCount array.
- * @param index Index of the aircraft.
- * @return Aircraft code string. Do not free.
+ * @brief Returns the average delay (in minutes) for an airline.
+ *
+ * @param as Pointer to AirlineStats.
+ * @return Average delay rounded to three decimal places.
  */
-char* getAircraftId(AircraftCount *ac, size_t index);
+double getAvgDelay(const AirlineStats* as);
 
-/**
- * @brief Retrieves the count of a specific aircraft in an AircraftCount array.
- * 
- * @param ac Pointer to the AircraftCount array.
- * @param index Index of the aircraft.
- * @return Number of aircrafts at the given index.
- */
-int getAircraftCountValue(AircraftCount *ac, size_t index);
-
-#endif
+#endif /* FLIGHTS_MANAGER_H */

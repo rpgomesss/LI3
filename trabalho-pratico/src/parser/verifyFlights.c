@@ -23,11 +23,11 @@ int verifyCodeIATA(const char *codigo) {
 
 int verifyFlights(char *id, char *departure, char *actualDeparture,
                  char *arrival, char *actualArrival, char *origin,
-                 char *destination, char *status, char *aircraft, GHashTable *arnvs) {
+                 char *destination, char *status, char *aircraft, AircraftsManager* aircrafts) {
     
     if (!verifyFlightId(id)) return 0;
     if (!verifyCodeIATA(origin) || !verifyCodeIATA(destination)) return 0;
-    if (!existsAircraft(arnvs, aircraft)) return 0;
+    if (!existsAircraft(aircrafts, aircraft)) return 0; // falta
     if (!verifyDate(departure) || !verifyDate(arrival)) return 0;
     
     int actualDep_isNA = (strcmp(actualDeparture, "N/A") == 0);
