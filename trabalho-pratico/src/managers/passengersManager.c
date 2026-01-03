@@ -3,28 +3,228 @@
 #include <string.h>
 #include <glib.h>
 
-GHashTable *createHashTablePassengers(){
-    GHashTable *passengers = g_hash_table_new_full(
+typedef struct codeCount{
+    char *code;
+    int count;
+} CodeCount;
+
+typedef struct nationalityData{
+    GHashTable *airportsAndCountData;
+}NationalityData;
+
+
+
+
+// -----------------------------------------------------------------
+
+
+
+
+typedef struct {
+    char *documentNumber;
+    double totalSpent;
+} PassengerWeekTotal;
+
+typedef struct {
+    GArray *top10;
+} WeekTop10;
+
+
+
+
+// -----------------------------------------------------------------
+
+
+
+
+typedef struct passengerManager{
+    //q6
+    GHashTable *nationalities;
+    //q4
+    GHashTable *weeks;
+}PassengerManager;
+
+
+
+
+// -----------------------------------------------------------------
+
+
+
+
+PassengerManager *createPassengerManager() {
+    PassengerManager *p = malloc(sizeof(PassengerManager));
+
+    p->nationalities = g_hash_table_new_full(
         g_str_hash,
         g_str_equal,
-        g_free,              
-        free    
+        g_free,
+        (GDestroyNotify)freeNationalityData
     );
 
-    return passengers;
+    p->weeks = g_hash_table_new_full(
+        g_int_hash,
+        g_int_equal,
+        free,
+        (GDestroyNotify)g_hash_table_destroy
+    );
+
+    return p;
 }
 
-void destroyHashTablePassengers(GHashTable *t) {
-    g_hash_table_destroy(t);
+
+
+
+// -----------------------------------------------------------------
+
+void freeNationalityData(NationalityData *data) {
+    g_hash_table_destroy(data->airportsAndCountData);
+    free(data);
 }
 
-void addPassengers(GHashTable *t, const char *documentNumber) {
-    g_hash_table_insert(t, strdup(documentNumber), NULL);
+NationalityData *createNationalityData() {
+    NationalityData *n = malloc(sizeof(NationalityData));
+
+    n->airportsAndCountData = g_hash_table_new_full(
+        g_str_hash,
+        g_str_equal,
+        g_free,
+        g_free
+    );
+
+    return n;
 }
 
-int existsPassengers(GHashTable *t, const char *documentNumber) {
-    if(g_hash_table_contains(t, documentNumber)){
-        return 1;
+NationalityData *getOrCreateNationality(PassengerManager *p, char *nationality) {
+    NationalityData *data = g_hash_table_lookup(p->nationalities, nationality);
+
+    if (!data) {
+        data = createNationalityData();
+        g_hash_table_insert(
+            p->nationalities,
+            g_strdup(nationality),
+            data
+        );
     }
-    return 0;
+
+    return data;
+}
+
+void addAirportToNationality(PassengerManager *p, char *nationality, char *airportCode) {
+
+    NationalityData *data = getOrCreateNationality(p, nationality);
+
+    int *count = g_hash_table_lookup(data->airportsAndCountData, airportCode);
+    if (!count) {
+        int *newCount = malloc(sizeof(int));
+        *newCount = 1;
+        g_hash_table_insert(data->airportsAndCountData, g_strdup(airportCode), newCount);
+    } else {
+        (*count)++;
+    }
+}
+
+void mostCommonAirport(PassengerManager *p, const char *nationality, char ***codes, int **counts, int *n){
+
+    NationalityData *data = g_hash_table_lookup(p->nationalities, nationality);
+
+    if (!data) {
+        *codes = NULL;
+        *counts = NULL;
+        *n = 0;
+        return;
+    }
+
+    int size = g_hash_table_size(data->airportsAndCountData);
+    *codes = malloc(sizeof(char*) * size);
+    *counts = malloc(sizeof(int) * size);
+    *n = size;
+
+    GHashTableIter iter;
+    gpointer key, value;
+    int i = 0;
+
+    g_hash_table_iter_init(&iter, data->airportsAndCountData);
+    while (g_hash_table_iter_next(&iter, &key, &value)) {
+        (*codes)[i] = strdup((char*)key);
+        (*counts)[i] = *(int*)value;
+        i++;
+    }
+}
+
+
+
+
+// -----------------------------------------------------------------
+
+
+
+
+gint comparePassenger(gconstpointer a, gconstpointer b) {
+    PassengerWeekTotal *p1 = a;
+    PassengerWeekTotal *p2 = b;
+
+    if (p1->totalSpent < p2->totalSpent) return 1;
+    if (p1->totalSpent > p2->totalSpent) return -1;
+
+    // empate → menor document number
+    return strcmp(p1->documentNumber, p2->documentNumber);
+}
+
+void setTop10(PassengersManager *pm, const char *documentNumber, double price,  Date departure){
+    int weekId = getWeekId(departure); //
+
+    WeekTop10 *week = g_hash_table_lookup(pm->weeks, GINT_TO_POINTER(weekId));
+
+    if (!week) {
+        week = malloc(sizeof(WeekTop10));
+        week->top10 = g_array_new(FALSE, FALSE, sizeof(PassengerWeekTotal));
+        g_hash_table_insert(pm->weeks, GINT_TO_POINTER(weekId), week);
+    }
+
+    for (guint i = 0; i < week->top10->len; i++) {
+        PassengerWeekTotal *p = &g_array_index(week->top10, PassengerWeekTotal, i);
+
+        if (strcmp(p->documentNumber, documentNumber) == 0) {
+            p->totalSpent += price;
+            g_array_sort(week->top10, comparePassenger);
+            return;
+        }
+    }
+
+    PassengerWeekTotal newP;
+    newP.documentNumber = g_strdup(documentNumber);
+    newP.totalSpent = price;
+
+    g_array_append_val(week->top10, newP);
+    g_array_sort(week->top10, comparePassenger);
+
+    if (week->top10->len > 10) {
+        PassengerWeekTotal *last =
+            &g_array_index(week->top10,
+                           PassengerWeekTotal, 10);
+        g_free(last->documentNumber);
+        g_array_remove_index(week->top10, 10);
+    }
+}
+
+void getTop10(PassengersManager *pm, Date current, char **top10){
+    int weekId = getWeekId(current);
+
+    WeekTop10 *week =
+        g_hash_table_lookup(pm->weeks, GINT_TO_POINTER(weekId));
+
+    for (int i = 0; i < 10; i++)
+        top10[i] = NULL;
+
+    if (!week)
+        return;
+
+    for (guint i = 0; i < week->top10->len && i < 10; i++) {
+        PassengerWeekTotal *p =
+            &g_array_index(week->top10,
+                           PassengerWeekTotal, i);
+
+        top10[i] = g_strdup(p->documentNumber);
+    }
 }

@@ -6,59 +6,64 @@
 #include "managers/aircraftsManager.h"
 #include "utils/datetime.h"
 
-char* query2(char* n, char* manufacturer, FlightTable* f, GHashTable* arnvs) {
-    if (!f || !n || !arnvs) return strdup("");
-    int N = atoi(n);
-    if (N <= 0) return strdup("");
+typedef struct q2{
+    char *aircraft;
+    char *manufacturer;
+    char *model;
+    int flight_count;
+}Q2;
 
-    size_t totalAircrafts;
-    AircraftCount* aircrafts = getAircrafts(f, &totalAircrafts);
-    if (!aircrafts || totalAircrafts == 0) { freeAircrafts(aircrafts, totalAircrafts); return strdup(""); }
-    char **lines = malloc(N * sizeof(char*)); 
-    if (!lines) { freeAircrafts(aircrafts, totalAircrafts); return strdup(""); }
-    int added = 0;
+Q2 **query2(AircraftManager *am, int N, char *manufacturerFilter){
+    char **ids = NULL;
+    char **manufacturers = NULL;
+    char **models = NULL;
+    int *counts = NULL;
+    int n = 0;
 
-    for (size_t i = 0; i < totalAircrafts && added < N; i++) {
-        char *aircraft_id = getAircraftId(aircrafts, i);
-        int aircraft_count = getAircraftCountValue(aircrafts, i);
-        if (manufacturer) {
-            char* m = getManufacturerFromHash(arnvs, aircraft_id);
-            if (!m || strcmp(m, manufacturer) != 0) { free(m); continue; }
-            free(m);
+    getAircraftCounts(am, &ids, &manufacturers, &models, &counts, &n);
+
+    Q2 **result = malloc(sizeof(Q2*) * N);
+    int used = 0;
+
+    while (used < N) {
+        int max = -1;
+
+        for (int i = 0; i < n; i++) {
+            if (counts[i] < 0)
+                continue;
+
+            if (manufacturerFilter && strcmp(manufacturers[i], manufacturerFilter) != 0)
+                continue;
+
+            if (max == -1 || counts[i] > counts[max] || (counts[i] == counts[max] && strcmp(ids[i], ids[max]) < 0)) {
+                max = i;
+            }
         }
-        char *base = getAircraftString(arnvs, aircraft_id);
-        if (!base) continue;
-        size_t len = strlen(base) + 16;
-        char *line = malloc(len);
-        if (!line) { free(base); continue; }
-        snprintf(line, len, "%s,%d", base, aircraft_count);
-        free(base);
-        lines[added++] = line;
-    }
-    freeAircrafts(aircrafts, totalAircrafts);
 
-    if (added == 0) {
-        free(lines);
-        return strdup("");
+        if (max == -1)
+            break;
+
+        Q2 *q = malloc(sizeof(Q2));
+        q->aircraft_id = strdup(ids[max]);
+        q->manufacturer = strdup(manufacturers[max]);
+        q->model = strdup(models[max]);
+        q->flightCount = counts[max];
+
+        result[used++] = q;
+
+        counts[max] = -1;
     }
-    size_t totalLen = 0;
-    for (int i = 0; i < added; i++)
-        totalLen += strlen(lines[i]) + 1;
-    char *result = malloc(totalLen + 1);
-    if (!result) {
-        for (int i = 0; i < added; i++) free(lines[i]);
-        free(lines);
-        return strdup("");
+
+    for (int i = 0; i < n; i++) {
+        free(ids[i]);
+        free(manufacturers[i]);
+        free(models[i]);
     }
-    result[0] = '\0';
-    for (int i = 0; i < added-1; i++) {
-        strcat(result, lines[i]);
-        strcat(result, "\n");
-        free(lines[i]);
-    }
-    strcat(result, lines[added-1]);
-    free(lines[added-1]);
-    free(lines);
+
+    free(ids);
+    free(manufacturers);
+    free(models);
+    free(counts);
 
     return result;
 }

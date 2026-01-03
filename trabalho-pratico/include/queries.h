@@ -3,6 +3,7 @@
 
 #include <glib.h>
 #include "managers/flightsManager.h"
+#include "managers/passengersManager.h"
 #include "managers/airportsManager.h"
 
 typedef struct queryresult1 QueryResult1;
@@ -68,6 +69,17 @@ QueryResult5* query5(AirlineStatsManager *m, int N);
  * @param airports GHashTable containing airport information.
  * @param aircrafts GHashTable mapping aircraft codes to manufacturers.
  */
+
+
+typedef struct q2 Q2;
+
+Q2 **query2(AircraftManager *am, int N, char *manufacturerFilter);
+
+typedef struct q6 Q6;
+
+Q6 *query6(PassengerManager *p, char *nationality);
+
 void queries(char *file, FlightTable* f, AirportsManager* airports, GHashTable* aircrafts);
+
 
 #endif
