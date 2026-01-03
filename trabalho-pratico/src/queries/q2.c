@@ -6,14 +6,14 @@
 #include "managers/aircraftsManager.h"
 #include "utils/datetime.h"
 
-typedef struct q2{
+typedef struct queryresult2{
     char *aircraft;
     char *manufacturer;
     char *model;
     int flight_count;
-}Q2;
+}QueryResult2;
 
-Q2 **query2(AircraftManager *am, int N, char *manufacturerFilter){
+QueryResult2 **query2(AircraftsManager *am, int N, char *manufacturerFilter){
     char **ids = NULL;
     char **manufacturers = NULL;
     char **models = NULL;
@@ -22,7 +22,7 @@ Q2 **query2(AircraftManager *am, int N, char *manufacturerFilter){
 
     getAircraftCounts(am, &ids, &manufacturers, &models, &counts, &n);
 
-    Q2 **result = malloc(sizeof(Q2*) * N);
+    QueryResult2 **result = malloc(sizeof(QueryResult2*) * N);
     int used = 0;
 
     while (used < N) {
@@ -43,11 +43,11 @@ Q2 **query2(AircraftManager *am, int N, char *manufacturerFilter){
         if (max == -1)
             break;
 
-        Q2 *q = malloc(sizeof(Q2));
-        q->aircraft_id = strdup(ids[max]);
+        QueryResult2 *q = malloc(sizeof(QueryResult2));
+        q->aircraft = strdup(ids[max]);
         q->manufacturer = strdup(manufacturers[max]);
         q->model = strdup(models[max]);
-        q->flightCount = counts[max];
+        q->flight_count = counts[max];
 
         result[used++] = q;
 

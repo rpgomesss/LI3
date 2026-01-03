@@ -22,7 +22,7 @@ void lerCSVFlights(FlightsManager *t, char* ficheiro, AircraftsManager *arnvs);
  * @param t Hash table to populate.
  * @param file Path to aircrafts CSV file.
  */
-void lerCSVAircrafts(GHashTable *t, const char *file);
+void lerCSVAircrafts(AircraftsManager *t, const char *file);
 
 /**
  * @brief Reads airports from a CSV file and populates a hash table.
@@ -38,7 +38,7 @@ void lerCSVAirports(AirportsManager *t, const char *file);
  * @param file Path to passengers CSV file.
  * @param passengers Hash table to populate.
  */
-void lerCSVPassengers(const char *file, GHashTable *passengers);
+void lerCSVPassengers(const char *file, PassengersManager *passengers);
 
 /**
 * @brief Reads reservations CSV file and parses all entries.
@@ -47,7 +47,7 @@ void lerCSVPassengers(const char *file, GHashTable *passengers);
 * @param passengers Hash table of passengers.
 * @param flights FlightTable pointer.
 */
-void lerCSVReservations(const char *ficheiro, GHashTable *passageiros, FlightTable *voos);
+void lerCSVReservations(const char *ficheiro, PassengersManager *passageiros, FlightsManager *voos);
 
 /**
  * @brief Removes double quotes from a string.
@@ -116,6 +116,6 @@ void parser(Catalog *catalog, char *filenames[5]);
  */
 int verifyFlights(char *id, char *departure, char *actualDeparture,
                  char *arrival, char *actualArrival, char *origin,
-                 char *destination, char *status, char *aircraft, AircraftsManager* aircrafts)
+                 char *destination, char *status, char *aircraft, AircraftsManager* aircrafts);
 
 #endif

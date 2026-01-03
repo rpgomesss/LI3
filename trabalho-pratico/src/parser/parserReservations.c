@@ -36,7 +36,7 @@ int verifyReservationId(const char *reservationId){
     return 1;
 }
 
-int verifyDocumentNumberReservations(char *documentNumber, GHashTable *passengers){
+int verifyDocumentNumberReservations(char *documentNumber, PassengersManager *passengers){
     int length = strlen(documentNumber);
     if (length != 9) return 0;
     for(int i = 0 ; i < length ; i++){
@@ -60,7 +60,7 @@ char *removeSingleQuotes(char *field) {
     return field;
 }
 
-int existsFlightsAndConected(FlightTable *flights, char *flightsIds) {
+int existsFlightsAndConected(FlightsManager *flights, char *flightsIds) {
     char *ids = removeSquareBrackets(flightsIds);
     char *buffer = strdup(ids);
     char *state = NULL;
@@ -100,7 +100,7 @@ int existsFlightsAndConected(FlightTable *flights, char *flightsIds) {
     return valid;
 }
 
-void parserReservas(char *line, GHashTable *passengers, FlightTable *flights) {
+void parserReservas(char *line, PassengersManager *passengers, FlightsManager *flights) {
     char *buffer = strdup(line);
     char *state = NULL;
 
@@ -125,6 +125,7 @@ void parserReservas(char *line, GHashTable *passengers, FlightTable *flights) {
     if (!verifyReservationId(reservationId)) valid = 0;
     if (!verifyDocumentNumberReservations(documentNumber, passengers)) valid = 0;
     if (!valid) addErrorsFile("reservations_errors.csv",line); 
+    //else newReservation(flights, airports, passengers, flight_id1, flight_id2, documentNumber, price)
 
     free(reservationId);
     free(flightsIds);
@@ -137,7 +138,7 @@ void parserReservas(char *line, GHashTable *passengers, FlightTable *flights) {
     free(buffer);
 }
 
-void lerCSVReservations(const char *file, GHashTable *passengers, FlightTable *flights) {
+void lerCSVReservations(const char *file, PassengersManager *passengers, FlightsManager *flights) {
     FILE *f = fopen(file, "r");
     if (!f) {
         perror("Erro ao abrir ficheiro");

@@ -22,7 +22,7 @@ int verifyYear(char *year) {
     return 1;
 }
 
-void parserAircrafts(GHashTable *t, char *line) {
+void parserAircrafts(AircraftsManager *t, char *line) {
     int verify = 1;
     char *buffer = strdup(line);
     char *state = NULL;
@@ -74,7 +74,7 @@ void parserAircrafts(GHashTable *t, char *line) {
     }
 }
 
-void lerCSVAircrafts(GHashTable *t, const char *file) {
+void lerCSVAircrafts(AircraftsManager *t, const char *file) {
     FILE *f = fopen(file, "r");
     if (!f) {
         perror("Erro ao abrir ficheiro");

@@ -11,13 +11,13 @@ typedef struct aircraftCount {
     int flightCount;
 } AircraftCount;
 
-typedef struct aircraftManager {
+typedef struct aircraftsmanager {
     GArray     *aircraftCounts;
     GHashTable *indexById;
-}AircraftManager;
+}AircraftsManager;
 
-AircraftManager *createAircraftManager() {
-    AircraftManager *am = malloc(sizeof(AircraftManager));
+AircraftsManager *createAircraftManager() {
+    AircraftsManager *am = malloc(sizeof(AircraftsManager));
 
     am->aircraftCounts = g_array_new(FALSE, FALSE, sizeof(AircraftCount));
 
@@ -31,7 +31,7 @@ AircraftManager *createAircraftManager() {
     return am;
 }
 
-void freeAircraftManager(AircraftManager *am) {
+void freeAircraftManager(AircraftsManager *am) {
     for (guint i = 0; i < am->aircraftCounts->len; i++) {
         AircraftCount *ac = &g_array_index(am->aircraftCounts, AircraftCount, i);
         free(ac->aircraftId);
@@ -44,7 +44,7 @@ void freeAircraftManager(AircraftManager *am) {
     free(am);
 }
 
-void incrementAircraftFlight(AircraftManager *am, char *aircraftId, char *manufacturer, char *model){
+void incrementAircraftFlight(AircraftsManager *am, char *aircraftId, char *manufacturer, char *model){
     gpointer value = g_hash_table_lookup(am->indexById, aircraftId);
 
     if (value) {
@@ -83,22 +83,22 @@ int compareAircraftCount(void *a, void *b) {
     return strcmp(x->aircraftId, y->aircraftId);
 }
 
-void sortAircraftCounts(AircraftManager *am) {
+void sortAircraftCounts(AircraftsManager *am) {
     g_array_sort(am->aircraftCounts, compareAircraftCount);
 }
 
-int getAircraftCountSize(AircraftManager *am) {
+int getAircraftCountSize(AircraftsManager *am) {
     return am->aircraftCounts->len;
 }
 
-AircraftCount *getAircraftCountAt(AircraftManager *am, int index) {
+AircraftCount *getAircraftCountAt(AircraftsManager *am, int index) {
     if (index < 0 || index >= (int)am->aircraftCounts->len)
         return NULL;
 
     return &g_array_index(am->aircraftCounts, AircraftCount, index);
 }
 
-void getAircraftCounts(AircraftManager *am, char ***aircraftIds, char ***manufacturers, char ***models, int **counts, int *n){
+void getAircraftCounts(AircraftsManager *am, char ***aircraftIds, char ***manufacturers, char ***models, int **counts, int *n){
     int size = am->aircraftCounts->len;
 
     *aircraftIds   = malloc(sizeof(char*) * size);

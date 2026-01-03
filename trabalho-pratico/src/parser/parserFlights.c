@@ -7,7 +7,7 @@
 #include "utils/datetime.h"
 #include "utils/status.h"
 
-int splitCSV(char *line, char *fields[], int maxFields) {
+int splitCSV(char *line, char *fields[], int maxFields){
     int count = 0;
     char *p = line;
     char *start = line;
@@ -33,7 +33,7 @@ int splitCSV(char *line, char *fields[], int maxFields) {
     return count;
 }
 
-void parserFlight(FlightsManager *table, char *line, GHashTable *ht, AircraftsManager *arnvs) {
+void parserFlight(FlightsManager *table, char *line, GHashTable *ht, AircraftsManager *arnvs){
     line[strcspn(line, "\r\n")] = 0;
     char *linhaOriginal = strdup(line);
 
@@ -73,7 +73,7 @@ void parserFlight(FlightsManager *table, char *line, GHashTable *ht, AircraftsMa
     free(linhaOriginal);
 }
 
-void lerCSVFlights(FlightsManager *t, char* ficheiro, AircraftsManager *arnvs) {
+void lerCSVFlights(FlightsManager *t, char* ficheiro, AircraftsManager *arnvs){
     FILE *f = fopen(ficheiro, "r");
     if (!f) {
         printf("Erro ao abrir ficheiro\n");
@@ -89,7 +89,7 @@ void lerCSVFlights(FlightsManager *t, char* ficheiro, AircraftsManager *arnvs) {
         parserFlight(t,linha, ht, arnvs);
     }
 
-    fillAircraftCounts(t, ht); // erro
-    freeAircraftCountHash(ht); // erro
+    //fillAircraftCounts(t, ht); // erro
+    //freeAircraftCountHash(ht); // erro
     free(linha);
 }

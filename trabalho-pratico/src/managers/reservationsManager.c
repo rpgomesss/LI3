@@ -11,21 +11,23 @@ void updateArrivalDeparture(FlightsManager* flights, AirportsManager* airports, 
     incrementADCounts(airports, origin, destination);
 }
 
-void updateNationalityCount(FlightsManager* flights, PassengerManager* passengers, char* document_number, char* flight_id){ // para a q6
+void updateNationalityCount(FlightsManager* flights, PassengersManager* passengers, char* document_number, char* flight_id){ // para a q6
     // verificar se o voo não está cancelado ? 
     char* destination = getFlightDestination(flights, flight_id); 
     char* nationality = getPassengerNationality(passengers, document_number);
-    setNationalityDestination(passengers, nationality, destination);
+    addAirportToNationality(passengers, nationality, destination);
 }
 
-void newReservation(FlightsManager* flights, AirportsManager* airports, PassengerManager* passengers, 
-                    char* flight_id1, char* flight_id2, char* documentnumber, char* price){
+void newReservation(FlightsManager* flights, AirportsManager* airports, PassengersManager* passengers, 
+                    char* flight_id1, char* flight_id2, char* documentnumber, char* price_str){
     // fazer os gets numa única função (ver a cena dos 2 voos)
     char* departure = getFlightDeparture(flights, flight_id2);
     
     updateArrivalDeparture(flights, airports, flight_id1);
     if(flight_id2) updateArrivalDeparture(flights, airports, flight_id2);
 
+    char* end;
+    double price = strtod(price_str, &end);
     setTop10(passengers, documentnumber, price, departure); // considera-se apenas o primeiro voo? // para a q6
 
     updateNationalityCount(flights, passengers, documentnumber, flight_id1);

@@ -41,6 +41,5 @@ FlightsManager* getFlightsManager(Catalog *cat);
 AirportsManager* getAirportsManager(Catalog *cat);
 AircraftsManager* getAircraftsManager(Catalog *cat);
 PassengersManager* getPassengersManager(Catalog *cat);
-ReservationsManager* getReservationsManager(Catalog *cat);
 
 #endif

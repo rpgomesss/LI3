@@ -6,10 +6,10 @@
 #include "managers/passengersManager.h"
 #include "managers/airportsManager.h"
 
-typedef struct q6{
+typedef struct queryresult6{
     char *code;
     int passengerCount;
-} Q6;
+} QueryResult6;
 
 /* char *getQ6Code(const Q6 *q) {
     return(strdup(q->code));
@@ -19,8 +19,8 @@ int getQ6PassengerCount(const Q6 *q) {
     return(q->passengerCount);
 } */
 
-Q6 *query6(PassengerManager *p, char *nationality){
-    Q6 *q = malloc(sizeof(Q6));
+QueryResult6 *query6(PassengersManager *p, char *nationality){
+    QueryResult6 *q = malloc(sizeof(QueryResult6));
 
     char **codes = NULL;
     int *counts = NULL;

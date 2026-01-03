@@ -105,7 +105,7 @@ int verifyDob(const char *dob){
     return 1;
 }
 
-void parserPassengers(char *line, GHashTable *passengers) {
+void parserPassengers(char *line, PassengersManager *passengers) {
     char *buffer = strdup(line);
     char *state = NULL;
 
@@ -151,7 +151,7 @@ void parserPassengers(char *line, GHashTable *passengers) {
     free(buffer);
 }
 
-void lerCSVPassengers(const char *file, GHashTable *passengers) {
+void lerCSVPassengers(const char *file, PassengersManager* passengers) {
     FILE *f = fopen(file, "r");
     if (!f) {
         perror("Erro ao abrir ficheiro");

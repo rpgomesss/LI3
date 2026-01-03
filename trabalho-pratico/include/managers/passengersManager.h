@@ -2,8 +2,9 @@
 #define PASSENGERSMANAGER_H
 
 #include <glib.h>
+#include "utils/date.h"
 
-typedef struct passengerManager PassengerManager;
+typedef struct passengersmanager PassengersManager;
 
 /**
  * @brief Creates a new hash table for storing passenger document numbers.
@@ -43,18 +44,18 @@ int existsPassengers(GHashTable *t, const char *documentNumber);
 
 
 
-typedef struct passengerManager PassengerManager;
+typedef struct passengersmanager PassengersManager;
 
-PassengerManager *createPassengerManager();
+PassengersManager *createPassengerManager();
 
-void freeNationalityData(NationalityData *data);
+//void freeNationalityData(NationalityData *data);
 
-void addAirportToNationality(PassengerManager *p, char *nationality, char *airportCode);
+void addAirportToNationality(PassengersManager *p, char *nationality, char *airportCode);
 
-void mostCommonAirport(PassengerManager *p, const char *nationality, char ***codes, int **counts, int *n);
+void mostCommonAirport(PassengersManager *p, const char *nationality, char ***codes, int **counts, int *n);
 
-void setTop10(PassengersManager *pm, const char *documentNumber, double price,  Date departure);
+void setTop10(PassengersManager *pm, const char *documentNumber, double price,  Date* departure);
 
-void getTop10(PassengersManager *pm, Date current, char **top10);
+void getTop10(PassengersManager *pm, Date* current, char **top10);
 
 #endif

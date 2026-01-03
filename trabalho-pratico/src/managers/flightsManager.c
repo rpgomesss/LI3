@@ -151,7 +151,7 @@ int airlineStatsSize(AirlineStatsManager *m) {
     return m->sortedArray->len;
 }
 
-char* getAirline(const AirlineStats *as) {
+char* getAirlineAS(const AirlineStats *as) {
     return(strdup(as->airline));
 }
 

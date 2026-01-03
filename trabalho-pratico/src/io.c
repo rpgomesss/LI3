@@ -185,13 +185,9 @@ void executeQuery(
             QueryResult2 *res = NULL;
 
             if (argc == 1)
-                res = query2(args[0], NULL,
-                             getFlightsManager(catalog),
-                             getAircraftsManager(catalog));
+                res = query2(getAircraftsManager(catalog), args[0], NULL);
             else if (argc == 2)
-                res = query2(args[0], args[1],
-                             getFlightsManager(catalog),
-                             getAircraftsManager(catalog));
+                res = query2(getAircraftsManager(catalog), args[0], args[1]);
             else
                 return;
 
@@ -249,10 +245,7 @@ void executeQuery(
             if (argc != 1) return;
 
             QueryResult6 *res =
-                query6(args[0],
-                       getFlightsManager(catalog),
-                       getPassengersManager(catalog),
-                       getAirportsManager(catalog));
+                query6(getPassengersManager(catalog), args[0]);
 
             formatQuery6(res, output, sizeof(output), separator);
             writeQueryOutput(lineNum, output);

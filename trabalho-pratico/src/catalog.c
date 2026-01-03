@@ -4,8 +4,7 @@ struct catalog {
     FlightsManager *flights;
     AirportsManager *airports;
     AircraftsManager *aircrafts;     
-    PassengersManager *passengers;     
-    ReservationsManager *reservations;   
+    PassengersManager *passengers;  
 };
 
 Catalog* createCatalog() {
@@ -14,8 +13,7 @@ Catalog* createCatalog() {
     cat->flights = createFlightsManager();
     cat->airports = createAirportsManager();
     cat->aircrafts = createAircraftsManager();
-    cat->passengers = createPassengersManager();    
-    cat->reservations = createReservationsManager();                         // Futuro
+    cat->passengers = createPassengersManager();
     
     return cat;
 }
@@ -44,10 +42,6 @@ PassengersManager* getPassengersManager(Catalog *cat) {
     return cat ? cat->passengers : NULL;
 }
 
-ReservationsManager* getReservationsManager(Catalog *cat) {
-    return cat ? cat->reservations : NULL;
-}
-
 void destroyCatalog(Catalog *cat) {
     if (!cat) return;
     
@@ -55,8 +49,6 @@ void destroyCatalog(Catalog *cat) {
     if (cat->airports) destroyAirportsManager(cat->airports);
     if (cat->aircrafts) destroyAircraftsManager(cat->aircrafts);
     if (cat->passengers) destroyPassengersManager(cat->passengers);
-    if (cat->reservations) destroyReservationsManager(cat->passengers);
-
     
     free(cat);
 }

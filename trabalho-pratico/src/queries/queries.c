@@ -1,4 +1,4 @@
-#include <stdio.h>
+/* #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <glib.h>
@@ -91,3 +91,4 @@ void queries(char *file, FlightTable* f, AirportsManager* arprt, GHashTable* arn
 
     fclose(fp);
 }
+ */

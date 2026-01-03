@@ -170,7 +170,7 @@ AirlineStats* getAirlineStats(AirlineStatsManager* m, int index);
  * @param as Pointer to AirlineStats.
  * @return Newly allocated string with the airline name (caller must free).
  */
-char* getAirline(const AirlineStats* as);
+char* getAirlineAS(const AirlineStats* as);
 
 /**
  * @brief Returns the number of delayed flights for an airline.

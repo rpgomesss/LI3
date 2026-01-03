@@ -47,9 +47,9 @@
  * @note The departure date used for Top10 is retrieved from the second flight
  *       if it exists, otherwise from the first flight.
  */
-void newReservation(FlightManager* flights,
+void newReservation(FlightsManager* flights,
                     AirportsManager* airports,
-                    PassengerManager* passengers,
+                    PassengersManager* passengers,
                     char* flight_id1,
                     char* flight_id2,
                     char* documentnumber,

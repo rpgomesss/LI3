@@ -64,7 +64,7 @@ QueryResult5* query5(AirlineStatsManager *m, int N) {
         if (!as) continue;
 
         QueryResult5Line line = {
-            .airline = getAirline(as),
+            .airline = getAirlineAS(as),
             .delayedFlights = getDelayedCount(as),
             .avgDelay = getAvgDelay(as),
         };

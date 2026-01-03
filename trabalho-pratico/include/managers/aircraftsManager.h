@@ -4,20 +4,20 @@
 #include "entities/aircrafts.h"
 #include <glib.h>
 
-typedef struct aircraftManager AircraftManager;
+typedef struct aircraftsmanager AircraftsManager;
 
-AircraftManager *createAircraftManager();
+AircraftsManager *createAircraftManager();
 
-void freeAircraftManager(AircraftManager *am);
+void freeAircraftManager(AircraftsManager *am);
 
-void incrementAircraftFlight(AircraftManager *am, char *aircraftId, char *manufacturer, char *model);
+void incrementAircraftFlight(AircraftsManager *am, char *aircraftId, char *manufacturer, char *model);
 
-void sortAircraftCounts(AircraftManager *am);
+void sortAircraftCounts(AircraftsManager *am);
 
-int getAircraftCountSize(AircraftManager *am);
+int getAircraftCountSize(AircraftsManager *am);
 
-AircraftCount *getAircraftCountAt(AircraftManager *am, int index);
+//AircraftCount *getAircraftCountAt(AircraftsManager *am, int index);
 
-void getAircraftCounts(AircraftManager *am, char ***aircraftIds, char ***manufacturers, char ***models, int **counts, int *n);
+void getAircraftCounts(AircraftsManager *am, char ***aircraftIds, char ***manufacturers, char ***models, int **counts, int *n);
 
 #endif

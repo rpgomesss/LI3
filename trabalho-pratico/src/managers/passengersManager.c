@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <glib.h>
+#include "utils/date.h"
 
 typedef struct codeCount{
     char *code;
@@ -37,23 +38,26 @@ typedef struct {
 
 
 
-typedef struct passengerManager{
+typedef struct passengersmanager{
     //q6
     GHashTable *nationalities;
     //q4
     GHashTable *weeks;
-}PassengerManager;
+}PassengersManager;
 
 
 
 
 // -----------------------------------------------------------------
 
+void freeNationalityData(NationalityData *data) {
+    g_hash_table_destroy(data->airportsAndCountData);
+    free(data);
+}
 
 
-
-PassengerManager *createPassengerManager() {
-    PassengerManager *p = malloc(sizeof(PassengerManager));
+PassengersManager *createPassengerManager() {
+    PassengersManager *p = malloc(sizeof(PassengersManager));
 
     p->nationalities = g_hash_table_new_full(
         g_str_hash,
@@ -77,10 +81,7 @@ PassengerManager *createPassengerManager() {
 
 // -----------------------------------------------------------------
 
-void freeNationalityData(NationalityData *data) {
-    g_hash_table_destroy(data->airportsAndCountData);
-    free(data);
-}
+
 
 NationalityData *createNationalityData() {
     NationalityData *n = malloc(sizeof(NationalityData));
@@ -95,7 +96,7 @@ NationalityData *createNationalityData() {
     return n;
 }
 
-NationalityData *getOrCreateNationality(PassengerManager *p, char *nationality) {
+NationalityData *getOrCreateNationality(PassengersManager *p, char *nationality) {
     NationalityData *data = g_hash_table_lookup(p->nationalities, nationality);
 
     if (!data) {
@@ -110,7 +111,7 @@ NationalityData *getOrCreateNationality(PassengerManager *p, char *nationality) 
     return data;
 }
 
-void addAirportToNationality(PassengerManager *p, char *nationality, char *airportCode) {
+void addAirportToNationality(PassengersManager *p, char *nationality, char *airportCode) {
 
     NationalityData *data = getOrCreateNationality(p, nationality);
 
@@ -124,7 +125,7 @@ void addAirportToNationality(PassengerManager *p, char *nationality, char *airpo
     }
 }
 
-void mostCommonAirport(PassengerManager *p, const char *nationality, char ***codes, int **counts, int *n){
+void mostCommonAirport(PassengersManager *p, const char *nationality, char ***codes, int **counts, int *n){
 
     NationalityData *data = g_hash_table_lookup(p->nationalities, nationality);
 
@@ -171,7 +172,7 @@ gint comparePassenger(gconstpointer a, gconstpointer b) {
     return strcmp(p1->documentNumber, p2->documentNumber);
 }
 
-void setTop10(PassengersManager *pm, const char *documentNumber, double price,  Date departure){
+void setTop10(PassengersManager *pm, const char *documentNumber, double price,  Date* departure){
     int weekId = getWeekId(departure); //
 
     WeekTop10 *week = g_hash_table_lookup(pm->weeks, GINT_TO_POINTER(weekId));
@@ -208,7 +209,7 @@ void setTop10(PassengersManager *pm, const char *documentNumber, double price,  
     }
 }
 
-void getTop10(PassengersManager *pm, Date current, char **top10){
+void getTop10(PassengersManager *pm, Date* current, char **top10){
     int weekId = getWeekId(current);
 
     WeekTop10 *week =
