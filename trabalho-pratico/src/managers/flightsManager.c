@@ -8,6 +8,7 @@
 #include "entities/flights.h"
 #include "utils/status.h"
 #include "utils/datetime.h"
+#include "utils/date.h"
 
 /* ------------------------------------------------------------------------- */
 /* Helpers                                                                    */
@@ -199,15 +200,34 @@ FlightsManager* createFlightsManager() {
     return m;
 }
 
+Date* getFlightDeparture(FlightsManager* flights, char* flight_id) {
+    if (!flights || !flight_id) return NULL;
+
+    Flight* f = g_hash_table_lookup(flights->flights, flight_id);
+    if (!f) return NULL;
+
+    Datetime* dt = getDeparture(f);  
+
+    char* dt_str = datetimeToString(dt);
+    if (!dt_str) return NULL;
+
+    dt_str[10] = '\0';
+
+    Date* d = parse_date(dt_str);
+
+    free(dt_str);
+    return d;
+}
+
 /* ------------------------------------------------------------------------- */
 /* Add flight                                                                 */
 /* ------------------------------------------------------------------------- */
 
-void newFlight(FlightsManager* m, char* id, Datetime actual_departure, 
-               Datetime departure, Datetime arrival,
+void newFlight(FlightsManager* m, char* id, Datetime* actual_departure, 
+               Datetime* departure, Datetime* arrival,
                char* origin, char* destination,
                char* aircraft, char* airline,
-               char* tracking_url, Status status, int gate){
+               char* tracking_url, Status* status, int gate){
 
     Flight* flight = createFlight(id, actual_departure, arrival, origin, destination, aircraft, airline); // falta
     g_hash_table_insert(m->flights, g_strdup(id), flight);

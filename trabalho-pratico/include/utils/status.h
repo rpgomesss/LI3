@@ -13,11 +13,7 @@
  * @enum status
  * @brief Represents the possible statuses of a flight.
  */
-typedef enum status {
-    ON_TIME,    /**< Flight is on time */
-    DELAYED,    /**< Flight is delayed */
-    CANCELLED   /**< Flight is cancelled */
-} Status;
+typedef enum status Status;
 
 /**
  * @brief Parses a string into a Status enum value.
@@ -32,6 +28,12 @@ typedef enum status {
  * @param str Input string representing the status.
  * @return Corresponding Status enum value.
  */
-Status parseStatus(char *str);
+Status* parseStatus(char *str);
+
+int isDelayed(Status* status);
+
+int isCancelled(Status* status);
+
+Status* setInicialStatus();
 
 #endif

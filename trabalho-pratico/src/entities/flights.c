@@ -7,12 +7,12 @@
 
 typedef struct flight {
     char flight_id[8]; 
-    Datetime departure;
-    Datetime actual_departure;
-    Datetime arrival;
-    Datetime actual_arrival;
+    Datetime* departure;
+    Datetime* actual_departure;
+    Datetime* arrival;
+    Datetime* actual_arrival;
     int gate;
-    Status status;
+    Status* status;
     char origin[4]; 
     char destination[4];
     char aircraft[9];
@@ -24,7 +24,7 @@ Flight* createFlight() {
     Flight *f = malloc(sizeof(Flight));
     if (!f) return NULL;
     memset(f, 0, sizeof(Flight));
-    f->status = CANCELLED;
+    f->status = setInicialStatus();
     return f;
 }
 
@@ -33,19 +33,19 @@ void setFlightId(Flight *f, char* fi){
     f->flight_id[7] = '\0';
 } 
 
-void setDeparture(Flight *f, Datetime d){
+void setDeparture(Flight *f, Datetime* d){
     f->departure = d; 
 }
 
-void setActualDeparture(Flight *f, Datetime ad){
+void setActualDeparture(Flight *f, Datetime* ad){
     f->actual_departure = ad; 
 
 }
-void setArrival(Flight *f, Datetime a){ 
+void setArrival(Flight *f, Datetime* a){ 
     f->arrival = a; 
 }
 
-void setActualArrival(Flight *f, Datetime aa){ 
+void setActualArrival(Flight *f, Datetime* aa){ 
     f->actual_arrival = aa;
 }
 
@@ -53,7 +53,7 @@ void setGate(Flight *f, int g){
     f->gate = g; 
 }
 
-void setStatus(Flight *f, Status s){ 
+void setStatus(Flight *f, Status* s){ 
     f->status = s;
 }
 
@@ -90,19 +90,19 @@ char* getFlightId(Flight *f){
     return strdup(f->flight_id);
 }
 
-Datetime getDeparture(Flight *f){ 
+Datetime* getDeparture(Flight *f){ 
     return f->departure; 
 }
 
-Datetime getActualDeparture(Flight *f){ 
+Datetime* getActualDeparture(Flight *f){ 
     return f->actual_departure; 
 }
 
-Datetime getArrival(Flight *f){ 
+Datetime* getArrival(Flight *f){ 
     return f->arrival; 
 }
 
-Datetime getActualArrival(Flight *f){ 
+Datetime* getActualArrival(Flight *f){ 
     return f->actual_arrival; 
 }
 
@@ -110,7 +110,7 @@ int getGate(Flight *f){
     return f->gate; 
 }
 
-Status getStatus(Flight *f){ 
+Status* getStatus(Flight *f){ 
     return f->status; 
 }
 
@@ -139,6 +139,7 @@ char* getTrackingUrl(Flight *f){
 void destroyFlight(Flight *f){
     if (!f) return;
     free(f->airline);
+    free(f->status);
     free(f->tracking_url);
     free(f);
 }

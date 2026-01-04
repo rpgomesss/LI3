@@ -96,15 +96,15 @@ void freeFlightManager(FlightsManager* m);
  */
 void newFlight(FlightsManager* m,
                char* id,
-               Datetime actual_departure,
-               Datetime departure,
-               Datetime arrival,
+               Datetime* actual_departure,
+               Datetime* departure,
+               Datetime* arrival,
                char* origin,
                char* destination,
                char* aircraft,
                char* airline,
                char* tracking_url,
-               Status status,
+               Status* status,
                int gate);
 
 /* ------------------------------------------------------------------------- */

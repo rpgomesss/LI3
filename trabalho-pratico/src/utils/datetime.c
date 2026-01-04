@@ -10,13 +10,13 @@ typedef struct datetime {
     int minute;
 } Datetime;
 
-char* datetimeToString(Datetime date) {
+char* datetimeToString(Datetime* date) {
     char *str = malloc(17);
     if (!str) return NULL;
 
     snprintf(str, 17, "%04d-%02d-%02d %02d:%02d",
-             date.year, date.month, date.day,
-             date.hour, date.minute);
+             date->year, date->month, date->day,
+             date->hour, date->minute);
 
     return str;
 }
@@ -35,13 +35,20 @@ int compareDates(Datetime a, Datetime b) {
     return a.day - b.day;
 }
 
-Datetime parseDatetime(char *str) {
-    Datetime dt;
-    sscanf(str, "%d-%d-%d %d:%d",
-           &dt.year, &dt.month, &dt.day,
-           &dt.hour, &dt.minute);
+Datetime* parseDatetime(char *str) {
+    if (!str) return NULL;
+
+    Datetime* dt = malloc(sizeof(Datetime));
+    if (!dt) return NULL;
+
+    dt->year = dt->month = dt->day = dt->hour = dt->minute = 0;
+    int parsed = sscanf(str, "%d-%d-%d %d:%d",
+                        &dt->year, &dt->month, &dt->day,
+                        &dt->hour, &dt->minute);
+    if (parsed < 3) { free(dt); return NULL; }
     return dt;
 }
+
 
 int verifyDate(char *data) {
     if (!data || strlen(data) < 10) return 0;
@@ -69,4 +76,23 @@ int previousDate(char *d1, char *d2) {
     if (dia1 != dia2) return dia1 < dia2;
     if (hora1 != hora2) return hora1 < hora2;
     return min1 < min2;
+}
+
+int calculateDelayMinutes(Datetime* planned, Datetime* actual) {
+    int planned_minutes =
+        planned->year * 525600 +
+        planned->month * 43200 +
+        planned->day * 1440 +
+        planned->hour * 60 +
+        planned->minute;
+
+    int actual_minutes =
+        actual->year * 525600 +
+        actual->month * 43200 +
+        actual->day * 1440 +
+        actual->hour * 60 +
+        actual->minute;
+
+    int diff = actual_minutes - planned_minutes;
+    return diff > 0 ? diff : 0;
 }
