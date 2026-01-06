@@ -20,9 +20,10 @@ int getQ6PassengerCount(const Q6 *q) {
 } */
 
 void formatQuery6(QueryResult6 *q6, char *output, int size, char separator) {
+    if (!q6 || q6->code == NULL) return;
     snprintf(output, size, "%s%c%d\n",
         q6->code,separator,
-        q6->passengerCount,separator
+        q6->passengerCount
     );
 }
 

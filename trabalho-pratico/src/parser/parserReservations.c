@@ -100,7 +100,56 @@ int existsFlightsAndConected(FlightsManager *flights, char *flightsIds) {
     return valid;
 }
 
-void parserReservas(char *line, PassengersManager *passengers, FlightsManager *flights) {
+char **splitFlightsIds(char *flightsIds) {
+    if (!flightsIds) return NULL;
+
+    char *ids = removeSquareBrackets(flightsIds);
+    if (!ids) return NULL;
+
+    char *buffer = strdup(ids);
+    if (!buffer) return NULL;
+
+    char **res = malloc(sizeof(char *) * 3); // máx 2 + NULL
+    if (!res) {
+        free(buffer);
+        return NULL;
+    }
+
+    res[0] = res[1] = res[2] = NULL;
+
+    char *state = NULL;
+    char *actual = strtok_r(buffer, ",", &state);
+    int count = 0;
+
+    while (actual) {
+        if (count >= 2) {  // mais de 2 → inválido
+            free(buffer);
+            for (int i = 0; i < 2; i++)
+                free(res[i]);
+            free(res);
+            return NULL;
+        }
+
+        g_strstrip(actual);
+        removeSingleQuotes(actual);
+
+        res[count++] = strdup(actual);
+        actual = strtok_r(NULL, ",", &state);
+    }
+
+    if (count == 0) {
+        free(buffer);
+        free(res);
+        return NULL;
+    }
+
+    res[count] = NULL;  // terminador obrigatório
+    free(buffer);
+    return res;
+}
+
+
+void parserReservas(char *line, PassengersManager *passengers, FlightsManager *flights, AircraftsManager *aircrafts) {
     char *buffer = strdup(line);
     char *state = NULL;
 
@@ -121,11 +170,16 @@ void parserReservas(char *line, PassengersManager *passengers, FlightsManager *f
 
     int valid = 1;
 
-    if (!existsFlightsAndConected(flights, flightsIds)) valid = 0; 
+    if (!existsFlightsAndConected(flights, flightsIds)) valid = 0;
     if (!verifyReservationId(reservationId)) valid = 0;
     if (!verifyDocumentNumberReservations(documentNumber, passengers)) valid = 0;
-    if (!valid) addErrorsFile("reservations_errors.csv",line); 
-    //else newReservation(flights, airports, passengers, flight_id1, flight_id2, documentNumber, price)
+    if (!valid) addErrorsFile("reservations_errors.csv",line);
+
+    char **flights_ids = splitFlightsIds(flightsIds);
+    char *flight_id1 = flights_ids[0];
+    char *flight_id2 = flights_ids[1];
+    
+    if (valid) newReservation(flights, aircrafts, passengers, flight_id1, flight_id2, documentNumber, price);
 
     free(reservationId);
     free(flightsIds);
@@ -138,7 +192,7 @@ void parserReservas(char *line, PassengersManager *passengers, FlightsManager *f
     free(buffer);
 }
 
-void lerCSVReservations(const char *file, PassengersManager *passengers, FlightsManager *flights) {
+void lerCSVReservations(const char *file, PassengersManager *passengers, FlightsManager *flights, AircraftsManager *aircrafts) {
     FILE *f = fopen(file, "r");
     if (!f) {
         perror("Erro ao abrir ficheiro");
@@ -152,7 +206,7 @@ void lerCSVReservations(const char *file, PassengersManager *passengers, Flights
 
     while (getline(&line, &length, f) != -1) {
         line[strcspn(line, "\n")] = '\0';
-        parserReservas(line, passengers, flights);
+        parserReservas(line, passengers, flights, aircrafts);
     }
 
     free(line);

@@ -222,6 +222,7 @@ Date* getFlightDeparture(FlightsManager* flights, char* flight_id) {
     if (!f) return NULL;
 
     Datetime* dt = getDeparture(f);  
+    if (!dt) return NULL;
 
     char* dt_str = datetimeToString(dt);
     if (!dt_str) return NULL;

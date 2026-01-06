@@ -23,8 +23,12 @@ void updateNationalityCount(FlightsManager* flights, PassengersManager* passenge
 void newReservation(FlightsManager* flights, AirportsManager* airports, PassengersManager* passengers, 
                     char* flight_id1, char* flight_id2, char* documentnumber, char* price_str){
     // fazer os gets numa única função (ver a cena dos 2 voos)
-    Date* departure = getFlightDeparture(flights, flight_id2);
-    
+    Date* departure;
+
+    if(flight_id2 != NULL)
+    departure = getFlightDeparture(flights, flight_id2);
+    else getFlightDeparture(flights,flight_id1);
+
     updateArrivalDeparture(flights, airports, flight_id1);
     if(flight_id2) updateArrivalDeparture(flights, airports, flight_id2);
 
