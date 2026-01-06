@@ -22,5 +22,8 @@ void loadDataset(Catalog *catalog, const char *dataset_path);
 
 void executeQueries(const char *filePath, Catalog *catalog);
 
+void processQueryLine(char *line, int lineNum, Catalog *catalog);
+
+
 
 #endif

@@ -1,20 +1,14 @@
-/* #define _POSIX_C_SOURCE 200809L
+#define _POSIX_C_SOURCE 200809L
 #include <time.h>
 #include <stdio.h>
-#include <stdio.h>
 #include <sys/resource.h>
-#include "managers/aircraftsManager.h"
-#include "managers/airportsManager.h"
-#include "managers/flightsManager.h"
-#include "managers/passengersManager.h"
-#include "parser.h"
+#include "catalog.h"
+#include "io.h"
 #include "tests.h"
 
-
+#define NUM_Q 50
 #define BUFFER_SIZE 1024
-#define NUM_Q1 40
-#define NUM_Q2 40
-#define NUM_Q3 40
+
 
 typedef struct {
     int queryNum;
@@ -28,7 +22,6 @@ void getMemoryUsage() {
     printf("Memória utilizada: %ld KB (%.2f MB)\n",
            r_usage.ru_maxrss, r_usage.ru_maxrss / 1024.0);
 }
-
 
 int cmpFiles(const char *expected, const char *obtained, int queryNum, Discrepancy *diffs, int *numDiffs) {
     FILE *exp = fopen(expected, "r");
@@ -98,59 +91,57 @@ int testQueries(int n, int startIndex, const char *prefix, const char *label) {
     return correct;
 }
 
+int main(int argc, char **argv) {
 
-int main(int argc, char** argv) {
 
-  if (argc == 4) {
-    printf("\nTests Program\n");
+    if (argc == 4) {
 
-    FlightTable* f = createFlightTable();
-    AirportsManager* arprt = createAirportsManager();
-    GHashTable* arcrf = createHashTableAircrafts();
-    GHashTable *passengers = createHashTablePassengers();
-    double times[3] = {0.0, 0.0, 0.0};
-
-    char* dataset_path = argv[1];
-    char* queries_file = argv[2];
-    parser(dataset_path, f, arprt, arcrf, passengers);
+        char* dataset_path = argv[1];
+        char* queries_file = argv[2];
+        
+        Catalog *catalog = createCatalog();
+        double times[6] = {0};
+        
+        loadDataset(catalog, dataset_path);
+        
+        struct timespec start, end;
+        clock_gettime(CLOCK_REALTIME, &start);
+        
+        queriesTime(times, queries_file, catalog);
+        
+        clock_gettime(CLOCK_REALTIME, &end);
+        
+        double totalTime =
+            (end.tv_sec - start.tv_sec) +
+            (end.tv_nsec - start.tv_nsec) / 1e9;
+        
+        testQueries(NUM_Q,   1,   "command", "Q1");
+        testQueries(NUM_Q,  51,   "command", "Q2");
+        testQueries(NUM_Q, 101,   "command", "Q3");
+        testQueries(NUM_Q, 151,   "command", "Q4");
+        testQueries(NUM_Q, 201,   "command", "Q5");
+        testQueries(NUM_Q, 251,   "command", "Q6");
+        
+        getMemoryUsage();
+        
+        printf("\nExecution times:\n");
+        for (int i = 0; i < 6; i++)
+            printf("  Q%d: %.3f s\n", i + 1, times[i]);
+        
+        printf("Total time: %.3f s\n", totalTime);
+        
+        destroyCatalog(catalog);
     
+    } else {
+      printf("Invalid number of arguments\n");
+      return 1;
+    }
 
-    struct timespec startQ, endQ;
-    double tTotal;    
-    clock_gettime(CLOCK_REALTIME, &startQ);
-    queriesTime(times, queries_file, f, arprt, arcrf);
-    clock_gettime(CLOCK_REALTIME, &endQ);
-    tTotal = (endQ.tv_sec - startQ.tv_sec) + (endQ.tv_nsec - startQ.tv_nsec) / 1e9;
-
-
-    testQueries(NUM_Q1, 1, "command", "Q1");
-    testQueries(NUM_Q2, 41, "command", "Q2");
-    testQueries(NUM_Q3, 81, "command", "Q3");
-
-    getMemoryUsage();
-
-    printf("Tempos de execução:\n");
-    printf("    Q1: %.3f s\n", times[0]);
-    printf("    Q2: %.3f s\n", times[1]);
-    printf("    Q3: %.3f s\n", times[2]);
-    printf("Tempo total: %.3f s\n", tTotal);
-
-    destroyFlightTable(f);
-    destroyHashTableAircrafts(arcrf);
-    destroyAirportsManager(arprt);
-    destroyHashTablePassengers(passengers);
-
-  } else {
-    printf("Invalid number of arguments\n");
-    return 1;
-  }
-
-  return 0;
-} 
-
-
- */
-
- int main(){
     return 0;
- }
+}
+
+
+
+
+
+
