@@ -13,6 +13,33 @@ typedef struct queryresult2{
     int flight_count;
 }QueryResult2;
 
+void formatQuery2(QueryResult2 *q2, char *output, int size, char separator) {
+    if (!q2 || !q2->results || !output ) return;
+
+    for (guint i = 0; i < q2->results->len; i++) {
+        QueryResult5Line *line = &g_array_index(q2->results, QueryResult5Line, i);
+
+        snprintf(output, size, "%s%c%s%c%s%c%d\n",
+            line->aircraft,separator,
+            line->manufacturer,separator,
+            line->model,separator,
+            line->flight_count
+        );
+    }
+}
+
+void freeQueryResult2(QueryResult2 **q2) {
+    if (!q2) return;
+
+    for (guint i = 0; q2[i+1] != NULL ; i++) {
+        free(q2[i]->aircraft);
+        free(q2[i]->manufacturer);
+        free(q2[i]->model);
+    }
+
+    free(q2);
+}
+
 QueryResult2 **query2(AircraftsManager *am, int N, char *manufacturerFilter){
     char **ids = NULL;
     char **manufacturers = NULL;

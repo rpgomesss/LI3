@@ -8,8 +8,6 @@ typedef struct aircraft{
     char *manufacturer;
     char *model;
     int year;
-    int capacity;
-    int range;
 } Aircraft;
 
 Aircraft *createAircraft(){
@@ -18,8 +16,6 @@ Aircraft *createAircraft(){
     a->manufacturer = NULL;
     a->model = NULL;
     a->year = 0;
-    a->capacity = 0;
-    a->range = 0;
     return a;
 }
 
@@ -58,7 +54,7 @@ void setYear(Aircraft *a, const int y){
     a->year = y;
 }
 
-int getCapacity(const Aircraft *a){
+/* int getCapacity(const Aircraft *a){
     return(a->capacity);
 }
 
@@ -72,7 +68,7 @@ int getRange(const Aircraft *a){
 
 void setRange(Aircraft *a, const int r){
     a->range = r;
-}
+} */
 
 void destroyAircraft(gpointer aircraft){
     Aircraft *a = (Aircraft *) aircraft;

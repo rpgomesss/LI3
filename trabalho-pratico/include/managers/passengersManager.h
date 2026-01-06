@@ -48,6 +48,12 @@ typedef struct passengersmanager PassengersManager;
 
 PassengersManager *createPassengersManager();
 
+void addPassengers(PassengersManager *m, char *doc, char *fn, char *ln, char *dob, char *nat, char gender);
+
+int existsPassengers(PassengersManager *p, char *documentNumber);
+
+void destroyPassengersManager(PassengersManager *p);
+
 //void freeNationalityData(NationalityData *data);
 
 void addAirportToNationality(PassengersManager *p, char *nationality, char *airportCode);

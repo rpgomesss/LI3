@@ -12,12 +12,21 @@ typedef struct aircraftCount {
 } AircraftCount;
 
 typedef struct aircraftsmanager {
+    GHashTable *aircrafts;
+
     GArray     *aircraftCounts;
     GHashTable *indexById;
 }AircraftsManager;
 
 AircraftsManager *createAircraftsManager() {
     AircraftsManager *am = malloc(sizeof(AircraftsManager));
+
+    am->aircrafts = g_hash_table_new_full(
+        g_str_hash,
+        g_str_equal,
+        NULL,
+        NULL
+    );
 
     am->aircraftCounts = g_array_new(FALSE, FALSE, sizeof(AircraftCount));
 
@@ -43,6 +52,27 @@ void freeAircraftsManager(AircraftsManager *am) {
     g_hash_table_destroy(am->indexById);
     free(am);
 }
+
+
+
+
+void addAircraft(AircraftsManager *a, char *identifier, char *manufacturer, char *model, int year){
+    Aircraft *airCraft = createPassenger();
+ 
+    setIdentifier(a, identifier);
+    setManufacturer(a, manufacturer);
+    setModel(a, model);
+    setYear(a, year);
+
+    g_hash_table_insert(a->aircrafts, strdup(identifier), airCraft);
+}
+
+int existsAircraft(AircraftsManager *a, char *identifier){
+    return g_hash_table_lookup(a->aircrafts, identifier);
+}
+
+
+
 
 void incrementAircraftFlight(AircraftsManager *am, char *aircraftId, char *manufacturer, char *model){
     gpointer value = g_hash_table_lookup(am->indexById, aircraftId);

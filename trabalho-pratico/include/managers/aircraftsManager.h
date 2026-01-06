@@ -20,4 +20,8 @@ int getAircraftCountSize(AircraftsManager *am);
 
 void getAircraftCounts(AircraftsManager *am, char ***aircraftIds, char ***manufacturers, char ***models, int **counts, int *n);
 
+void addAircraft(AircraftsManager *a, char *identifier, char *manufacturer, char *model, int year);
+
+int existsAircraft(AircraftsManager *a, char *identifier);
+
 #endif

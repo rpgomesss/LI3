@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <glib.h>
+#include "entities/passengers.h"
 #include "utils/date.h"
 
 typedef struct codeCount{
@@ -39,6 +40,8 @@ typedef struct {
 
 
 typedef struct passengersmanager{
+    GHashTable *passengers;
+    //
     //q6
     GHashTable *nationalities;
     //q4
@@ -59,6 +62,14 @@ void freeNationalityData(NationalityData *data) {
 PassengersManager *createPassengersManager() {
     PassengersManager *p = malloc(sizeof(PassengersManager));
 
+    p->passengers = g_hash_table_new_full(
+        g_str_hash,
+        g_str_equal,
+        g_free,
+        freePassenger
+    );
+    
+
     p->nationalities = g_hash_table_new_full(
         g_str_hash,
         g_str_equal,
@@ -76,6 +87,71 @@ PassengersManager *createPassengersManager() {
     return p;
 }
 
+
+
+
+// -----------------------------------------------------------------
+
+
+void addPassengers(PassengersManager *m, char *doc, char *fn, char *ln, char *dob, char *nat, char gender){
+    Passenger *p = createPassenger();
+ 
+    setPassengerDocumentNumber(p, doc);
+    setPassengerFirstName(p, fn);
+    setPassengerLastName(p, ln);
+    setPassengerDob(p, dob);
+    setPassengerNationality(p, nat);
+    setPassengerGender(p, gender);
+
+    g_hash_table_insert(m->passengers, strdup(doc), p);
+}
+
+int existsPassengers(PassengersManager *p, char *documentNumber){
+    return g_hash_table_lookup(p->passengers, documentNumber);
+}
+
+void destroyPassengersManager(PassengersManager *p) {
+    g_hash_table_destroy(p->passengers);
+    g_hash_table_destroy(p->nationalities);
+    g_hash_table_destroy(p->weeks);
+    free(p);
+}
+
+char* getPassengerManagerFirstName(PassengersManager m, char *doc) {
+    if (!m || !doc) return NULL;
+
+    Passenger *p = g_hash_table_lookup(m->passengers, doc);
+    if (!a) return NULL;
+
+    return getPassengerFirstName(p);
+}
+
+char* getPassengerManagerLastName(PassengersManager m, char *doc) {
+    if (!m || !doc) return NULL;
+
+    Passenger *p = g_hash_table_lookup(m->passengers, doc);
+    if (!a) return NULL;
+
+    return getPassengerLastName(p);
+}
+
+char* getPassengerManagerDob(PassengersManager m, char *doc) {
+    if (!m || !doc) return NULL;
+
+    Passenger *p = g_hash_table_lookup(m->passengers, doc);
+    if (!a) return NULL;
+
+    return getPassengerDob(p);
+}
+
+char* getPassengerManagerNationality(PassengersManager m, char *doc) {
+    if (!m || !doc) return NULL;
+
+    Passenger *p = g_hash_table_lookup(m->passengers, doc);
+    if (!a) return NULL;
+
+    return getPassengerNationality(p);
+}
 
 
 
@@ -172,7 +248,7 @@ gint comparePassenger(gconstpointer a, gconstpointer b) {
     return strcmp(p1->documentNumber, p2->documentNumber);
 }
 
-void setTop10(PassengersManager *pm, const char *documentNumber, double price,  Date* departure){
+void setTop10(PassengersManager *pm,  char *documentNumber, double price,  Date* departure){
     int weekId = getWeekId(departure); //
 
     WeekTop10 *week = g_hash_table_lookup(pm->weeks, GINT_TO_POINTER(weekId));

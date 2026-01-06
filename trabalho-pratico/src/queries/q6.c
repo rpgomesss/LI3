@@ -19,8 +19,28 @@ int getQ6PassengerCount(const Q6 *q) {
     return(q->passengerCount);
 } */
 
+void formatQuery6(QueryResult6 *q6, char *output, int size, char separator) {
+    snprintf(output, size, "%s%c%d\n",
+        q6->code,separator,
+        q6->passengerCount,separator
+    );
+}
+
+QueryResult6* createQueryResult6(void) {
+    QueryResult6 *q6 = malloc(sizeof(QueryResult6));
+    q6->code = NULL;
+    return q6;
+}
+
+void freeQueryResult6(QueryResult6 *q6) {
+    if (!q6) return;
+
+    free(q6->code);
+    free(q6);
+}
+
 QueryResult6 *query6(PassengersManager *p, char *nationality){
-    QueryResult6 *q = malloc(sizeof(QueryResult6));
+    QueryResult6 *q = createQueryResult6();
 
     char **codes = NULL;
     int *counts = NULL;
