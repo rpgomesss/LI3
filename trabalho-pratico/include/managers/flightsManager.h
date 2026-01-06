@@ -188,4 +188,12 @@ int getDelayedCount(const AirlineStats* as);
  */
 double getAvgDelay(const AirlineStats* as);
 
+char* getFlightOrigin(FlightsManager* m, const char* flight_id);
+
+char* getFlightDestination(FlightsManager* m, const char* flight_id);
+
+int existsFlight(FlightsManager* m, char* flight_id);
+
+int connectedFlights(Flight* f1, Flight* f2);
+
 #endif /* FLIGHTS_MANAGER_H */

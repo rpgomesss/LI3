@@ -96,3 +96,11 @@ int calculateDelayMinutes(Datetime* planned, Datetime* actual) {
     int diff = actual_minutes - planned_minutes;
     return diff > 0 ? diff : 0;
 }
+
+int date_to_int(const Datetime* dt) {
+    if (!dt) return 0;
+
+    return dt->year * 10000 +
+           dt->month * 100 +
+           dt->day;
+}

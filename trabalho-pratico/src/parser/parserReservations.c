@@ -91,7 +91,7 @@ int existsFlightsAndConected(FlightsManager *flights, char *flightsIds) {
         if (!existsFlight(flights, id1)) valid = 0;
     } else if (count == 2) {
         if (!existsFlight(flights, id1) || !existsFlight(flights, id2) ||
-            !conectedFlights(flights, id1, id2)) valid = 0;
+            !connectedFlights(flights, id1, id2)) valid = 0;
     } else valid = 0;
 
     free(buffer);
