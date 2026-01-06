@@ -96,15 +96,15 @@ void freeFlightsManager(FlightsManager* m);
  */
 void newFlight(FlightsManager* m,
                char* id,
-               Datetime actual_departure,
-               Datetime departure,
-               Datetime arrival,
+               Datetime* actual_departure,
+               Datetime* departure,
+               Datetime* arrival,
                char* origin,
                char* destination,
                char* aircraft,
                char* airline,
                char* tracking_url,
-               Status status,
+               Status* status,
                int gate);
 
 /* ------------------------------------------------------------------------- */
@@ -181,5 +181,13 @@ int getFlightsManagerDelayedCount(FlightsManager *fm, int index);
  */
 double getFlightsManagerAvgDelay(FlightsManager *fm, int index);
 
+
+char* getFlightOrigin(FlightsManager* m, const char* flight_id);
+
+char* getFlightDestination(FlightsManager* m, const char* flight_id);
+
+int existsFlight(FlightsManager* m, char* flight_id);
+
+int connectedFlights(Flight* f1, Flight* f2);
 
 #endif /* FLIGHTS_MANAGER_H */

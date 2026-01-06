@@ -51,22 +51,22 @@ void parserFlight(FlightsManager *table, char *line, GHashTable *ht, AircraftsMa
     char *arrival_str = fields[3];
     char *actual_arrival_str = fields[4];
     int gate = atoi(fields[5]);
-    Status status = parseStatus(fields[6]);
+    Status* status = parseStatus(fields[6]);
     char *origin = fields[7];
     char *destination = fields[8];
     char *aircraft = fields[9];
     char *airline = fields[10];
     char *tracking_url = fields[11];
 
-    Datetime actual_departure = parseDatetime(actual_departure_str);
-    Datetime departure = parseDatetime(departure_str);
-    Datetime arrival = parseDatetime(arrival_str);
+    Datetime* actual_departure = parseDatetime(actual_departure_str);
+    Datetime* departure = parseDatetime(departure_str);
+    Datetime* arrival = parseDatetime(arrival_str);
     
     if(verifyFlights(id, departure_str, actual_departure_str, fields[3], 
             actual_arrival_str, origin, destination, fields[6], aircraft, arnvs)){
         newFlight(table, id, actual_departure, departure, arrival, origin, destination, aircraft, 
                 airline, tracking_url, status, gate);
-        if( status != CANCELLED ) incrementAircraftCount(ht, aircraft);
+        //if(!isCancelled(status)) incrementAircraftCount(ht, aircraft);
     }
     else addErrorsFile("flights_errors.csv",linhaOriginal);
 

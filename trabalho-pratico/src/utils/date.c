@@ -52,3 +52,12 @@ Date* get_sunday(Date* date) {
     date->days -= weekday;
     return date;
 }
+
+int getWeekId(Date* date) {
+    if (!date) return -1;
+
+    Date tmp = *date;   
+    get_sunday(&tmp);
+
+    return tmp.days;
+}

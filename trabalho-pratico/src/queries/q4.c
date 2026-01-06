@@ -86,15 +86,15 @@ void bestPassenger(PassengerCount* pc, int size, int* document_number, int* coun
     *count = pc[best].best_streak;
 }
 
-QueryResult4* buildQueryResult4(int document_number, int count) {
+QueryResult4* buildQueryResult4(PassengersManager* passengers, int document_number, int count) {
     QueryResult4* q4 = malloc(sizeof(QueryResult4));
     if (!q4) return NULL;
 
     q4->document_number = document_number;
-    q4->first_name = strdup(getPassengerFirstName(document_number));
-    q4->last_name = strdup(getPassengerLastName(document_number));
-    q4->dob = strdup(getPassengerDob(document_number));
-    q4->nationality = strdup(getPassengerNationality(document_number));
+    q4->first_name = strdup(getPassengerManagerFirstName(passengers, document_number));
+    q4->last_name = strdup(getPassengerManagerLastName(passengers, document_number));
+    q4->dob = strdup(getPassengerManagerDob(passengers, document_number));
+    q4->nationality = strdup(getPassengerManagerNationality(passengers, document_number));
     q4->count_top_10 = count;
     
     return q4;
@@ -133,7 +133,7 @@ QueryResult4* query4(PassengersManager* passengers, char* begin_date, char* end_
     bestPassenger(pc, pc_size, &document_number, &count);
 
     // preencher q4
-    QueryResult4* q4 = buildQueryResult4(document_number, count);
+    QueryResult4* q4 = buildQueryResult4(passengers, document_number, count);
 
     free(current);
     free(last);

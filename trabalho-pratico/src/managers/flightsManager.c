@@ -8,6 +8,7 @@
 #include "entities/flights.h"
 #include "utils/status.h"
 #include "utils/datetime.h"
+#include "utils/date.h"
 
 
 struct flightsmanager {
@@ -214,15 +215,68 @@ FlightsManager* createFlightsManager() {
     return m;
 }
 
+Date* getFlightDeparture(FlightsManager* flights, char* flight_id) {
+    if (!flights || !flight_id) return NULL;
+
+    Flight* f = g_hash_table_lookup(flights->flights, flight_id);
+    if (!f) return NULL;
+
+    Datetime* dt = getDeparture(f);  
+
+    char* dt_str = datetimeToString(dt);
+    if (!dt_str) return NULL;
+
+    dt_str[10] = '\0';
+
+    Date* d = parse_date(dt_str);
+
+    free(dt_str);
+    return d;
+}
+
+char* getFlightOrigin(FlightsManager* m, const char* flight_id) {
+    if (!m || !flight_id) return NULL;
+
+    Flight* f = g_hash_table_lookup(m->flights, flight_id);
+    if (!f) return NULL;
+
+    return getOrigin(f); 
+}
+
+char* getFlightDestination(FlightsManager* m, const char* flight_id) {
+    if (!m || !flight_id) return NULL;
+
+    Flight* f = g_hash_table_lookup(m->flights, flight_id);
+    if (!f) return NULL;
+
+    return getDestination(f); 
+}
+
+int existsFlight(FlightsManager* m, char* flight_id) {
+    if (!m || !flight_id) return 0;
+    return g_hash_table_contains(m->flights, flight_id);
+}
+
+int connectedFlights(Flight* f1, Flight* f2) {
+    if (!f1 || !f2) return 0;
+
+    const char* dest1 = getDestination(f1);
+    const char* orig2 = getOrigin(f2);
+
+    if (!dest1 || !orig2) return 0;
+
+    return strcmp(dest1, orig2) == 0;
+}
+
 /* ------------------------------------------------------------------------- */
 /* Add flight                                                                 */
 /* ------------------------------------------------------------------------- */
 
-void newFlight(FlightsManager* m, char* id, Datetime actual_departure, 
-               Datetime departure, Datetime arrival,
+void newFlight(FlightsManager* m, char* id, Datetime* actual_departure, 
+               Datetime* departure, Datetime* arrival,
                char* origin, char* destination,
                char* aircraft, char* airline,
-               char* tracking_url, Status status, int gate){
+               char* tracking_url, Status* status, int gate){
 
     Flight* flight = createFlight(id, actual_departure, arrival, origin, destination, aircraft, airline); // falta
     g_hash_table_insert(m->flights, g_strdup(id), flight);

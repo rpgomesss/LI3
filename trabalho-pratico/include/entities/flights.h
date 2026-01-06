@@ -1,6 +1,9 @@
 #ifndef FLIGHTS_H
 #define FLIGHTS_H
 
+#include "utils/datetime.h"
+#include "utils/status.h"
+
 /**
  * @file flights.h
  * @brief Defines the Flight type and its associated getters and setters.
@@ -9,8 +12,6 @@
  * functions to create, modify, and query flight information.
  */
 
-typedef struct datetime Datetime;  /**< Opaque datetime type */
-typedef enum status Status;        /**< Flight status type */
 typedef struct flight Flight;      /**< Opaque flight type */
 
 /**
@@ -43,7 +44,7 @@ void setFlightId(Flight *f, char* fi);
  * @param f Pointer to the Flight object.
  * @param d Scheduled departure datetime.
  */
-void setDeparture(Flight *f, Datetime d);
+void setDeparture(Flight *f, Datetime* d);
 
 /**
  * @brief Sets the actual departure datetime.
@@ -51,7 +52,7 @@ void setDeparture(Flight *f, Datetime d);
  * @param f Pointer to the Flight object.
  * @param ad Actual departure datetime.
  */
-void setActualDeparture(Flight *f, Datetime ad);
+void setActualDeparture(Flight *f, Datetime* ad);
 
 /**
  * @brief Sets the scheduled arrival datetime.
@@ -59,7 +60,7 @@ void setActualDeparture(Flight *f, Datetime ad);
  * @param f Pointer to the Flight object.
  * @param a Scheduled arrival datetime.
  */
-void setArrival(Flight *f, Datetime a);
+void setArrival(Flight *f, Datetime* a);
 
 /**
  * @brief Sets the actual arrival datetime.
@@ -67,7 +68,7 @@ void setArrival(Flight *f, Datetime a);
  * @param f Pointer to the Flight object.
  * @param aa Actual arrival datetime.
  */
-void setActualArrival(Flight *f, Datetime aa);
+void setActualArrival(Flight *f, Datetime* aa);
 
 /**
  * @brief Sets the gate number for the flight.
@@ -83,7 +84,7 @@ void setGate(Flight *f, int g);
  * @param f Pointer to the Flight object.
  * @param s Status (ON_TIME, DELAYED, CANCELLED).
  */
-void setStatus(Flight *f, Status s);
+void setStatus(Flight *f, Status* s);
 
 /**
  * @brief Sets the origin airport code.
@@ -139,7 +140,7 @@ char* getFlightId(Flight* f);
  * @param f Pointer to the Flight object.
  * @return Scheduled departure datetime.
  */
-Datetime getDeparture(Flight* f);
+Datetime* getDeparture(Flight* f);
 
 /**
  * @brief Retrieves the actual departure datetime.
@@ -147,7 +148,7 @@ Datetime getDeparture(Flight* f);
  * @param f Pointer to the Flight object.
  * @return Actual departure datetime.
  */
-Datetime getActualDeparture(Flight* f);
+Datetime* getActualDeparture(Flight* f);
 
 /**
  * @brief Retrieves the scheduled arrival datetime.
@@ -155,7 +156,7 @@ Datetime getActualDeparture(Flight* f);
  * @param f Pointer to the Flight object.
  * @return Scheduled arrival datetime.
  */
-Datetime getArrival(Flight* f);
+Datetime* getArrival(Flight* f);
 
 /**
  * @brief Retrieves the actual arrival datetime.
@@ -163,7 +164,7 @@ Datetime getArrival(Flight* f);
  * @param f Pointer to the Flight object.
  * @return Actual arrival datetime.
  */
-Datetime getActualArrival(Flight* f);
+Datetime* getActualArrival(Flight* f);
 
 /**
  * @brief Retrieves the gate number.
@@ -179,7 +180,7 @@ int getGate(Flight* f);
  * @param f Pointer to the Flight object.
  * @return Flight status (ON_TIME, DELAYED, CANCELLED).
  */
-Status getStatus(Flight* f);
+Status* getStatus(Flight* f);
 
 /**
  * @brief Retrieves the origin airport code.

@@ -11,4 +11,6 @@ Date* add_days(Date* date, int n);
 
 Date* get_sunday(Date* date); 
 
+int getWeekId(Date* date);
+
 #endif

@@ -16,13 +16,7 @@
  * @struct datetime
  * @brief Represents a date and time.
  */
-typedef struct datetime {
-    int year;   /**< Year (e.g., 2025) */
-    int month;  /**< Month (1-12) */
-    int day;    /**< Day (1-31) */
-    int hour;   /**< Hour (0-23) */
-    int minute; /**< Minute (0-59) */
-} Datetime;
+typedef struct datetime Datetime;
 
 /**
  * @brief Converts a Datetime object to a formatted string.
@@ -32,7 +26,7 @@ typedef struct datetime {
  * @param date Datetime object to convert.
  * @return Newly allocated string representing the date. Must be freed by the caller.
  */
-char* datetimeToString(Datetime date);
+char* datetimeToString(Datetime* date);
 
 /**
  * @brief Converts a formatted string to a Datetime object.
@@ -61,7 +55,7 @@ int compareDates(Datetime a, Datetime b);
  * @param str String representing the date.
  * @return Datetime object parsed from the string.
  */
-Datetime parseDatetime(char *str);
+Datetime* parseDatetime(char *str);
 
 /**
  * @brief Verifies if a date string is valid.
@@ -81,5 +75,9 @@ int verifyDate(char *data);
  * @return 1 if d1 is earlier than d2, 0 otherwise.
  */
 int previousDate(char *d1, char *d2);
+
+int calculateDelayMinutes(Datetime* planned, Datetime* actual);
+
+int date_to_int(const Datetime* dt);
 
 #endif
