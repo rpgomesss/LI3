@@ -20,7 +20,7 @@ struct queryresult3 {
 #define MAX_AIRPORTS 10000 // <---- */
 
 
-void format_query3(QueryResult3* q3, char* output, int size, char separator){
+void formatQuery3(QueryResult3* q3, char* output, int size, char separator){
     if (!q3 || !output) return;
     
     snprintf(output, size, "%s%c%s%c%s%c%s%c%d\n",
@@ -29,6 +29,16 @@ void format_query3(QueryResult3* q3, char* output, int size, char separator){
                 q3->city, separator,
                 q3->country, separator,
                 q3->departure_count);
+}
+
+
+void freeQueryResult3(QueryResult3* q3) {
+    if (!q3) return;
+    free(q3->code);
+    free(q3->name);
+    free(q3->city);
+    free(q3->country);
+    free(q3);
 }
 
 QueryResult3* buildQuery3(char* code, char* name, char* city, char* country, int departure_count) {
@@ -45,14 +55,6 @@ QueryResult3* buildQuery3(char* code, char* name, char* city, char* country, int
     return q;
 }
 
-void freeQueryResult3(QueryResult3* q) {
-    if (!q) return;
-    free(q->code);
-    free(q->name);
-    free(q->city);
-    free(q->country);
-    free(q);
-}
 
 /*
 void addDepartures(AirportCount* ac, char** codes, int* counts, int size, int *len){

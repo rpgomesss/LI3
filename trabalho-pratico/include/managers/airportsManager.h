@@ -64,6 +64,32 @@ int getAirportsManagerData(AirportsManager *t, const char *code,
  */
 void incrementADCounts(AirportsManager *t, char *origin, char *destination);
 
+/**
+ * @brief Gets the name of an airport.
+ *
+ * @param m Pointer to the airports manager.
+ * @param code Airport code to search.
+ * @return A copy of the airport name string, or NULL if not found. Caller must free.
+ */
+char* getAirportName(AirportsManager *m, const char *code);
+
+/**
+ * @brief Gets the city of an airport.
+ *
+ * @param m Pointer to the airports manager.
+ * @param code Airport code to search.
+ * @return A copy of the airport city string, or NULL if not found. Caller must free.
+ */
+char* getAirportCity(AirportsManager *m, const char *code);
+
+/**
+ * @brief Gets the country of an airport.
+ *
+ * @param m Pointer to the airports manager.
+ * @param code Airport code to search.
+ * @return A copy of the airport country string, or NULL if not found. Caller must free.
+ */
+char* getAirportCountry(AirportsManager *m, const char *code);
 
 
 #endif

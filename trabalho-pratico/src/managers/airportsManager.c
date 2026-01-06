@@ -78,3 +78,30 @@ void incrementADCounts(AirportsManager *t, char *origin, char *destination) {
         addArrivalPassengers(dest);
     }
 }
+
+char* getAirportName(AirportsManager *m, const char *code) {
+    if (!m || !code) return NULL;
+
+    Airport *a = g_hash_table_lookup(m->table, code);
+    if (!a) return NULL;
+
+    return getName(a);   
+}
+
+char* getAirportCity(AirportsManager *m, const char *code) {
+    if (!m || !code) return NULL;
+
+    Airport *a = g_hash_table_lookup(m->table, code);
+    if (!a) return NULL;
+
+    return getCity(a);
+}
+
+char* getAirportCountry(AirportsManager *m, const char *code) {
+    if (!m || !code) return NULL;
+
+    Airport *a = g_hash_table_lookup(m->table, code);
+    if (!a) return NULL;
+
+    return getCountry(a);
+}

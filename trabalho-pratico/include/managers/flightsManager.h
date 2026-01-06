@@ -56,7 +56,7 @@ typedef struct airlineStats AirlineStats;
  *
  * @return Pointer to the newly created FlightManager, or NULL on allocation failure.
  */
-FlightsManager* createFlightManager(void);
+FlightsManager* createFlightsManager(void);
 
 /**
  * @brief Frees all memory associated with a FlightManager.
@@ -65,7 +65,7 @@ FlightsManager* createFlightManager(void);
  *
  * @param m Pointer to the FlightManager to destroy.
  */
-void freeFlightManager(FlightsManager* m);
+void freeFlightsManager(FlightsManager* m);
 
 /* ------------------------------------------------------------------------- */
 /* Flight insertion                                                           */
@@ -140,52 +140,46 @@ int getTopAirportByDepartures(FlightsManager* m,
 /**
  * @brief Finalizes airline delay statistics.
  *
- * Computes average delays and sorts airlines according to the query rules.
  * Must be called after all flights have been loaded.
  *
- * @param m Pointer to the FlightManager.
+ * @param fm Pointer to the FlightsManager.
  */
-void finalizeAirlineStats(AirlineStatsManager* m);
+void finalizeAirlineStats(FlightsManager *fm);
 
 /**
  * @brief Returns the number of airlines with delay statistics.
  *
- * @param m Pointer to the AirlineStatsManager.
+ * @param fm Pointer to the FlightsManager.
  * @return Number of airlines.
  */
-int airlineStatsSize(AirlineStatsManager* m);
+int airlineStatsSize(FlightsManager *fm);
 
 /**
- * @brief Retrieves delay statistics for a given position in the sorted list.
+ * @brief Returns the airline identifier at a given position.
  *
- * @param m     Pointer to the AirlineStatsManager.
- * @param index Index in the sorted statistics array.
- * @return Pointer to AirlineStats, or NULL if index is invalid.
+ * @param fm     Pointer to the FlightsManager.
+ * @param index  Index in the statistics structure.
+ * @return Airline identifier string (owned by the manager, do NOT free).
  */
-AirlineStats* getAirlineStats(AirlineStatsManager* m, int index);
-
-/**
- * @brief Returns the airline name from an AirlineStats structure.
- *
- * @param as Pointer to AirlineStats.
- * @return Newly allocated string with the airline name (caller must free).
- */
-char* getAirlineAS(const AirlineStats* as);
+const char *getFlightsManagerAirline(FlightsManager *fm, int index);
 
 /**
  * @brief Returns the number of delayed flights for an airline.
  *
- * @param as Pointer to AirlineStats.
+ * @param fm     Pointer to the FlightsManager.
+ * @param index  Index in the statistics structure.
  * @return Number of delayed flights.
  */
-int getDelayedCount(const AirlineStats* as);
+int getFlightsManagerDelayedCount(FlightsManager *fm, int index);
 
 /**
  * @brief Returns the average delay (in minutes) for an airline.
  *
- * @param as Pointer to AirlineStats.
+ * @param fm     Pointer to the FlightsManager.
+ * @param index  Index in the statistics structure.
  * @return Average delay rounded to three decimal places.
  */
-double getAvgDelay(const AirlineStats* as);
+double getFlightsManagerAvgDelay(FlightsManager *fm, int index);
+
 
 #endif /* FLIGHTS_MANAGER_H */

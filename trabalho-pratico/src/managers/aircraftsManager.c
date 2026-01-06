@@ -16,7 +16,7 @@ typedef struct aircraftsmanager {
     GHashTable *indexById;
 }AircraftsManager;
 
-AircraftsManager *createAircraftManager() {
+AircraftsManager *createAircraftsManager() {
     AircraftsManager *am = malloc(sizeof(AircraftsManager));
 
     am->aircraftCounts = g_array_new(FALSE, FALSE, sizeof(AircraftCount));
@@ -31,7 +31,7 @@ AircraftsManager *createAircraftManager() {
     return am;
 }
 
-void freeAircraftManager(AircraftsManager *am) {
+void freeAircraftsManager(AircraftsManager *am) {
     for (guint i = 0; i < am->aircraftCounts->len; i++) {
         AircraftCount *ac = &g_array_index(am->aircraftCounts, AircraftCount, i);
         free(ac->aircraftId);
@@ -73,17 +73,18 @@ void incrementAircraftFlight(AircraftsManager *am, char *aircraftId, char *manuf
     );
 }
 
-int compareAircraftCount(void *a, void *b) {
+gint compareAircraftCount(gconstpointer a, gconstpointer b) {
     const AircraftCount *x = a;
     const AircraftCount *y = b;
 
     if (y->flightCount != x->flightCount)
         return y->flightCount - x->flightCount;
 
-    return strcmp(x->aircraftId, y->aircraftId);
+    return strcmp(x->aircraftId, y->aircraftId); 
 }
 
 void sortAircraftCounts(AircraftsManager *am) {
+    if (!am || !am->aircraftCounts) return;
     g_array_sort(am->aircraftCounts, compareAircraftCount);
 }
 

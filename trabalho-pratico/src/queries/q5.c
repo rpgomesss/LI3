@@ -50,7 +50,7 @@ void freeQueryResult5(QueryResult5 *q5) {
     free(q5);
 }
 
-QueryResult5* query5(AirlineStatsManager *m, int N) {
+QueryResult5* query5(FlightsManager *m, int N) {
     if (!m || N <= 0) return NULL; 
 
     int total = airlineStatsSize(m);
@@ -60,13 +60,10 @@ QueryResult5* query5(AirlineStatsManager *m, int N) {
     if (!q5) return NULL;
 
     for (int i = 0; i < limit; i++) {
-        AirlineStats *as = getAirlineStats(m, i);
-        if (!as) continue;
-
         QueryResult5Line line = {
-            .airline = getAirlineAS(as),
-            .delayedFlights = getDelayedCount(as),
-            .avgDelay = getAvgDelay(as),
+            .airline = strdup(getFlightsManagerAirline(m, i)),
+            .delayedFlights = getFlightsManagerDelayedCount(m, i),
+            .avgDelay = getFlightsManagerAvgDelay(m, i),
         };
 
         g_array_append_val(q5->results, line);

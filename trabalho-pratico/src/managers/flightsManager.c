@@ -9,6 +9,13 @@
 #include "utils/status.h"
 #include "utils/datetime.h"
 
+
+struct flightsmanager {
+    GHashTable* flights;            // flight_id → Flight*
+    GTree* departures_by_day;       // int date → GHashTable(code → int*)
+    AirlineStatsManager* stats;     // Estrutura para Q5
+};
+
 /* ------------------------------------------------------------------------- */
 /* Helpers                                                                    */
 /* ------------------------------------------------------------------------- */
@@ -107,15 +114,15 @@ void addDelayedFlight(AirlineStatsManager *m, char *airline, double delayMinutes
     as->totalDelayMinutes += delayMinutes;
 }
 
-void finalizeAirlineStats(AirlineStatsManager *m) {
-    if (!m || !m->table) return;
+void finalizeAirlineStats(FlightsManager *m) {
+    if (!m || !(m->stats->table)) return;
 
-    m->sortedArray = g_array_new(FALSE, FALSE, sizeof(AirlineStats));
+    m->stats->sortedArray = g_array_new(FALSE, FALSE, sizeof(AirlineStats));
 
     GHashTableIter iter;
     gpointer key, value;
 
-    g_hash_table_iter_init(&iter, m->table);
+    g_hash_table_iter_init(&iter, m->stats->table);
     while (g_hash_table_iter_next(&iter, &key, &value)) {
 
         AirlineStats *asHash = value;
@@ -130,48 +137,56 @@ void finalizeAirlineStats(AirlineStatsManager *m) {
             .avgDelay = avgRounded
         };
 
-        g_array_append_val(m->sortedArray, copy);
+        g_array_append_val(m->stats->sortedArray, copy);
     }
 
-    g_array_sort(m->sortedArray, compareAirlineStats);
+    g_array_sort(m->stats->sortedArray, compareAirlineStats);
 
-    g_hash_table_destroy(m->table);
-    m->table = NULL;
+    g_hash_table_destroy(m->stats->table);
+    m->stats->table = NULL;
 }
 
-AirlineStats* getAirlineStats(AirlineStatsManager *m, int index) {
-    if (!m || !m->sortedArray) return NULL;
-    if (index < 0 || index >= (int)m->sortedArray->len) return NULL;
+int airlineStatsSize(FlightsManager *fm) {
+    if (!fm || !fm->stats || !fm->stats->sortedArray)
+        return 0;
 
-    return &g_array_index(m->sortedArray, AirlineStats, index);
+    return fm->stats->sortedArray->len;
 }
 
-int airlineStatsSize(AirlineStatsManager *m) {
-    if (!m || !m->sortedArray) return 0;
-    return m->sortedArray->len;
+
+static AirlineStats *getAirlineStatsAt(FlightsManager *fm, int index) {
+    if (!fm || !fm->stats || !fm->stats->sortedArray)
+        return NULL;
+
+    if (index < 0 || index >= (int)fm->stats->sortedArray->len)
+        return NULL;
+
+    return &g_array_index(
+        fm->stats->sortedArray,
+        AirlineStats,
+        index
+    );
 }
 
-char* getAirlineAS(const AirlineStats *as) {
-    return(strdup(as->airline));
+const char *getFlightsManagerAirline(FlightsManager *fm, int index) {
+    AirlineStats *as = getAirlineStatsAt(fm, index);
+    return as ? as->airline : NULL;
 }
 
-int getDelayedCount(const AirlineStats *as) {
-    return as->delayedCount;
+int getFlightsManagerDelayedCount(FlightsManager *fm, int index) {
+    AirlineStats *as = getAirlineStatsAt(fm, index);
+    return as ? as->delayedCount : 0;
 }
 
-double getAvgDelay(const AirlineStats *as) {
-    return as->avgDelay;
+double getFlightsManagerAvgDelay(FlightsManager *fm, int index) {
+    AirlineStats *as = getAirlineStatsAt(fm, index);
+    return as ? as->avgDelay : 0.0;
 }
 
 /* ------------------------------------------------------------------------- */
 /* FlightManager                                                              */
 /* ------------------------------------------------------------------------- */
 
-struct flightsmanager {
-    GHashTable* flights;            // flight_id → Flight*
-    GTree* departures_by_day;       // int date → GHashTable(code → int*)
-    AirlineStatsManager* stats;     // Estrutura para Q5
-};
 
 /* destroy inner hash table (airport → int*) */
 static void destroy_day_table(gpointer data) {
