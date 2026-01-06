@@ -91,10 +91,10 @@ QueryResult4* buildQueryResult4(PassengersManager* passengers, int document_numb
     if (!q4) return NULL;
 
     q4->document_number = document_number;
-    q4->first_name = strdup(getPassengerFirstName(passengers, document_number));
-    q4->last_name = strdup(getPassengerLastName(passengers, document_number));
-    q4->dob = strdup(getPassengerDob(passengers, document_number));
-    q4->nationality = strdup(getPassengerNationality(passengers, document_number));
+    q4->first_name = strdup(getPassengerManagerFirstName(passengers, document_number));
+    q4->last_name = strdup(getPassengerManagerLastName(passengers, document_number));
+    q4->dob = strdup(getPassengerManagerDob(passengers, document_number));
+    q4->nationality = strdup(getPassengerManagerNationality(passengers, document_number));
     q4->count_top_10 = count;
     
     return q4;
