@@ -135,7 +135,7 @@ void parserPassengers(char *line, PassengersManager *passengers) {
 
     if (!valid) addErrorsFile("passengers_errors.csv",line);
     else{
-        addPassengers(passengers, documentNumber);
+        addPassengers(passengers, documentNumber, firstName, lastName, dob, nationality, gender);
     }
 
     free(documentNumber);

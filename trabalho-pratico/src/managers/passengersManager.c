@@ -77,11 +77,9 @@ PassengersManager *createPassengersManager() {
         (GDestroyNotify)freeNationalityData
     );
 
-    p->weeks = g_hash_table_new_full(
+    p->weeks = g_hash_table_new(
         g_int_hash,
-        g_int_equal,
-        free,
-        (GDestroyNotify)g_hash_table_destroy
+        g_int_equal
     );
 
     return p;
@@ -93,7 +91,7 @@ PassengersManager *createPassengersManager() {
 // -----------------------------------------------------------------
 
 
-void addPassengers(PassengersManager *m, char *doc, char *fn, char *ln, char *dob, char *nat, char gender){
+void addPassengers(PassengersManager *m, char *doc, char *fn, char *ln, char *dob, char *nat, char* gender){
     Passenger *p = createPassenger();
  
     setPassengerDocumentNumber(p, doc);
@@ -117,38 +115,38 @@ void destroyPassengersManager(PassengersManager *p) {
     free(p);
 }
 
-char* getPassengerManagerFirstName(PassengersManager m, char *doc) {
+char* getPassengerManagerFirstName(PassengersManager* m, char *doc) {
     if (!m || !doc) return NULL;
 
     Passenger *p = g_hash_table_lookup(m->passengers, doc);
-    if (!a) return NULL;
+    if (!p) return NULL;
 
     return getPassengerFirstName(p);
 }
 
-char* getPassengerManagerLastName(PassengersManager m, char *doc) {
+char* getPassengerManagerLastName(PassengersManager* m, char *doc) {
     if (!m || !doc) return NULL;
 
     Passenger *p = g_hash_table_lookup(m->passengers, doc);
-    if (!a) return NULL;
+    if (!p) return NULL;
 
     return getPassengerLastName(p);
 }
 
-char* getPassengerManagerDob(PassengersManager m, char *doc) {
+char* getPassengerManagerDob(PassengersManager* m, char *doc) {
     if (!m || !doc) return NULL;
 
     Passenger *p = g_hash_table_lookup(m->passengers, doc);
-    if (!a) return NULL;
+    if (!p) return NULL;
 
     return getPassengerDob(p);
 }
 
-char* getPassengerManagerNationality(PassengersManager m, char *doc) {
+char* getPassengerManagerNationality(PassengersManager* m, char *doc) {
     if (!m || !doc) return NULL;
 
     Passenger *p = g_hash_table_lookup(m->passengers, doc);
-    if (!a) return NULL;
+    if (!p) return NULL;
 
     return getPassengerNationality(p);
 }

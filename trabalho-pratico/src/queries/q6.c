@@ -47,6 +47,12 @@ QueryResult6 *query6(PassengersManager *p, char *nationality){
     int n = 0;
     mostCommonAirport(p, nationality, &codes, &counts, &n);
 
+    if (n == 0) {
+        q->code = NULL;
+        q->passengerCount = 0;
+        return q;
+    }
+
     int i, max = 0;
 
     for(i=1; i<n; i++){

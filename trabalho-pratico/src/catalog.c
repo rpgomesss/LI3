@@ -45,9 +45,9 @@ PassengersManager* getPassengersManager(Catalog *cat) {
 void destroyCatalog(Catalog *cat) {
     if (!cat) return;
     
-    if (cat->flights) destroyFlightTable(cat->flights);
+    if (cat->flights) freeFlightsManager(cat->flights);
     if (cat->airports) destroyAirportsManager(cat->airports);
-    if (cat->aircrafts) destroyAircraftsManager(cat->aircrafts);
+    if (cat->aircrafts) freeAircraftsManager(cat->aircrafts);
     if (cat->passengers) destroyPassengersManager(cat->passengers);
     
     free(cat);

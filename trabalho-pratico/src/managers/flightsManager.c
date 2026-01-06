@@ -257,9 +257,10 @@ int existsFlight(FlightsManager* m, char* flight_id) {
     return g_hash_table_contains(m->flights, flight_id);
 }
 
-int connectedFlights(Flight* f1, Flight* f2) {
-    if (!f1 || !f2) return 0;
+int connectedFlights(FlightsManager* m, char* flight_id1, char* flight_id2) {
 
+    Flight* f1 = g_hash_table_lookup(m->flights, flight_id1);
+    Flight* f2 = g_hash_table_lookup(m->flights, flight_id2);
     const char* dest1 = getDestination(f1);
     const char* orig2 = getOrigin(f2);
 

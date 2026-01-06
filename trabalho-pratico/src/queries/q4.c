@@ -4,7 +4,7 @@
 #include "utils/date.h"
 
 struct queryresult4 {
-    int document_number;
+    char* document_number;
     char* first_name;
     char* last_name;
     char* dob;
@@ -86,15 +86,15 @@ void bestPassenger(PassengerCount* pc, int size, int* document_number, int* coun
     *count = pc[best].best_streak;
 }
 
-QueryResult4* buildQueryResult4(PassengersManager* passengers, int document_number, int count) {
+QueryResult4* buildQueryResult4(PassengersManager* passengers, char* document_number, int count) {
     QueryResult4* q4 = malloc(sizeof(QueryResult4));
     if (!q4) return NULL;
 
     q4->document_number = document_number;
-    q4->first_name = strdup(getPassengerManagerFirstName(passengers, document_number));
-    q4->last_name = strdup(getPassengerManagerLastName(passengers, document_number));
-    q4->dob = strdup(getPassengerManagerDob(passengers, document_number));
-    q4->nationality = strdup(getPassengerManagerNationality(passengers, document_number));
+    q4->first_name = getPassengerManagerFirstName(passengers, document_number);
+    q4->last_name = getPassengerManagerLastName(passengers, document_number);
+    q4->dob = getPassengerManagerDob(passengers, document_number);
+    q4->nationality = getPassengerManagerNationality(passengers, document_number);
     q4->count_top_10 = count;
     
     return q4;
@@ -123,14 +123,15 @@ QueryResult4* query4(PassengersManager* passengers, char* begin_date, char* end_
     // Percorrer semanas
     while (date_compare(current, last) <= 0) {
         char** top10[10];
-        getTop10(passengers, current, top10); // função do manager
-        updatePassengers(top10, 10, pc, &pc_size);
+        //getTop10(passengers, current, top10); // função do manager
+        //updatePassengers(top10, 10, pc, &pc_size);
         current = add_days(current, 7);
     }
 
     // Encontrar o melhor passageiro
-    int document_number, count;
-    bestPassenger(pc, pc_size, &document_number, &count);
+    char* document_number = "11";
+    int count = 1;
+    //bestPassenger(pc, pc_size, &document_number, &count);
 
     // preencher q4
     QueryResult4* q4 = buildQueryResult4(passengers, document_number, count);

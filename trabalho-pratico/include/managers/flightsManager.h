@@ -188,6 +188,6 @@ char* getFlightDestination(FlightsManager* m, const char* flight_id);
 
 int existsFlight(FlightsManager* m, char* flight_id);
 
-int connectedFlights(Flight* f1, Flight* f2);
+int connectedFlights(FlightsManager* m, char* flight_id1, char* flight_id2);
 
 #endif /* FLIGHTS_MANAGER_H */

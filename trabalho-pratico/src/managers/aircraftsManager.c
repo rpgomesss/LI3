@@ -57,14 +57,14 @@ void freeAircraftsManager(AircraftsManager *am) {
 
 
 void addAircraft(AircraftsManager *a, char *identifier, char *manufacturer, char *model, int year){
-    Aircraft *airCraft = createPassenger();
+    Aircraft *aircraft = createAircraft();
  
-    setIdentifier(a, identifier);
-    setManufacturer(a, manufacturer);
-    setModel(a, model);
-    setYear(a, year);
+    setIdentifier(aircraft, identifier);
+    setManufacturer(aircraft, manufacturer);
+    setModel(aircraft, model);
+    setYear(aircraft, year);
 
-    g_hash_table_insert(a->aircrafts, strdup(identifier), airCraft);
+    g_hash_table_insert(a->aircrafts, strdup(identifier), aircraft);
 }
 
 int existsAircraft(AircraftsManager *a, char *identifier){

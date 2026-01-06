@@ -12,7 +12,6 @@ struct queryresult1 {
 
 void formatQuery1(QueryResult1* q1, char* output, int size, char separator){
     if (!q1 || !output) return;
-    
     snprintf(output, size, "%s%c%s%c%s%c%s%c%s%c%d%c%d\n",
                 q1->code, separator,
                 q1->name, separator,

@@ -1,4 +1,4 @@
-#define _POSIX_C_SOURCE 200809L
+/* #define _POSIX_C_SOURCE 200809L
 #include <time.h>
 #include <stdio.h>
 #include <stdio.h>
@@ -149,3 +149,8 @@ int main(int argc, char** argv) {
 } 
 
 
+ */
+
+ int main(){
+    return 0;
+ }

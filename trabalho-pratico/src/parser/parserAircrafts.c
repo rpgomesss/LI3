@@ -57,7 +57,7 @@ void parserAircrafts(AircraftsManager *t, char *line) {
     }
 
     if (verify){
-        insertHashTableAircrafts(t, identifier, manufacturer, model, year, capacity, range);
+        addAircraft(t, identifier, manufacturer, model, year);
 
         free(identifier);
         free(manufacturer);

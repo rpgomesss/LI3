@@ -7,7 +7,7 @@ typedef struct passenger{
     char *lastName;
     char *dob;
     char *nationality;
-    char gender;
+    char* gender;
 } Passenger;
 
 Passenger *createPassenger(){
@@ -46,8 +46,8 @@ char *getPassengerGender(const Passenger *p) {
 }
 
 void setPassengerDocumentNumber(Passenger *p, const char *doc) {
-    free(p->doc);
-    p->doc = doc ? strdup(doc) : NULL;
+    free(p->documentNumber);
+    p->documentNumber = doc ? strdup(doc) : NULL;
 }
 
 void setPassengerFirstName(Passenger *p, const char *fn) {

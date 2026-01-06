@@ -17,7 +17,7 @@ char *getPassengerNationality(const Passenger *p);
 
 char *getPassengerGender(const Passenger *p);
 
-void setPassengerDocumentNumber(Passenger *p, int doc);
+void setPassengerDocumentNumber(Passenger *p, char* doc);
 
 void setPassengerFirstName(Passenger *p, const char *fn);
 
