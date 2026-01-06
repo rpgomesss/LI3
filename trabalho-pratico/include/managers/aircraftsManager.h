@@ -6,9 +6,9 @@
 
 typedef struct aircraftsmanager AircraftsManager;
 
-AircraftsManager *createAircraftManager();
+AircraftsManager *createAircraftsManager();
 
-void freeAircraftManager(AircraftsManager *am);
+void freeAircraftsManager(AircraftsManager *am);
 
 void incrementAircraftFlight(AircraftsManager *am, char *aircraftId, char *manufacturer, char *model);
 

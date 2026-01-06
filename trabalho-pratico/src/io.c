@@ -3,6 +3,7 @@
 #include <string.h>
 #include <glib.h>
 #include "io.h"
+#include "parser.h"
 
 #define MAX_ERROR_FILES 5
 
@@ -128,6 +129,107 @@ char getSeparatorAndNormalize(char *queryToken) {
     return ';';
 }
 
+void executeQuery( int queryNum, char **args, int argc,
+    int lineNum, Catalog *catalog, char separator) 
+{
+    char output[1024];
+
+    switch (queryNum) {
+
+        /* -------- QUERY 1 -------- */
+        case 1: {
+            if (argc != 1) return;
+
+            QueryResult1 *res =
+                query1(args[0], getAirportsManager(catalog));
+
+            formatQuery1(res, output, sizeof(output), separator);
+            writeQueryOutput(lineNum, output);
+            freeQueryResult1(res);
+            break;
+        }
+
+        /* -------- QUERY 2 -------- */
+        case 2: {
+            QueryResult2 **res = NULL;
+
+            if (argc == 1){
+                int N = atoi(args[0]); 
+                res = query2(getAircraftsManager(catalog), args[0], NULL);
+            }
+            else if (argc == 2){
+                int N = atoi(args[0]); 
+                res = query2(getAircraftsManager(catalog), args[0], args[1]);
+            }
+            else
+                return;
+
+            formatQuery2(res, output, sizeof(output), separator);
+            writeQueryOutput(lineNum, output);
+            freeQueryResult2(res);
+            break;
+        }
+
+        /* -------- QUERY 3 -------- */
+        case 3: {
+            if (argc != 2) return;
+
+            QueryResult3 *res =
+                query3(getAirportsManager(catalog),      
+                       getFlightsManager(catalog),        
+                       args[0],                         
+                       args[1]);                          
+
+            formatQuery3(res, output, sizeof(output), separator);
+            writeQueryOutput(lineNum, output);
+            freeQueryResult3(res);
+            break;
+        }
+
+        /* -------- QUERY 4 -------- */
+        case 4: {
+            if (argc != 2) return;
+
+            QueryResult4 *res =
+                query4(getPassengersManager(catalog), args[0], args[1]);
+
+            formatQuery4(res, output, sizeof(output), separator);
+            writeQueryOutput(lineNum, output);
+            freeQueryResult4(res);
+            break;
+        }
+
+        /* -------- QUERY 5 -------- */
+        case 5: {
+            if (argc != 1) return;
+
+            int N = atoi(args[0]);
+            QueryResult5 *res =
+                query5(getFlightsManager(catalog), N);
+
+            formatQuery5(res, output, sizeof(output), separator);
+            writeQueryOutput(lineNum, output);
+            freeQueryResult5(res);
+            break;
+        }
+
+        /* -------- QUERY 6 -------- */
+        case 6: {
+            if (argc != 1) return;
+
+            QueryResult6 *res =
+                query6(getPassengersManager(catalog), args[0]);
+
+            formatQuery6(res, output, sizeof(output), separator);
+            writeQueryOutput(lineNum, output);
+            freeQueryResult6(res);
+            break;
+        }
+
+        default:
+            fprintf(stderr, "Unknown query %d\n", queryNum);
+    }
+}
 
 void processQueryLine(char *line, int lineNum, Catalog *catalog) {
     char *tokens[4];
@@ -153,109 +255,6 @@ void processQueryLine(char *line, int lineNum, Catalog *catalog) {
         catalog,
         separator
     );
-}
-
-void executeQuery(
-    int queryNum,
-    char **args,
-    int argc,
-    int lineNum,
-    Catalog *catalog,
-    char separator
-) {
-    char output[1024];
-
-    switch (queryNum) {
-
-        /* -------- QUERY 1 -------- */
-        case 1: {
-            if (argc != 1) return;
-
-            QueryResult1 *res =
-                query1(args[0], getAirportsManager(catalog));
-
-            formatQuery1(res, output, sizeof(output), separator);
-            writeQueryOutput(lineNum, output);
-            freeQueryResult1(res);
-            break;
-        }
-
-        /* -------- QUERY 2 -------- */
-        case 2: {
-            QueryResult2 *res = NULL;
-
-            if (argc == 1)
-                res = query2(getAircraftsManager(catalog), args[0], NULL);
-            else if (argc == 2)
-                res = query2(getAircraftsManager(catalog), args[0], args[1]);
-            else
-                return;
-
-            formatQuery2(res, output, sizeof(output), separator);
-            writeQueryOutput(lineNum, output);
-            freeQueryResult2(res);
-            break;
-        }
-
-        /* -------- QUERY 3 -------- */
-        case 3: {
-            if (argc != 2) return;
-
-            QueryResult3 *res =
-                query3(args[0], args[1],
-                       getFlightsManager(catalog),
-                       getAirportsManager(catalog));
-
-            formatQuery3(res, output, sizeof(output), separator);
-            writeQueryOutput(lineNum, output);
-            freeQueryResult3(res);
-            break;
-        }
-
-        /* -------- QUERY 4 -------- */
-        case 4: {
-            if (argc != 2) return;
-
-            QueryResult4 *res =
-                query4(args[0], args[1],
-                       getPassengersManager(catalog));
-
-            formatQuery4(res, output, sizeof(output), separator);
-            writeQueryOutput(lineNum, output);
-            freeQueryResult4(res);
-            break;
-        }
-
-        /* -------- QUERY 5 -------- */
-        case 5: {
-            if (argc != 1) return;
-
-            int N = atoi(args[0]);
-            QueryResult5 *res =
-                query5(getAirlineStatsManager(catalog), N);
-
-            formatQuery5(res, output, sizeof(output), separator);
-            writeQueryOutput(lineNum, output);
-            freeQueryResult5(res);
-            break;
-        }
-
-        /* -------- QUERY 6 -------- */
-        case 6: {
-            if (argc != 1) return;
-
-            QueryResult6 *res =
-                query6(getPassengersManager(catalog), args[0]);
-
-            formatQuery6(res, output, sizeof(output), separator);
-            writeQueryOutput(lineNum, output);
-            freeQueryResult6(res);
-            break;
-        }
-
-        default:
-            fprintf(stderr, "Unknown query %d\n", queryNum);
-    }
 }
 
 void executeQueries(const char *filePath, Catalog *catalog) {

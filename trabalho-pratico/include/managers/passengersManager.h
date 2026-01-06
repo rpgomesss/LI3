@@ -46,7 +46,7 @@ int existsPassengers(GHashTable *t, const char *documentNumber);
 
 typedef struct passengersmanager PassengersManager;
 
-PassengersManager *createPassengerManager();
+PassengersManager *createPassengersManager();
 
 //void freeNationalityData(NationalityData *data);
 

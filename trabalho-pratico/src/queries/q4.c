@@ -22,7 +22,7 @@ typedef struct {
 #define MAX_PASSENGERS 10000 // <----
 
 
-void format_query4(QueryResult4* q4, char* output, int size, char separator){
+void formatQuery4(QueryResult4* q4, char* output, int size, char separator){
     if (!q4 || !output) return;
     
     snprintf(output, size, "%d%c%s %s%c%s%c%s%c%d\n",
@@ -122,7 +122,7 @@ QueryResult4* query4(PassengersManager* passengers, char* begin_date, char* end_
 
     // Percorrer semanas
     while (date_compare(current, last) <= 0) {
-        int top10[10];
+        char** top10[10];
         getTop10(passengers, current, top10); // função do manager
         updatePassengers(top10, 10, pc, &pc_size);
         current = add_days(current, 7);

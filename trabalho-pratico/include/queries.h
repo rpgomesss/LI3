@@ -16,8 +16,24 @@ typedef struct queryresult5 QueryResult5;
 typedef struct queryresult6 QueryResult6;
 
 void formatQuery1(QueryResult1* q1, char* output, int size, char separator);
+void freeQueryResult1(QueryResult1 *q1);
 
-void processOutput(char *output, int lineNum);
+void formatQuery2(QueryResult2** q2, char* output, int size, char separator);
+void freeQueryResult2(QueryResult2** q2);
+
+void formatQuery3(QueryResult3* q3, char* output, int size, char separator);
+void freeQueryResult3(QueryResult3* q3);
+
+void formatQuery4(QueryResult4* q4, char* output, int size, char separator);
+void freeQueryResult4(QueryResult4* q4);
+ 
+void formatQuery5(QueryResult5* q5, char* output, int size, char separator);
+void freeQueryResult5(QueryResult5* q5);
+ 
+void formatQuery6(QueryResult6* q6, char* output, int size, char separator);
+void freeQueryResult6(QueryResult6* q6);
+
+//void processOutput(char *output, int lineNum);
 
 QueryResult1* query1(char *code, AirportsManager *t);
 
@@ -27,7 +43,7 @@ QueryResult3* query3(AirportsManager* airports, FlightsManager* flights, char* b
 
 QueryResult4* query4(PassengersManager* passengers, char* begin_date, char* end_date);
 
-QueryResult5* query5(AirlineStatsManager *m, int N);
+QueryResult5* query5(FlightsManager *m, int N);
 
 QueryResult6 *query6(PassengersManager *p, char *nationality);
 

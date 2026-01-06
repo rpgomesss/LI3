@@ -56,7 +56,7 @@ void freeNationalityData(NationalityData *data) {
 }
 
 
-PassengersManager *createPassengerManager() {
+PassengersManager *createPassengersManager() {
     PassengersManager *p = malloc(sizeof(PassengersManager));
 
     p->nationalities = g_hash_table_new_full(
@@ -162,8 +162,8 @@ void mostCommonAirport(PassengersManager *p, const char *nationality, char ***co
 
 
 gint comparePassenger(gconstpointer a, gconstpointer b) {
-    PassengerWeekTotal *p1 = a;
-    PassengerWeekTotal *p2 = b;
+    const PassengerWeekTotal *p1 = a;
+    const PassengerWeekTotal *p2 = b;
 
     if (p1->totalSpent < p2->totalSpent) return 1;
     if (p1->totalSpent > p2->totalSpent) return -1;
