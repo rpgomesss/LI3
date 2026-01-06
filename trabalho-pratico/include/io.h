@@ -18,5 +18,9 @@ void addErrorsFile(char* name, char* line);
  */
 void closeAllErrorFiles();
 
+void loadDataset(Catalog *catalog, const char *dataset_path);
+
+void executeQueries(const char *filePath, Catalog *catalog);
+
 
 #endif

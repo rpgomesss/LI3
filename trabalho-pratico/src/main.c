@@ -9,6 +9,7 @@ int main(int argc, char** argv) {
   char* queries_file = argv[2];
   loadDataset(catalog, dataset_path);
   executeQueries(queries_file, catalog);
+  destroyCatalog(catalog);
 
   return 0;
 } 
