@@ -74,7 +74,7 @@ void updatePassengers(char* passenger_id[], int n, PassengerCount pc[], int* siz
 
 void bestPassenger(PassengerCount* pc, int size, char* document_number, int* count){
     int best = 0;
-// size é sempre 0
+
     for (int i = 1; i < size; i++) {
         if (pc[i].best_streak > pc[best].best_streak ||
            (pc[i].best_streak == pc[best].best_streak &&
@@ -83,7 +83,7 @@ void bestPassenger(PassengerCount* pc, int size, char* document_number, int* cou
         }
     }
 
-    *document_number = pc[best].document_number;
+    document_number = pc[best].document_number;
     *count = pc[best].best_streak;
 }
 
@@ -144,9 +144,9 @@ QueryResult4* query4(PassengersManager* passengers, char* begin_date, char* end_
     }
 
     // Encontrar o melhor passageiro
-    char* document_number;
+    char* document_number; // ver se realmente guarda o dn
     int count;
-    bestPassenger(pc, pc_size, &document_number, &count);
+    bestPassenger(pc, pc_size, document_number, &count);
 
     // preencher q4
     QueryResult4* q4 = buildQueryResult4(passengers, document_number, count);

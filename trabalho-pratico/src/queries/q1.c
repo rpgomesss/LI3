@@ -11,7 +11,7 @@ struct queryresult1 {
 };
 
 void formatQuery1(QueryResult1* q1, char* output, int size, char separator){
-    if (!q1 || !output) return;
+    if (!q1 || !output || q1->code == NULL) return;
     snprintf(output, size, "%s%c%s%c%s%c%s%c%s%c%d%c%d\n",
                 q1->code, separator,
                 q1->name, separator,
@@ -55,11 +55,11 @@ QueryResult1* query1(char *code, AirportsManager *t) {
     int ok = getAirportsManagerData(
         t,
         code,
-        q1->code,
-        q1->name,
-        q1->city,
-        q1->country,
-        q1->type,
+        &q1->code,
+        &q1->name,
+        &q1->city,
+        &q1->country,
+        &q1->type,
         &q1->arrivalCount,
         &q1->departureCount
     );

@@ -5,6 +5,7 @@
 #include "entities/flights.h"
 #include "utils/status.h"
 #include "utils/datetime.h"
+#include "utils/date.h"
 
 /**
  * @file flightsManager.h
@@ -189,5 +190,7 @@ char* getFlightDestination(FlightsManager* m, const char* flight_id);
 int existsFlight(FlightsManager* m, char* flight_id);
 
 int connectedFlights(FlightsManager* m, char* flight_id1, char* flight_id2);
+
+Date* getFlightDeparture(FlightsManager* flights, char* flight_id);
 
 #endif /* FLIGHTS_MANAGER_H */

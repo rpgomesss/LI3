@@ -16,7 +16,7 @@ void updateArrivalDeparture(FlightsManager* flights, AirportsManager* airports, 
 void updateNationalityCount(FlightsManager* flights, PassengersManager* passengers, char* document_number, char* flight_id){ // para a q6
     // verificar se o voo não está cancelado ? 
     char* destination = getFlightDestination(flights, flight_id); 
-    char* nationality = getPassengerNationality(passengers, document_number);
+    char* nationality = getPassengerManagerNationality(passengers, document_number);
     addAirportToNationality(passengers, nationality, destination);
 }
 
@@ -25,9 +25,8 @@ void newReservation(FlightsManager* flights, AirportsManager* airports, Passenge
     // fazer os gets numa única função (ver a cena dos 2 voos)
     Date* departure;
 
-    if(flight_id2 != NULL)
-    departure = getFlightDeparture(flights, flight_id2);
-    else getFlightDeparture(flights,flight_id1);
+    if(flight_id2 != NULL) departure = getFlightDeparture(flights, flight_id2);
+    else departure = getFlightDeparture(flights,flight_id1);
 
     updateArrivalDeparture(flights, airports, flight_id1);
     if(flight_id2) updateArrivalDeparture(flights, airports, flight_id2);

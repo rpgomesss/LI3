@@ -42,4 +42,12 @@ void setTop10(PassengersManager *pm, const char *documentNumber, double price,  
 
 void getTop10(PassengersManager *pm, Date* current, char **top10);
 
+char* getPassengerManagerNationality(PassengersManager* m, char *doc);
+
+char* getPassengerManagerFirstName(PassengersManager* m, char *doc);
+
+char* getPassengerManagerLastName(PassengersManager* m, char *doc);
+
+char* getPassengerManagerDob(PassengersManager* m, char *doc);
+
 #endif

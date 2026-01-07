@@ -47,19 +47,18 @@ void destroyAirportsManager(AirportsManager *t) {
 }
 
 int getAirportsManagerData(AirportsManager *t, const char *code,
-    char *out_code, char *out_name, char *out_city, char *out_country,
-    char *out_type, int *out_arrivals, int *out_departures) 
+    char **out_code, char **out_name, char **out_city, char **out_country,
+    char **out_type, int *out_arrivals, int *out_departures) 
     {
     Airport *a = g_hash_table_lookup(t->table, code);
     if (!a) return 0;
-
-    if (out_code)       out_code = getCode(a);
-    if (out_name)       out_name = getName(a);
-    if (out_city)       out_city = getCity(a);
-    if (out_country)    out_country = getCountry(a);
-    if (out_type)       out_type = getType(a);
-    if (out_arrivals)   *out_arrivals = getArrivalPassengers(a);
-    if (out_departures) *out_departures = getDeparturePassengers(a);
+    *out_code = getCode(a);
+    *out_name = getName(a);
+    *out_city = getCity(a);
+    *out_country = getCountry(a);
+    *out_type = getType(a);
+    *out_arrivals = getArrivalPassengers(a);
+    *out_departures = getDeparturePassengers(a);
 
     return 1;
 }
