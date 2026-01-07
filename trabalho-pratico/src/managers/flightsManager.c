@@ -244,6 +244,14 @@ char* getFlightOrigin(FlightsManager* m, const char* flight_id) {
     return getOrigin(f); 
 }
 
+Status* getFlightStatus(FlightsManager* m, const char* flight_id){
+    if (!m || !flight_id) return NULL;
+    Flight* f = g_hash_table_lookup(m->flights, flight_id);
+    if (!f) return NULL;
+
+    return getStatus(f); 
+}
+
 char* getFlightDestination(FlightsManager* m, const char* flight_id) {
     if (!m || !flight_id) return NULL;
 
@@ -294,11 +302,6 @@ void newFlight(FlightsManager* m, AircraftsManager* am, char* id, Datetime* actu
     setAirline(flight, airline);
 
     g_hash_table_insert(m->flights, g_strdup(id), flight);
-
-    // falta q2: mandar para o aircraftsManager
-    // falta: gets para as queries
-    // verificar inserções, argumentos, nomes de funções, erros de coerência, e.t.c.
-    // corrigir código do ricardo
 
     /* ---------------- Q3: departures ---------------- */
     if (!isCancelled(status)) { // função para implementar no modulo status

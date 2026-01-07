@@ -33,7 +33,7 @@ int splitCSV(char *line, char *fields[], int maxFields){
     return count;
 }
 
-void parserFlight(FlightsManager *table, char *line, GHashTable *ht, AircraftsManager *arnvs){
+void parserFlight(FlightsManager *table, char *line, AircraftsManager *arnvs){
     line[strcspn(line, "\r\n")] = 0;
     char *linhaOriginal = strdup(line);
 
@@ -79,16 +79,13 @@ void lerCSVFlights(FlightsManager *t, char* ficheiro, AircraftsManager *arnvs){
         return;
     }
 
-    GHashTable *ht = g_hash_table_new(g_str_hash, g_str_equal);
     char *linha = NULL;
     size_t len = 0;
     getline(&linha, &len, f);
     while (getline(&linha, &len, f) != -1) {
         linha[strcspn(linha, "\n")] = '\0'; 
-        parserFlight(t,linha, ht, arnvs);
+        parserFlight(t,linha, arnvs);
     }
 
-    //fillAircraftCounts(t, ht); // erro
-    //freeAircraftCountHash(ht); // erro
     free(linha);
 }

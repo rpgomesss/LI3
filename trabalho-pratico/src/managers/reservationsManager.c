@@ -7,7 +7,8 @@
 
 
 void updateArrivalDeparture(FlightsManager* flights, AirportsManager* airports, char* flight_id){ // para a q1
-    // verificar se o voo não está cancelado ? 
+    Status* status = getFlightStatus(flights, flight_id);
+    if(isCancelled(status)) return;
     char* origin = getFlightOrigin(flights, flight_id);
     char* destination = getFlightDestination(flights, flight_id); 
     incrementADCounts(airports, origin, destination);
@@ -16,7 +17,8 @@ void updateArrivalDeparture(FlightsManager* flights, AirportsManager* airports, 
 }
 
 void updateNationalityCount(FlightsManager* flights, PassengersManager* passengers, char* document_number, char* flight_id){ // para a q6
-    // verificar se o voo não está cancelado ? 
+    Status* status = getFlightStatus(flights, flight_id);
+    if(isCancelled(status)) return;
     char* destination = getFlightDestination(flights, flight_id); 
     char* nationality = getPassengerManagerNationality(passengers, document_number);
     addAirportToNationality(passengers, nationality, destination);
