@@ -25,9 +25,10 @@ typedef struct {
 void formatQuery4(QueryResult4* q4, char* output, int size, char separator){
     if (!q4 || !output) return;
     
-    snprintf(output, size, "%s%c%s %s%c%s%c%s%c%d",
+    snprintf(output, size, "%s%c%s%c%s%c%s%c%s%c%d",
                 q4->document_number, separator,
-                q4->first_name, q4->last_name, separator,
+                q4->first_name, separator,
+                q4->last_name, separator,
                 q4->dob, separator,
                 q4->nationality, separator,
                 q4->count_top_10);
@@ -73,6 +74,12 @@ void updatePassengers(char* passenger_id[], int n, PassengerCount pc[], int* siz
 }
 
 void bestPassenger(PassengerCount* pc, int size, char** document_number, int* count){
+    if (size == 0) {
+        *document_number = NULL;
+        *count = 0;
+        return; 
+    }
+    
     int best = 0;
 
     for (int i = 1; i < size; i++) {
@@ -112,18 +119,6 @@ void freeQueryResult4(QueryResult4* q4) {
     free(q4);
 }
 
-void printTop10(char* top10[], int n) {
-    printf("=== TOP 10 ===\n");
-    for (int i = 0; i < n; i++) {
-        if (top10[i] != NULL) {
-            printf("%d. %s\n", i + 1, top10[i]);
-        } else {
-            printf("%d. (empty)\n", i + 1);
-        }
-    }
-    printf("==============\n\n");
-}
-
 QueryResult4* query4(PassengersManager* passengers, char* begin_date, char* end_date) {
     // determinar semanas em questão
     // determinar utilizador que mais se repete consecutivamente
@@ -138,7 +133,6 @@ QueryResult4* query4(PassengersManager* passengers, char* begin_date, char* end_
     while (date_compare(current, last) <= 0) {
         char* top10[10];
         getTop10(passengers, current, top10); // função do manager
-        //printTop10(top10, 10);
         updatePassengers(top10, 10, pc, &pc_size);
         current = add_days(current, 7);
     }
