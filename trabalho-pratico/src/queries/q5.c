@@ -21,9 +21,12 @@ void formatQuery5(QueryResult5 *q5, char *output, int size, char separator) {
     for (guint i = 0; i < q5->results->len; i++) {
         QueryResult5Line *line = &g_array_index(q5->results, QueryResult5Line, i);
 
-        snprintf(output, size, "%s%c%d%c%.3f",
-            line->airline,separator,
-            line->delayedFlights,separator,
+        snprintf(
+            output + strlen(output),
+            size - strlen(output),
+            "%s%c%d%c%.3f\n",
+            line->airline, separator,
+            line->delayedFlights, separator,
             line->avgDelay
         );
 

@@ -84,6 +84,7 @@ void loadDataset(Catalog *catalog, const char *dataset_path) {
     closedir(dir);
 
     parser(catalog, files);
+    finalizeCatalog(catalog);
 
     for (int i = 0; i < 5; i++)
         free(files[i]);

@@ -98,7 +98,6 @@ void destroyAirlineStatsManager(AirlineStatsManager *m) {
         }
         g_array_free(m->sortedArray, TRUE);
     }
-    g_hash_table_destroy(m->table);
     free(m);
 }
 
