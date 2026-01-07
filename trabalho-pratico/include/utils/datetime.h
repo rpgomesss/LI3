@@ -80,4 +80,6 @@ int calculateDelayMinutes(Datetime* planned, Datetime* actual);
 
 int date_to_int(const Datetime* dt);
 
+void destroyDatetime(Datetime* dt);
+
 #endif

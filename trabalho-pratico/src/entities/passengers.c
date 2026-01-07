@@ -78,6 +78,7 @@ void setPassengerGender(Passenger *p, const char *g) {
 void freePassenger(Passenger *p) {
     if (!p) return;
 
+    free(p->documentNumber);
     free(p->firstName);
     free(p->lastName);
     free(p->dob);
