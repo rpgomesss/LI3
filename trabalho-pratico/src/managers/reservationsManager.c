@@ -41,4 +41,6 @@ void newReservation(FlightsManager* flights, AirportsManager* airports, Passenge
 
     updateNationalityCount(flights, passengers, documentnumber, flight_id1);
     if(flight_id2) updateNationalityCount(flights, passengers, documentnumber, flight_id1);
+
+    free(departure);
 }

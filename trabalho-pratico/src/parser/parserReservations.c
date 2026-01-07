@@ -183,6 +183,7 @@ void parserReservas(char *line, PassengersManager *passengers, FlightsManager *f
 
     free(flight_id1);
     free(flight_id2);
+    free(flights_ids);
     free(reservationId);
     free(flightsIds);
     free(documentNumber);

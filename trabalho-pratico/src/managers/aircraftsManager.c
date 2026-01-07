@@ -24,8 +24,8 @@ AircraftsManager *createAircraftsManager() {
     am->aircrafts = g_hash_table_new_full(
         g_str_hash,
         g_str_equal,
-        NULL,
-        NULL
+        free,
+        destroyAircraft
     );
 
     am->aircraftCounts = g_array_new(FALSE, FALSE, sizeof(AircraftCount));

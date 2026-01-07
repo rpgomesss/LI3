@@ -54,6 +54,8 @@ void setGate(Flight *f, int g){
 }
 
 void setStatus(Flight *f, Status* s){ 
+    if (!f) return;
+    if (f->status) free(f->status);
     f->status = s;
 }
 

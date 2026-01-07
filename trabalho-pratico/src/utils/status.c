@@ -22,11 +22,11 @@ Status* parseStatus(char *str) {
 }
 
 int isDelayed(Status* status) {
-    return status == DELAYED;
+    return status && *status == DELAYED;
 }
 
 int isCancelled(Status* status) {
-    return status == CANCELLED;
+    return status && *status == CANCELLED;
 }
 
 Status* setInicialStatus() {
