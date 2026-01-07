@@ -3,6 +3,7 @@
 
 #include <glib.h>
 #include "entities/flights.h"
+#include "managers/aircraftsManager.h"
 #include "utils/status.h"
 #include "utils/datetime.h"
 #include "utils/date.h"
