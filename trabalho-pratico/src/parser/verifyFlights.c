@@ -7,7 +7,7 @@
 #include "utils/datetime.h"
 
 int verifyFlightId(const char *id) {
-    if (strlen(id) != 7) return 0;
+    if (strlen(id) != 8 && strlen(id) != 7) return 0;
     if (!isupper(id[0]) || !isupper(id[1])) return 0;
     for (int i = 2; i < 7; i++)
         if (!isdigit(id[i])) return 0;
