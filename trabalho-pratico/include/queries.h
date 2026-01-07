@@ -18,7 +18,7 @@ typedef struct queryresult6 QueryResult6;
 void formatQuery1(QueryResult1* q1, char* output, int size, char separator);
 void freeQueryResult1(QueryResult1 *q1);
 
-void formatQuery2(QueryResult2** q2, char* output, int size, char separator);
+void formatQuery2(QueryResult2** q2, int N, char* output, int size, char separator);
 void freeQueryResult2(QueryResult2** q2, int N);
 
 void formatQuery3(QueryResult3* q3, char* output, int size, char separator);

@@ -164,7 +164,7 @@ void executeQuery( int queryNum, char **args, int argc,
             else
                 return;
 
-            formatQuery2(res, output, sizeof(output), separator);
+            formatQuery2(res, N, output, sizeof(output), separator);
             writeQueryOutput(lineNum, output);
             freeQueryResult2(res, N);
             break;

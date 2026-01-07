@@ -5,6 +5,7 @@
 #include <math.h>
 
 #include "managers/flightsManager.h"
+#include "managers/aircraftsManager.h"
 #include "entities/flights.h"
 #include "utils/status.h"
 #include "utils/datetime.h"
@@ -274,7 +275,7 @@ int connectedFlights(FlightsManager* m, char* flight_id1, char* flight_id2) {
 /* Add flight                                                                 */
 /* ------------------------------------------------------------------------- */
 
-void newFlight(FlightsManager* m, char* id, Datetime* actual_departure, 
+void newFlight(FlightsManager* m, AircraftsManager* am, char* id, Datetime* actual_departure, 
                Datetime* departure, Datetime* arrival,
                char* origin, char* destination,
                char* aircraft, char* airline,
@@ -302,6 +303,11 @@ void newFlight(FlightsManager* m, char* id, Datetime* actual_departure,
 
     /* ---------------- Q3: departures ---------------- */
     if (!isCancelled(status)) { // função para implementar no modulo status
+        
+        /* Q2 – atualizar AircraftsManager */
+        if (am && aircraft) { // ou apenas aircraft
+            incrementAircraftFlight(am, aircraft, getAircraftManagerManufacturer(am, aircraft), getAircraftManagerModel(am, aircraft));
+        } 
 
         if (origin) {
             int* date_key = malloc(sizeof(int));

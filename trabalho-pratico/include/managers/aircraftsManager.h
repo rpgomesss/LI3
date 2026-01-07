@@ -10,6 +10,10 @@ AircraftsManager *createAircraftsManager();
 
 void freeAircraftsManager(AircraftsManager *am);
 
+char* getAircraftManagerManufacturer(AircraftsManager* m, char *id);
+
+char* getAircraftManagerModel(AircraftsManager* m, char *id);
+
 void incrementAircraftFlight(AircraftsManager *am, char *aircraftId, char *manufacturer, char *model);
 
 void sortAircraftCounts(AircraftsManager *am);

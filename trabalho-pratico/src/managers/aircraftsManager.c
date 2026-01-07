@@ -73,36 +73,55 @@ int existsAircraft(AircraftsManager *a, char *identifier){
 }
 
 
+char* getAircraftManagerManufacturer(AircraftsManager* m, char *id) {
+    if (!m || !id) return NULL;
+
+    Aircraft *a = g_hash_table_lookup(m->aircrafts, id);
+    if (!a) return NULL;
+
+    return getManufacturer(a);
+}
+
+char* getAircraftManagerModel(AircraftsManager* m, char *id) {
+    if (!m || !id) return NULL;
+
+    Aircraft *a = g_hash_table_lookup(m->aircrafts, id);
+    if (!a) return NULL;
+
+    return getModel(a);
+}
 
 
-void incrementAircraftFlight(AircraftsManager *am, char *aircraftId, char *manufacturer, char *model){
-    gpointer value = g_hash_table_lookup(am->indexById, aircraftId);
+void incrementAircraftFlight(AircraftsManager *am, char *aircraftId, 
+                             char *manufacturer, char *model) {
+    // Verifica se o avião já existe na hash table
+    int *pIndex = g_hash_table_lookup(am->indexById, aircraftId);
 
-    if (value) {
-        int index = GPOINTER_TO_INT(value);
-        AircraftCount *ac =
-            &g_array_index(am->aircraftCounts, AircraftCount, index);
-
+    if (pIndex) {
+        // Já existe: incrementa flightCount
+        int index = *pIndex;
+        AircraftCount *ac = &g_array_index(am->aircraftCounts, AircraftCount, index);
         ac->flightCount++;
         return;
     }
 
+    // Não existe: cria novo AircraftCount
     AircraftCount newAC;
-    newAC.aircraftId  = g_strdup(aircraftId);
+    newAC.aircraftId   = g_strdup(aircraftId);
     newAC.manufacturer = g_strdup(manufacturer);
-    newAC.model       = g_strdup(model);
-    newAC.flightCount = 1;
+    newAC.model        = g_strdup(model);
+    newAC.flightCount  = 1;
 
+    // Adiciona na GArray
     g_array_append_val(am->aircraftCounts, newAC);
-
     int newIndex = am->aircraftCounts->len - 1;
 
-    g_hash_table_insert(
-        am->indexById,
-        g_strdup(aircraftId),
-        GINT_TO_POINTER(newIndex)
-    );
+    // Guarda o índice como ponteiro na hash table
+    int *indexPtr = malloc(sizeof(int));
+    *indexPtr = newIndex;
+    g_hash_table_insert(am->indexById, g_strdup(aircraftId), indexPtr);
 }
+
 
 gint compareAircraftCount(gconstpointer a, gconstpointer b) {
     const AircraftCount *x = a;

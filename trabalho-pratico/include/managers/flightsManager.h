@@ -96,6 +96,7 @@ void freeFlightsManager(FlightsManager* m);
  * @param gate                Gate number.
  */
 void newFlight(FlightsManager* m,
+               AircraftsManager *a,
                char* id,
                Datetime* actual_departure,
                Datetime* departure,

@@ -64,7 +64,7 @@ void parserFlight(FlightsManager *table, char *line, GHashTable *ht, AircraftsMa
     
     if(verifyFlights(id, departure_str, actual_departure_str, fields[3], 
             actual_arrival_str, origin, destination, fields[6], aircraft, arnvs)){
-        newFlight(table, id, actual_departure, departure, arrival, origin, destination, aircraft, 
+        newFlight(table, arnvs, id, actual_departure, departure, arrival, origin, destination, aircraft, 
                 airline, tracking_url, status, gate);
     }
     else addErrorsFile("flights_errors.csv",linhaOriginal);

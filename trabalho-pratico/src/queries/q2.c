@@ -13,9 +13,39 @@ typedef struct queryresult2{
     int flight_count;
 }QueryResult2;
 
-void formatQuery2(QueryResult2** q2, char *output, int size, char separator) {
-// fazer
+void formatQuery2(QueryResult2 **q2, int N, char *output, int size, char separator) {
+    if (!q2 || !output || size <= 0) return;
+
+    int offset = 0;
+
+    for (int i = 0; i < N; i++) {
+        QueryResult2 *q = q2[i];
+        if (!q) continue;
+
+        const char *aircraft = q->aircraft ? q->aircraft : "";
+        const char *manufacturer = q->manufacturer ? q->manufacturer : "";
+        const char *model = q->model ? q->model : "";
+
+        int remaining = size - offset;
+        if (remaining <= 0) break;
+
+        // Adiciona uma linha ao buffer
+        int written = snprintf(output + offset, remaining, "%s%c%s%c%s%c%d",
+                               aircraft, separator,
+                               manufacturer, separator,
+                               model, separator,
+                               q->flight_count);
+
+        if (written < 0) break; // erro no snprintf
+        offset += written;
+
+        // Evita ultrapassar o buffer
+        if (offset >= size) break;
+    }
 }
+
+
+
 
 void freeQueryResult2(QueryResult2 **q2, int N) {
     if (!q2) return;
