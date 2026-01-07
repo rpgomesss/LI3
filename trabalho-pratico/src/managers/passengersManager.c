@@ -58,6 +58,18 @@ void freeNationalityData(NationalityData *data) {
     free(data);
 }
 
+void freeWeekTop10(WeekTop10 *week) {
+    if (!week) return;
+    
+    // Free all document numbers in the array
+    for (guint i = 0; i < week->top10->len; i++) {
+        PassengerWeekTotal *p = &g_array_index(week->top10, PassengerWeekTotal, i);
+        g_free(p->documentNumber);
+    }
+    
+    g_array_free(week->top10, TRUE);
+    free(week);
+}
 
 PassengersManager *createPassengersManager() {
     PassengersManager *p = malloc(sizeof(PassengersManager));
@@ -77,9 +89,11 @@ PassengersManager *createPassengersManager() {
         (GDestroyNotify)freeNationalityData
     );
 
-    p->weeks = g_hash_table_new(
-        g_int_hash,
-        g_int_equal
+    p->weeks = g_hash_table_new_full(
+        g_direct_hash,      // Changed from g_int_hash
+        g_direct_equal,     // Changed from g_int_equal
+        NULL,               // No need to free the key (it's not allocated)
+        (GDestroyNotify)freeWeekTop10  // Add cleanup function
     );
 
     return p;
@@ -247,7 +261,7 @@ gint comparePassenger(gconstpointer a, gconstpointer b) {
 }
 
 void setTop10(PassengersManager *pm,  char *documentNumber, double price,  Date* departure){
-    int weekId = getWeekId(departure); //
+    int weekId = getWeekId(departure);
 
     WeekTop10 *week = g_hash_table_lookup(pm->weeks, GINT_TO_POINTER(weekId));
 

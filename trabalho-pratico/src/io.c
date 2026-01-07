@@ -132,7 +132,7 @@ char getSeparatorAndNormalize(char *queryToken) {
 void executeQuery( int queryNum, char **args, int argc,
     int lineNum, Catalog *catalog, char separator) 
 {
-    char output[1024];
+    char output[1024] = "";
 
     switch (queryNum) {
 
@@ -152,21 +152,21 @@ void executeQuery( int queryNum, char **args, int argc,
         /* -------- QUERY 2 -------- */
         case 2: {
             QueryResult2 **res = NULL;
-
+            int N;
             if (argc == 1){
-                int N = atoi(args[0]); 
-                res = query2(getAircraftsManager(catalog), args[0], NULL);
+                N = atoi(args[0]); 
+                res = query2(getAircraftsManager(catalog), N, NULL);
             }
             else if (argc == 2){
-                int N = atoi(args[0]); 
-                res = query2(getAircraftsManager(catalog), args[0], args[1]);
+                N = atoi(args[0]); 
+                res = query2(getAircraftsManager(catalog), N, args[1]);
             }
             else
                 return;
 
             formatQuery2(res, output, sizeof(output), separator);
             writeQueryOutput(lineNum, output);
-            freeQueryResult2(res);
+            freeQueryResult2(res, N);
             break;
         }
 

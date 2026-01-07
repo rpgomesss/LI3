@@ -32,11 +32,11 @@ static void int_free(gpointer data) {
 }
 
 /* YYYY-MM-DD → int YYYYMMDD */
-/* static int date_to_int(const char* iso) {
+static int date_to_int_format(const char* iso) {
     int y, m, d;
     sscanf(iso, "%4d-%2d-%2d", &y, &m, &d);
     return y * 10000 + m * 100 + d;
-} */
+}
 
 static gint compare_ints(gconstpointer a, gconstpointer b, gpointer user_data) {
     (void)user_data;
@@ -280,7 +280,19 @@ void newFlight(FlightsManager* m, char* id, Datetime* actual_departure,
                char* aircraft, char* airline,
                char* tracking_url, Status* status, int gate){
 
-    Flight* flight = createFlight(id, actual_departure, arrival, origin, destination, aircraft, airline); // falta
+    Flight* flight = createFlight(); 
+    if (!flight) return;
+    setFlightId(flight, id);
+    setActualDeparture(flight, actual_departure);
+    setDeparture(flight, departure);
+    setArrival(flight, arrival);
+    setGate(flight, gate);
+    setStatus(flight, status);
+    setOrigin(flight, origin);
+    setDestination(flight, destination);
+    setAircraft(flight, aircraft);
+    setAirline(flight, airline);
+
     g_hash_table_insert(m->flights, g_strdup(id), flight);
 
     // falta q2: mandar para o aircraftsManager
@@ -370,8 +382,8 @@ int getTopAirportByDepartures(FlightsManager* m,
                              int* out_count) {
     if (!m) return 0;
 
-    int b = date_to_int(begin);
-    int e = date_to_int(end);
+    int b = date_to_int_format(begin);
+    int e = date_to_int_format(end);
 
     GHashTable* totals =
         g_hash_table_new_full(g_str_hash, g_str_equal, g_free, int_free);

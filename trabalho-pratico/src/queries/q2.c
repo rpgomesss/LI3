@@ -17,10 +17,11 @@ void formatQuery2(QueryResult2** q2, char *output, int size, char separator) {
 // fazer
 }
 
-void freeQueryResult2(QueryResult2 **q2) {
+void freeQueryResult2(QueryResult2 **q2, int N) {
     if (!q2) return;
 
-    for (int i = 0; q2[i] != NULL ; i++) {
+    for (int i = 0; i<N ; i++) {
+        if (!q2[i]) continue;
         free(q2[i]->aircraft);
         free(q2[i]->manufacturer);
         free(q2[i]->model);
@@ -38,7 +39,7 @@ QueryResult2 **query2(AircraftsManager *am, int N, char *manufacturerFilter){
 
     getAircraftCounts(am, &ids, &manufacturers, &models, &counts, &n);
 
-    QueryResult2 **result = malloc(sizeof(QueryResult2*) * N);
+    QueryResult2 **result = calloc(N, sizeof(QueryResult2*));
     int used = 0;
 
     while (used < N) {

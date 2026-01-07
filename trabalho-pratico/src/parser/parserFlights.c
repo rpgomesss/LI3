@@ -66,7 +66,6 @@ void parserFlight(FlightsManager *table, char *line, GHashTable *ht, AircraftsMa
             actual_arrival_str, origin, destination, fields[6], aircraft, arnvs)){
         newFlight(table, id, actual_departure, departure, arrival, origin, destination, aircraft, 
                 airline, tracking_url, status, gate);
-        //if(!isCancelled(status)) incrementAircraftCount(ht, aircraft);
     }
     else addErrorsFile("flights_errors.csv",linhaOriginal);
 
