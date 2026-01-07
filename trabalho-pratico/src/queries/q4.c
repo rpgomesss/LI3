@@ -25,7 +25,7 @@ typedef struct {
 void formatQuery4(QueryResult4* q4, char* output, int size, char separator){
     if (!q4 || !output) return;
     
-    snprintf(output, size, "%s%c%s %s%c%s%c%s%c%d\n",
+    snprintf(output, size, "%s%c%s %s%c%s%c%s%c%d",
                 q4->document_number, separator,
                 q4->first_name, q4->last_name, separator,
                 q4->dob, separator,
