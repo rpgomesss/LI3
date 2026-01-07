@@ -25,13 +25,13 @@ TEST_OBJ_FILES := $(patsubst $(TEST_DIR)/%.c,$(OBJ_DIR)/tests/%.o,$(TEST_SRC_FIL
 # Main objects
 MAIN_PRINCIPAL = $(OBJ_DIR)/main.o
 MAIN_TESTES = $(OBJ_DIR)/tests/main_tests.o
-MAIN_INTERATIVO = $(OBJ_DIR)/main_interativo.o
+MAIN_INTERATIVO = $(OBJ_DIR)/interactive/main_interactive.o
 
 # Objetos comuns (todos exceto os mains)
-COMMON_OBJS = $(filter-out $(MAIN_PRINCIPAL) $(MAIN_INTERATIVO), $(OBJ_FILES))
+COMMON_OBJS = $(filter-out $(MAIN_PRINCIPAL) $(MAIN_INTERATIVO) $(MAIN_TESTES), $(OBJ_FILES))
 
 # Regra padrão
-all: programa-principal programa-testes # programa-interativo
+all: programa-principal programa-testes programa-interativo
 
 # Regras individuais
 principal: programa-principal
@@ -71,7 +71,7 @@ runtestes: programa-testes
 	./programa-testes $(DATASET) $(QUERIES) $(EXPECTED)
 
 runinterativo: programa-interativo
-	./programa-interativo $(DATASET) $(QUERIES)
+	./programa-interativo
 
 valgrind: programa-principal
 	valgrind --leak-check=full --show-leak-kinds=all \
