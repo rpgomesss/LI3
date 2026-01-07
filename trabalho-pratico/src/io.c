@@ -232,30 +232,50 @@ void executeQuery( int queryNum, char **args, int argc,
 }
 
 void processQueryLine(char *line, int lineNum, Catalog *catalog) {
-    char *tokens[4];
-    int count = 0;
     char *saveptr;
 
-    char *tok = strtok_r(line, " ", &saveptr);
-    while (tok && count < 4) {
+    /* primeiro token: número da query (ou número + S) */
+    char *first = strtok_r(line, " ", &saveptr);
+    if (!first) return;
+
+    char separator = getSeparatorAndNormalize(first);
+    int queryNum = atoi(first);
+
+    /* resto da linha (pode conter espaços!) */
+    char *rest = saveptr;
+    if (rest && *rest == ' ') rest++;  // remover espaço inicial
+
+    /* --- QUERY 6: país pode ter espaços --- */
+    if (queryNum == 6) {
+        if (!rest || *rest == '\0') return;
+
+        char *args[1];
+        args[0] = rest;
+
+        executeQuery(queryNum, args, 1, lineNum, catalog, separator);
+        return;
+    }
+
+    /* --- OUTRAS QUERIES: parsing normal por espaços --- */
+    char *tokens[3];
+    int count = 0;
+
+    char *tok = strtok_r(rest, " ", &saveptr);
+    while (tok && count < 3) {
         tokens[count++] = tok;
         tok = strtok_r(NULL, " ", &saveptr);
     }
 
-    if (count == 0) return;
-
-    char separator = getSeparatorAndNormalize(tokens[0]);
-    int queryNum = atoi(tokens[0]);
-
     executeQuery(
         queryNum,
-        &tokens[1],
-        count - 1,
+        tokens,
+        count,
         lineNum,
         catalog,
         separator
     );
 }
+
 
 void executeQueries(const char *filePath, Catalog *catalog) {
     if (!filePath || !catalog) return;
