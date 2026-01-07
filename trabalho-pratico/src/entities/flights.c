@@ -141,5 +141,8 @@ void destroyFlight(Flight *f){
     free(f->airline);
     free(f->status);
     free(f->tracking_url);
+    destroyDatetime(f->departure);
+    destroyDatetime(f->arrival);
+    destroyDatetime(f->actual_departure);
     free(f);
 }

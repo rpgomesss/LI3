@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "utils/status.h"
+#include <stdlib.h>
 
 enum status {
     ON_TIME,

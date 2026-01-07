@@ -11,6 +11,8 @@ void updateArrivalDeparture(FlightsManager* flights, AirportsManager* airports, 
     char* origin = getFlightOrigin(flights, flight_id);
     char* destination = getFlightDestination(flights, flight_id); 
     incrementADCounts(airports, origin, destination);
+    free(origin);
+    free(destination);
 }
 
 void updateNationalityCount(FlightsManager* flights, PassengersManager* passengers, char* document_number, char* flight_id){ // para a q6
@@ -18,6 +20,8 @@ void updateNationalityCount(FlightsManager* flights, PassengersManager* passenge
     char* destination = getFlightDestination(flights, flight_id); 
     char* nationality = getPassengerManagerNationality(passengers, document_number);
     addAirportToNationality(passengers, nationality, destination);
+    free(destination);
+    free(nationality);
 }
 
 void newReservation(FlightsManager* flights, AirportsManager* airports, PassengersManager* passengers, 

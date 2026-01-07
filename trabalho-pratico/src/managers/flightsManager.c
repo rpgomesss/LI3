@@ -203,7 +203,7 @@ FlightsManager* createFlightsManager() {
     FlightsManager* m = malloc(sizeof(FlightsManager));
     if (!m) return NULL;
 
-    m->flights = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
+    m->flights = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, destroyFlight);
     m->departures_by_day = g_tree_new_full(
         compare_ints,
         NULL,

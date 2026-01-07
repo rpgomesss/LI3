@@ -50,6 +50,7 @@ void freeAircraftsManager(AircraftsManager *am) {
 
     g_array_free(am->aircraftCounts, TRUE);
     g_hash_table_destroy(am->indexById);
+    g_hash_table_destroy(am->aircrafts);
     free(am);
 }
 

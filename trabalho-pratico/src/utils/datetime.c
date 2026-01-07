@@ -104,3 +104,8 @@ int date_to_int(const Datetime* dt) {
            dt->month * 100 +
            dt->day;
 }
+
+void destroyDatetime(Datetime* dt) {
+    if (!dt) return;
+    free(dt);
+}

@@ -181,6 +181,8 @@ void parserReservas(char *line, PassengersManager *passengers, FlightsManager *f
     
     if (valid) newReservation(flights, airports, passengers, flight_id1, flight_id2, documentNumber, price);
 
+    free(flight_id1);
+    free(flight_id2);
     free(reservationId);
     free(flightsIds);
     free(documentNumber);
