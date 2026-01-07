@@ -149,7 +149,7 @@ char **splitFlightsIds(char *flightsIds) {
 }
 
 
-void parserReservas(char *line, PassengersManager *passengers, FlightsManager *flights, AircraftsManager *aircrafts) {
+void parserReservas(char *line, PassengersManager *passengers, FlightsManager *flights, AirportsManager *airports) {
     char *buffer = strdup(line);
     char *state = NULL;
 
@@ -179,7 +179,7 @@ void parserReservas(char *line, PassengersManager *passengers, FlightsManager *f
     char *flight_id1 = flights_ids[0];
     char *flight_id2 = flights_ids[1];
     
-    if (valid) newReservation(flights, aircrafts, passengers, flight_id1, flight_id2, documentNumber, price);
+    if (valid) newReservation(flights, airports, passengers, flight_id1, flight_id2, documentNumber, price);
 
     free(reservationId);
     free(flightsIds);
@@ -192,7 +192,7 @@ void parserReservas(char *line, PassengersManager *passengers, FlightsManager *f
     free(buffer);
 }
 
-void lerCSVReservations(const char *file, PassengersManager *passengers, FlightsManager *flights, AircraftsManager *aircrafts) {
+void lerCSVReservations(const char *file, PassengersManager *passengers, FlightsManager *flights, AirportsManager *airports) {
     FILE *f = fopen(file, "r");
     if (!f) {
         perror("Erro ao abrir ficheiro");
@@ -206,7 +206,7 @@ void lerCSVReservations(const char *file, PassengersManager *passengers, Flights
 
     while (getline(&line, &length, f) != -1) {
         line[strcspn(line, "\n")] = '\0';
-        parserReservas(line, passengers, flights, aircrafts);
+        parserReservas(line, passengers, flights, airports);
     }
 
     free(line);

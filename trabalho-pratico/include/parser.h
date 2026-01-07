@@ -48,7 +48,7 @@ void lerCSVPassengers(const char *file, PassengersManager *passengers);
 * @param passengers Hash table of passengers.
 * @param flights FlightTable pointer.
 */
-void lerCSVReservations(const char *ficheiro, PassengersManager *passageiros, FlightsManager *voos, AircraftsManager *aircrafts);
+void lerCSVReservations(const char *file, PassengersManager *passengers, FlightsManager *flights, AirportsManager *airports);
 
 /**
  * @brief Removes double quotes from a string.

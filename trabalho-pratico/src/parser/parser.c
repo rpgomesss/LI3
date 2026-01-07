@@ -29,7 +29,7 @@ void parser(Catalog *catalog, char *filenames[5]) {
         lerCSVPassengers(filenames[3], passengers);
 
     if (filenames[4])
-        lerCSVReservations(filenames[4], passengers, flights, aircrafts);
+        lerCSVReservations(filenames[4], passengers, flights, airports);
 }
 
 
