@@ -17,8 +17,8 @@ void formatQuery5(QueryResult5 *q5, char *output, int size, char separator) {
     if (!q5 || !q5->results || !output ) return;
 
     int offset = 0;
-
-    for (guint i = 0; i < q5->results->len; i++) {
+    guint i;
+    for (i = 0; i < q5->results->len-1; i++) {
         QueryResult5Line *line = &g_array_index(q5->results, QueryResult5Line, i);
 
         snprintf(
@@ -29,8 +29,18 @@ void formatQuery5(QueryResult5 *q5, char *output, int size, char separator) {
             line->delayedFlights, separator,
             line->avgDelay
         );
-
     }
+
+    QueryResult5Line *line = &g_array_index(q5->results, QueryResult5Line, i);
+    snprintf(
+        output + strlen(output),
+        size - strlen(output),
+        "%s%c%d%c%.3f",
+        line->airline, separator,
+        line->delayedFlights, separator,
+        line->avgDelay
+    );
+
 }
 
 QueryResult5* createQueryResult5(void) {
