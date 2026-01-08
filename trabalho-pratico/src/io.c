@@ -133,7 +133,7 @@ char getSeparatorAndNormalize(char *queryToken) {
 void executeQuery( int queryNum, char **args, int argc,
     int lineNum, Catalog *catalog, char separator) 
 {
-    char output[1024] = "";
+    char output[16000] = "";
 
     switch (queryNum) {
 

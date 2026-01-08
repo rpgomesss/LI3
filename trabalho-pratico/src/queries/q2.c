@@ -22,35 +22,44 @@ void formatQuery2(QueryResult2 **q2, int N, char *output, int size, char separat
         QueryResult2 *q = q2[i];
         if (!q) continue;
 
-        int written;
-
-        const char *aircraft = q->aircraft ? q->aircraft : "";
+        const char *aircraft     = q->aircraft     ? q->aircraft     : "";
         const char *manufacturer = q->manufacturer ? q->manufacturer : "";
-        const char *model = q->model ? q->model : "";
+        const char *model        = q->model        ? q->model        : "";
 
         int remaining = size - offset;
         if (remaining <= 0) break;
 
-        if(i==N-1) written = snprintf(output + offset, remaining, "%s%c%s%c%s%c%d",
-                                      aircraft, separator,
-                                      manufacturer, separator,
-                                      model, separator,
-                                      q->flight_count);
+        int written;
 
-        // Adiciona uma linha ao buffer
-        written = snprintf(output + offset, remaining, "%s%c%s%c%s%c%d\n",
-                               aircraft, separator,
-                               manufacturer, separator,
-                               model, separator,
-                               q->flight_count);
+        if (i < N - 1) {
+            // Todas menos a última → com \n
+            written = snprintf(
+                output + offset, remaining,
+                "%s%c%s%c%s%c%d\n",
+                aircraft, separator,
+                manufacturer, separator,
+                model, separator,
+                q->flight_count
+            );
+        } else {
+            // Última linha → sem \n
+            written = snprintf(
+                output + offset, remaining,
+                "%s%c%s%c%s%c%d",
+                aircraft, separator,
+                manufacturer, separator,
+                model, separator,
+                q->flight_count
+            );
+        }
 
-        if (written < 0) break; // erro no snprintf
+        if (written < 0) break;
         offset += written;
 
-        // Evita ultrapassar o buffer
         if (offset >= size) break;
     }
 }
+
 
 
 
