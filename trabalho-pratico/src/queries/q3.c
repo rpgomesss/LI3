@@ -34,18 +34,18 @@ void freeQueryResult3(QueryResult3* q3) {
 }
 
 QueryResult3* buildQuery3(char* code, char* name, char* city, char* country, int departure_count) {
-    QueryResult3* q = (QueryResult3*)malloc(sizeof(QueryResult3));
+    QueryResult3* q = malloc(sizeof(QueryResult3));
     if (!q) return NULL;
 
     q->code = code ? strdup(code) : strdup("");
-    q->name = name ? strdup(name) : strdup("");
-    q->city = city ? strdup(city) : strdup("");
-    q->country = country ? strdup(country) : strdup("");
+    q->name = name ? name : strdup("");
+    q->city = city ? city : strdup("");
+    q->country = country ? country : strdup("");
     q->departure_count = departure_count;
 
-    if (!q->code || !q->name || !q->city || !q->country) { freeQueryResult3(q); return NULL; }
     return q;
 }
+
 
 QueryResult3* query3(AirportsManager* airports, FlightsManager* flights, char* begin_date, char* end_date) {
     if (!flights || !airports || !begin_date || !end_date) return buildQuery3(NULL, NULL, NULL, NULL, 0);

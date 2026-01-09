@@ -272,10 +272,17 @@ int connectedFlights(FlightsManager* m, char* flight_id1, char* flight_id2) {
     Flight* f2 = g_hash_table_lookup(m->flights, flight_id2);
     const char* dest1 = getDestination(f1);
     const char* orig2 = getOrigin(f2);
+    if (!dest1 || !orig2) {
+        free(dest1);
+        free(orig2);
+        return 0;
+    }
 
-    if (!dest1 || !orig2) return 0;
+    int result = strcmp(dest1, orig2) == 0;
+    free(dest1);
+    free(orig2);
 
-    return strcmp(dest1, orig2) == 0;
+    return result;
 }
 
 /* ------------------------------------------------------------------------- */

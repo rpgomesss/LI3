@@ -60,10 +60,6 @@ void formatQuery2(QueryResult2 **q2, int N, char *output, int size, char separat
     }
 }
 
-
-
-
-
 void freeQueryResult2(QueryResult2 **q2, int N) {
     if (!q2) return;
 
@@ -72,6 +68,7 @@ void freeQueryResult2(QueryResult2 **q2, int N) {
         free(q2[i]->aircraft);
         free(q2[i]->manufacturer);
         free(q2[i]->model);
+        free(q2[i]);
     }
 
     free(q2);

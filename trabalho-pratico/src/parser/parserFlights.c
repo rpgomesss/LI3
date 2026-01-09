@@ -88,4 +88,5 @@ void lerCSVFlights(FlightsManager *t, char* ficheiro, AircraftsManager *arnvs){
     }
 
     free(linha);
+    fclose(f);
 }

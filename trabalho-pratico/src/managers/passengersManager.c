@@ -314,6 +314,6 @@ void getTop10(PassengersManager *pm, Date* current, char **top10){
             &g_array_index(week->top10,
                            PassengerWeekTotal, i);
 
-        top10[i] = g_strdup(p->documentNumber);
+        top10[i] =p->documentNumber;
     }
 }

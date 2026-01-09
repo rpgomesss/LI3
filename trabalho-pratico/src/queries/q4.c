@@ -74,8 +74,9 @@ void bestPassenger(PassengerCount* pc, int size, char** document_number, int* co
 }
 
 QueryResult4* buildQueryResult4(PassengersManager* passengers, char* document_number, int count) {
+    if(!document_number) return NULL;
     QueryResult4* q4 = malloc(sizeof(QueryResult4));
-    if (!q4 || !document_number) return NULL;
+    if (!q4) return NULL;
 
     q4->document_number = strdup(document_number);
     q4->first_name = getPassengerManagerFirstName(passengers, document_number);
@@ -124,6 +125,7 @@ QueryResult4* query4(PassengersManager* passengers, char* begin_date, char* end_
     // preencher q4
     QueryResult4* q4 = buildQueryResult4(passengers, document_number, count);
 
+    for (int i = 0; i < pc_size; i++) free(pc[i].document_number);
     free(current);
     free(last);
     return q4;

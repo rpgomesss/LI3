@@ -34,7 +34,7 @@ AircraftsManager *createAircraftsManager() {
         g_str_hash,
         g_str_equal,
         free,
-        NULL
+        free
     );
 
     return am;
@@ -102,14 +102,16 @@ void incrementAircraftFlight(AircraftsManager *am, char *aircraftId,
         int index = *pIndex;
         AircraftCount *ac = &g_array_index(am->aircraftCounts, AircraftCount, index);
         ac->flightCount++;
+        free(manufacturer);
+        free(model);
         return;
     }
 
     // Não existe: cria novo AircraftCount
     AircraftCount newAC;
     newAC.aircraftId   = g_strdup(aircraftId);
-    newAC.manufacturer = g_strdup(manufacturer);
-    newAC.model        = g_strdup(model);
+    newAC.manufacturer = manufacturer;
+    newAC.model        = model;
     newAC.flightCount  = 1;
 
     // Adiciona na GArray
