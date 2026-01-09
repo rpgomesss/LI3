@@ -257,6 +257,25 @@ void processQueryLine(char *line, int lineNum, Catalog *catalog) {
         return;
     }
 
+        /* --- QUERY 2: airline pode ter espaços --- */
+    if (queryNum == 2) {
+        if (!rest) return;
+
+        char *args[2];
+
+        char *nTok = strtok_r(rest, " ", &saveptr);
+        if (!nTok) return;
+
+        char *manufaturer = saveptr;
+        if (manufaturer && *manufaturer == ' ') manufaturer++;
+
+        args[0] = nTok;
+        args[1] = (manufaturer && *manufaturer) ? manufaturer : NULL;
+
+        executeQuery(queryNum, args, args[1] ? 2 : 1, lineNum, catalog, separator);
+        return;
+    }
+
     /* --- OUTRAS QUERIES: parsing normal por espaços --- */
     char *tokens[3];
     int count = 0;
