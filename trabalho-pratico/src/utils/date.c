@@ -61,3 +61,9 @@ int getWeekId(Date* date) {
 
     return tmp.days;
 }
+
+Date* getDateFromWeekId(int weekId) {
+    Date* d = malloc(sizeof(Date));
+    d->days=weekId;
+    return d;
+}

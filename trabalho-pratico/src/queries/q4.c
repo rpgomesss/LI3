@@ -106,8 +106,17 @@ QueryResult4* query4(PassengersManager* passengers, char* begin_date, char* end_
     PassengerCount pc[MAX_PASSENGERS]; // array (ineficiente?)
     int pc_size = 0;
 
-    Date* current = get_sunday(parse_date(begin_date)); // tem de ver o caso em que não há datas!
-    Date* last = get_sunday(parse_date(end_date)); // falta dar free das datas e dar return nos casos errados
+    Date* first_date = NULL;
+    Date* last_date = NULL;
+
+    if (begin_date!=NULL) first_date = parse_date(begin_date);
+    else first_date = get_earliest_passenger_week(passengers); 
+
+    if (end_date!=NULL) last_date = parse_date(end_date);
+    else last_date = get_latest_passenger_week(passengers); 
+
+    Date* current = get_sunday(first_date);
+    Date* last = get_sunday(last_date); 
 
     // Percorrer semanas
     while (date_compare(current, last) <= 0) {

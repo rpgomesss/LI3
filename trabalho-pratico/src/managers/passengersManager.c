@@ -321,3 +321,49 @@ void getTop10(PassengersManager *pm, Date* current, char **top10){
         top10[i] =p->documentNumber;
     }
 }
+
+Date* get_earliest_passenger_week(PassengersManager* passengers) {
+    if (!passengers || !passengers->weeks) return NULL;
+    
+    if (g_hash_table_size(passengers->weeks) == 0) return NULL;
+    
+    int minWeekId = INT_MAX;
+    
+    GHashTableIter iter;
+    gpointer key, value;
+    g_hash_table_iter_init(&iter, passengers->weeks);
+    
+    while (g_hash_table_iter_next(&iter, &key, &value)) {
+        int weekId = GPOINTER_TO_INT(key);
+        if (weekId < minWeekId) {
+            minWeekId = weekId;
+        }
+    }
+    
+    if (minWeekId == INT_MAX) return NULL;
+    
+    return getDateFromWeekId(minWeekId);
+}
+
+Date* get_latest_passenger_week(PassengersManager* passengers) {
+    if (!passengers || !passengers->weeks) return NULL;
+    
+    if (g_hash_table_size(passengers->weeks) == 0) return NULL;
+    
+    int maxWeekId = INT_MIN;
+    
+    GHashTableIter iter;
+    gpointer key, value;
+    g_hash_table_iter_init(&iter, passengers->weeks);
+    
+    while (g_hash_table_iter_next(&iter, &key, &value)) {
+        int weekId = GPOINTER_TO_INT(key);
+        if (weekId > maxWeekId) {
+            maxWeekId = weekId;
+        }
+    }
+    
+    if (maxWeekId == INT_MIN) return NULL;
+    
+    return getDateFromWeekId(maxWeekId);
+}

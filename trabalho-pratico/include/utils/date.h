@@ -13,4 +13,6 @@ Date* get_sunday(Date* date);
 
 int getWeekId(Date* date);
 
+Date* getDateFromWeekId(int weekId);
+
 #endif

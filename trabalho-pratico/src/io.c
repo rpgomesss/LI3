@@ -189,10 +189,10 @@ void executeQuery( int queryNum, char **args, int argc,
 
         /* -------- QUERY 4 -------- */
         case 4: {
-            if (argc != 2) return;
-
-            QueryResult4 *res =
-                query4(getPassengersManager(catalog), args[0], args[1]);
+            QueryResult4 *res;
+            if(argc == 0) res = query4(getPassengersManager(catalog), NULL, NULL);
+            else if (argc != 2) return;
+            else res = query4(getPassengersManager(catalog), args[0], args[1]);
 
             formatQuery4(res, output, sizeof(output), separator);
             writeQueryOutput(lineNum, output);

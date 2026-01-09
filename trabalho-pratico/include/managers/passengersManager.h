@@ -50,4 +50,8 @@ char* getPassengerManagerLastName(PassengersManager* m, char *doc);
 
 char* getPassengerManagerDob(PassengersManager* m, char *doc);
 
+Date* get_earliest_passenger_week(PassengersManager* passengers);
+
+Date* get_latest_passenger_week(PassengersManager* passengers);
+
 #endif
