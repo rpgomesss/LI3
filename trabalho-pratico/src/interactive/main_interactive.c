@@ -1,6 +1,8 @@
 #include <stdio.h>
 #include "catalog.h"
 #include "io.h"
+#include "parser.h"
+#include "utils/datetime.h"
 
 void initializeQueries(Catalog* catalog) {
     if (!catalog) return;
@@ -20,18 +22,26 @@ void initializeQueries(Catalog* catalog) {
 
             case 1: {
                 char airport[32];
+                while (1){
                 printf("Código do aeroporto: ");
                 scanf("%s", airport);
-
-                args[0] = airport;
+                if(verifyCode(airport)) break;
+                else printf("Código de aeroporto errado!\n");
+                }
+                
+                args[0] = strdup(airport);
                 argc = 1;
                 break;
             }
 
             case 2: {
                 char n[16], manufacturer[64];
-                printf("N: ");
-                scanf("%s", n);             
+                 while (1) {
+                    printf("N: ");
+                    scanf("%15s", n);
+                    if (atoi(n) > 0) break;
+                    else printf("N tem que ser um número positivo!\n");
+                }           
                 printf("Fabricante (ou ENTER para nenhum): ");
                 getchar();
                 fgets(manufacturer, sizeof(manufacturer), stdin);
@@ -46,38 +56,44 @@ void initializeQueries(Catalog* catalog) {
                 break;
             }
 
-            case 3: {
-                char begin[16], end[16];
-                printf("Data inicial (YYYY-MM-DD): ");
-                scanf("%s", begin);
-                printf("Data final (YYYY-MM-DD): ");
-                scanf("%s", end);
-
-                args[0] = begin;
-                args[1] = end;
-                argc = 2;
-                break;
-            }
-
+            case 3:
             case 4: {
                 char begin[16], end[16];
-                printf("Data inicial (YYYY-MM-DD): ");
-                scanf("%s", begin);
-                printf("Data final (YYYY-MM-DD): ");
-                scanf("%s", end);
-
-                args[0] = begin;
-                args[1] = end;
+                while (1) {
+                    printf("Data inicial (YYYY-MM-DD): ");
+                    scanf("%15s", begin);
+                    if (verifyDate(begin)) break;
+                    else printf("Data inválida!\n");
+                }
+                while (1) {
+                    printf("Data final (YYYY-MM-DD): ");
+                    scanf("%15s", end);
+                    if (!verifyDate(end)) { 
+                        printf("Data inválida!\n"); 
+                        continue; 
+                    }
+                    if (previousDate(end, begin)) { 
+                        printf("Data final deve ser igual ou posterior à data inicial!\n"); 
+                        continue; 
+                    }
+                    break;
+                }
+                args[0] = strdup(begin);
+                args[1] = strdup(end);
                 argc = 2;
                 break;
             }
 
             case 5: {
                 char n[16];
-                printf("N: ");
-                scanf("%s", n);
+                while (1) {
+                    printf("N: ");
+                    scanf("%15s", n);
+                    if (atoi(n) > 0) break;
+                    else printf("N tem que ser um número positivo!\n");
+                }
 
-                args[0] = n;
+                args[0] = strdup(n);
                 printf("%s args\n", args[0]);
                 argc = 1;
                 break;
@@ -88,7 +104,7 @@ void initializeQueries(Catalog* catalog) {
                 printf("País: ");
                 scanf("%s", country);
 
-                args[0] = country;
+                args[0] = strdup(country);
                 argc = 1;
                 break;
             }
@@ -109,19 +125,60 @@ void initializeQueries(Catalog* catalog) {
     }
 }
 
+int validateDatasetPath(const char *dataset_path) {
+    if (!dataset_path) return 0;
+
+    DIR *dir = opendir(dataset_path);
+    if (!dir) {
+        printf("Diretoria em falta ou inválida!\n");
+        return 0;
+    }
+    closedir(dir);
+
+    const char *files[] = {
+        "aircrafts.csv",
+        "airports.csv",
+        "flights.csv",
+        "passengers.csv",
+        "reservations.csv"
+    };
+
+    char path[512];
+    for (int i = 0; i < 5; i++) {
+        snprintf(path, sizeof(path), "%s/%s", dataset_path, files[i]);
+        FILE *f = fopen(path, "r");
+        if (!f) {
+            printf("Erro: ficheiro em falta -> %s\n", files[i]);
+            return 0;
+        }
+        fclose(f);
+    }
+
+    return 1;
+}
+
+
 int main() {
+    
+    Catalog* catalog = createCatalog();
+    char dataset_path[256];
 
-  Catalog* catalog = createCatalog();
-  
-  char dataset_path[256];
-  printf("\nIntroduza o caminho dos ficheiros de dados: ");
-  scanf("%s", dataset_path);
-  printf("A carregar o dataset...\n");
-  loadDataset(catalog, dataset_path);
-  printf("Dataset carregado!\n");
+        while (1) {
+          printf("\nIntroduza o caminho dos ficheiros de dados: ");
+          scanf("%255s", dataset_path);
 
-  initializeQueries(catalog);
-  destroyCatalog(catalog);
+          if (!validateDatasetPath(dataset_path))
+              continue;
 
-  return 0;
+          break;
+      }
+
+    printf("A carregar o dataset...\n");
+    loadDataset(catalog, dataset_path);
+    printf("Dataset carregado!\n");
+
+    initializeQueries(catalog);
+    destroyCatalog(catalog);
+
+    return 0;
 } 
