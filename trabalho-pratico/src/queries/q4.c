@@ -14,9 +14,7 @@ struct queryresult4 {
 
 typedef struct {
     char* document_number;
-    int current_streak;
-    int best_streak;
-    int last_week; 
+    int total;
 } PassengerCount;
 
 #define MAX_PASSENGERS 10000 // <----
@@ -35,40 +33,22 @@ void formatQuery4(QueryResult4* q4, char* output, int size, char separator){
 }
 
 void updatePassengers(char* passenger_id[], int n, PassengerCount pc[], int* size) {
-    for (int i = 0; i < *size; i++) {
-        pc[i].last_week = 0;
-    }
-
     for (int j = 0; j < n; j++) {
         if (passenger_id[j] == NULL) continue;
+        
         int found = 0;
         for (int i = 0; i < *size; i++) {
             if (strcmp(pc[i].document_number, passenger_id[j]) == 0) {
+                pc[i].total++;
                 found = 1;
-                if (pc[i].current_streak > 0)
-                    pc[i].current_streak++;
-                else
-                    pc[i].current_streak = 1;
-
-                if (pc[i].current_streak > pc[i].best_streak)
-                    pc[i].best_streak = pc[i].current_streak;
-
-                pc[i].last_week = 1;
                 break;
             }
         }
+        
         if (!found && *size < MAX_PASSENGERS) {
             pc[*size].document_number = strdup(passenger_id[j]);
-            pc[*size].current_streak = 1;
-            pc[*size].best_streak = 1;
-            pc[*size].last_week = 1;
+            pc[*size].total = 1;
             (*size)++;
-        }
-    }
-
-    for (int i = 0; i < *size; i++) {
-        if (!pc[i].last_week) {
-            pc[i].current_streak = 0;
         }
     }
 }
@@ -81,17 +61,16 @@ void bestPassenger(PassengerCount* pc, int size, char** document_number, int* co
     }
     
     int best = 0;
-
     for (int i = 1; i < size; i++) {
-        if (pc[i].best_streak > pc[best].best_streak ||
-           (pc[i].best_streak == pc[best].best_streak &&
-            strcmp(pc[i].document_number, pc[best].document_number) < 0)) {
+        if (pc[i].total > pc[best].total ||
+           (pc[i].total == pc[best].total &&
+            strcmp(pc[i].document_number, pc[best].document_number)<0)) {
             best = i;
         }
     }
-
+    
     *document_number = pc[best].document_number;
-    *count = pc[best].best_streak;
+    *count = pc[best].total;
 }
 
 QueryResult4* buildQueryResult4(PassengersManager* passengers, char* document_number, int count) {
