@@ -119,4 +119,8 @@ int verifyFlights(char *id, char *departure, char *actualDeparture,
                  char *arrival, char *actualArrival, char *origin,
                  char *destination, char *status, char *aircraft, AircraftsManager* aircrafts);
 
+
+int verifyCode (const char *code);
+
+
 #endif
