@@ -54,24 +54,7 @@ void setYear(Aircraft *a, const int y){
     a->year = y;
 }
 
-/* int getCapacity(const Aircraft *a){
-    return(a->capacity);
-}
-
-void setCapacity(Aircraft *a, const int c){
-    a->capacity = c;
-}
-
-int getRange(const Aircraft *a){
-    return(a->range);
-}
-
-void setRange(Aircraft *a, const int r){
-    a->range = r;
-} */
-
-void destroyAircraft(gpointer aircraft){
-    Aircraft *a = (Aircraft *) aircraft;
+void destroyAircraft(Aircraft *a){
     free(a->identifier);
     free(a->manufacturer);
     free(a->model);

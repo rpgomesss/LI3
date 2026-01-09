@@ -18,6 +18,11 @@ typedef struct aircraftsmanager {
     GHashTable *indexById;
 }AircraftsManager;
 
+static void destroyAircraftWrapper(gpointer aircraft){
+    Aircraft *a = (Aircraft*) aircraft;
+    destroyAircraft(a);
+}
+
 AircraftsManager *createAircraftsManager() {
     AircraftsManager *am = malloc(sizeof(AircraftsManager));
 
@@ -25,7 +30,7 @@ AircraftsManager *createAircraftsManager() {
         g_str_hash,
         g_str_equal,
         free,
-        destroyAircraft
+        destroyAircraftWrapper
     );
 
     am->aircraftCounts = g_array_new(FALSE, FALSE, sizeof(AircraftCount));
@@ -94,11 +99,9 @@ char* getAircraftManagerModel(AircraftsManager* m, char *id) {
 
 void incrementAircraftFlight(AircraftsManager *am, char *aircraftId, 
                              char *manufacturer, char *model) {
-    // Verifica se o avião já existe na hash table
     int *pIndex = g_hash_table_lookup(am->indexById, aircraftId);
 
     if (pIndex) {
-        // Já existe: incrementa flightCount
         int index = *pIndex;
         AircraftCount *ac = &g_array_index(am->aircraftCounts, AircraftCount, index);
         ac->flightCount++;
@@ -107,18 +110,15 @@ void incrementAircraftFlight(AircraftsManager *am, char *aircraftId,
         return;
     }
 
-    // Não existe: cria novo AircraftCount
     AircraftCount newAC;
     newAC.aircraftId   = g_strdup(aircraftId);
     newAC.manufacturer = manufacturer;
     newAC.model        = model;
     newAC.flightCount  = 1;
 
-    // Adiciona na GArray
     g_array_append_val(am->aircraftCounts, newAC);
     int newIndex = am->aircraftCounts->len - 1;
 
-    // Guarda o índice como ponteiro na hash table
     int *indexPtr = malloc(sizeof(int));
     *indexPtr = newIndex;
     g_hash_table_insert(am->indexById, g_strdup(aircraftId), indexPtr);

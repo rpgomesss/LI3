@@ -11,39 +11,34 @@ int verifyEmail(const char *email) {
     if (email == NULL) return 0;
 
     const char *arroba = strchr(email, '@');
-    if (!arroba) return 0; // Sem @
-    if (strchr(arroba + 1, '@')) return 0; // Avanca para a posicao seguinte ao @ e verify se existe outro
+    if (!arroba) return 0;
+    if (strchr(arroba + 1, '@')) return 0;
 
-    // username = posicao do @ - email
     int userLength = arroba - email;
     if (userLength == 0) return 0;
 
-    // verifyr username
     for (int i = 0; i < userLength; i++) {
         char c = email[i];
         if (!(islower(c) || isdigit(c) || c == '.'))
-            return 0; // se nao for minuscula ou digito ou . retorna 0
+            return 0;
         if (c == '.' && (i == 0 || i == userLength - 1 || email[i + 1] == '.'))
-            return 0; // ponto no início, no fim ou seguido
+            return 0;
     }
 
-    // domínio = posicao a seguir ao @
     const char *domain = arroba + 1;
     const char *dot = strchr(domain, '.');
-    if (!dot) return 0; // sem ponto no domínio
-    if (strchr(dot + 1, '.')) return 0; // mais de um ponto
+    if (!dot) return 0;
+    if (strchr(dot + 1, '.')) return 0;
 
-    int beforeDotLength = dot - domain; // tamanho antes do ponto
-    int afterDotLength = strlen(dot + 1); // tamanho depois do ponto
+    int beforeDotLength = dot - domain;
+    int afterDotLength = strlen(dot + 1);
 
     if (beforeDotLength < 1 || afterDotLength < 2 || afterDotLength > 3)
         return 0;
 
-    // verifyr lstring (antes do ponto)
     for (int i = 0; i < beforeDotLength; i++)
         if (!islower(domain[i])) return 0;
 
-    // verifyr rstring (depois do ponto)
     for (int i = 0; i < afterDotLength; i++)
         if (!islower(dot[1 + i])) return 0;
 
@@ -161,12 +156,10 @@ void lerCSVPassengers(const char *file, PassengersManager* passengers) {
     char *line = NULL;
     size_t length = 0;
 
-    // Ignorar cabeçalho
     getline(&line, &length, f);
 
-    // Ler linha a linha
     while (getline(&line, &length, f) != -1) {
-        line[strcspn(line, "\n")] = '\0'; // remover \n
+        line[strcspn(line, "\n")] = '\0';
         parserPassengers(line, passengers);
     }
 

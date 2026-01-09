@@ -41,7 +41,7 @@ typedef struct {
 
 typedef struct passengersmanager{
     GHashTable *passengers;
-    //
+    
     //q6
     GHashTable *nationalities;
     //q4
@@ -60,8 +60,7 @@ void freeNationalityData(NationalityData *data) {
 
 void freeWeekTop10(WeekTop10 *week) {
     if (!week) return;
-    
-    // Free all document numbers in the array
+
     for (guint i = 0; i < week->top10->len; i++) {
         PassengerWeekTotal *p = &g_array_index(week->top10, PassengerWeekTotal, i);
         g_free(p->documentNumber);
@@ -94,10 +93,10 @@ PassengersManager *createPassengersManager() {
     );
 
     p->weeks = g_hash_table_new_full(
-        g_direct_hash,      // Changed from g_int_hash
-        g_direct_equal,     // Changed from g_int_equal
-        NULL,               // No need to free the key (it's not allocated)
-        (GDestroyNotify)freeWeekTop10  // Add cleanup function
+        g_direct_hash,
+        g_direct_equal,
+        NULL,
+        (GDestroyNotify)freeWeekTop10
     );
 
     return p;
@@ -260,7 +259,6 @@ gint comparePassenger(gconstpointer a, gconstpointer b) {
     if (p1->totalSpent < p2->totalSpent) return 1;
     if (p1->totalSpent > p2->totalSpent) return -1;
 
-    // empate → menor document number
     return strcmp(p1->documentNumber, p2->documentNumber);
 }
 

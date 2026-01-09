@@ -11,14 +11,6 @@ typedef struct queryresult6{
     int passengerCount;
 } QueryResult6;
 
-/* char *getQ6Code(const Q6 *q) {
-    return(strdup(q->code));
-}
-
-int getQ6PassengerCount(const Q6 *q) {
-    return(q->passengerCount);
-} */
-
 void formatQuery6(QueryResult6 *q6, char *output, int size, char separator) {
     if (!q6 || q6->code == NULL) return;
     snprintf(output, size, "%s%c%d",

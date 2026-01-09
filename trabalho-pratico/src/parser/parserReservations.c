@@ -109,7 +109,7 @@ char **splitFlightsIds(char *flightsIds) {
     char *buffer = strdup(ids);
     if (!buffer) return NULL;
 
-    char **res = malloc(sizeof(char *) * 3); // máx 2 + NULL
+    char **res = malloc(sizeof(char *) * 3);
     if (!res) {
         free(buffer);
         return NULL;
@@ -122,7 +122,7 @@ char **splitFlightsIds(char *flightsIds) {
     int count = 0;
 
     while (actual) {
-        if (count >= 2) {  // mais de 2 → inválido
+        if (count >= 2) {
             free(buffer);
             for (int i = 0; i < 2; i++)
                 free(res[i]);
@@ -143,7 +143,7 @@ char **splitFlightsIds(char *flightsIds) {
         return NULL;
     }
 
-    res[count] = NULL;  // terminador obrigatório
+    res[count] = NULL;
     free(buffer);
     return res;
 }

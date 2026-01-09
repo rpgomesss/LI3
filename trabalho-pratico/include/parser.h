@@ -1,7 +1,6 @@
 #ifndef PARSER_H
 #define PARSER_H
 
-#include <glib.h>
 #include "managers/flightsManager.h"
 #include "managers/airportsManager.h"  
 #include "catalog.h"
@@ -119,8 +118,12 @@ int verifyFlights(char *id, char *departure, char *actualDeparture,
                  char *arrival, char *actualArrival, char *origin,
                  char *destination, char *status, char *aircraft, AircraftsManager* aircrafts);
 
-
-int verifyCode (const char *code);
-
+/**
+ * @brief Verifies whether a given code is valid.
+ *
+ * @param code Constant string containing the code to verify.
+ * @return 1 if the code is valid, 0 otherwise.
+ */
+int verifyCode(const char *code);
 
 #endif

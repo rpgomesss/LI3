@@ -32,7 +32,6 @@ void formatQuery2(QueryResult2 **q2, int N, char *output, int size, char separat
         int written;
 
         if (i < N - 1) {
-            // Todas menos a última → com \n
             written = snprintf(
                 output + offset, remaining,
                 "%s%c%s%c%s%c%d\n",

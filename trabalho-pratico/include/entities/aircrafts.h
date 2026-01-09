@@ -1,8 +1,6 @@
 #ifndef AIRCRAFTS_H
 #define AIRCRAFTS_H
 
-#include <glib.h>
-
 typedef struct aircraft Aircraft;
 
 /**
@@ -82,44 +80,10 @@ int getYear(const Aircraft *a);
 void setYear(Aircraft *a, const int y);
 
 /**
- * @brief Gets the passenger capacity of the aircraft.
- *
- * @param a Constant pointer to the aircraft.
- * @return Capacity.
- */
-int getCapacity(const Aircraft *a);
-
-/**
- * @brief Sets the passenger capacity of the aircraft.
- *
- * @param a Pointer to the aircraft.
- * @param c A int representing the capacity of an aircraft.
- */
-void setCapacity(Aircraft *a, const int c);
-
-/**
- * @brief Gets the range of the aircraft.
- *
- * @param a Constant pointer to the aircraft.
- * @return Range.
- */
-int getRange(const Aircraft *a);
-
-/**
- * @brief Sets the range of the aircraft.
- *
- * @param a Pointer to the aircraft.
- * @param r A int representing the range of an aircraft.
- */
-void setRange(Aircraft *a, const int r);
-
-/**
  * @brief Frees all memory associated with an aircraft.
  *
- * This function is GLib‑compatible and can be used as a destroy notifier in GHashTable.
- *
- * @param aircraft Generic pointer to the object to destroy.
+ * @param aircraft A pointer to the aircraft to destroy.
  */
-void destroyAircraft(gpointer aircraft);
+void destroyAircraft(Aircraft *a);
 
 #endif
