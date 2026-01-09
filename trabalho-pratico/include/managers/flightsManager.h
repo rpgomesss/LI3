@@ -106,7 +106,6 @@ void newFlight(FlightsManager* m,
                char* destination,
                char* aircraft,
                char* airline,
-               char* tracking_url,
                Status* status,
                int gate);
 

@@ -16,7 +16,6 @@ typedef struct queryresult5 {
 void formatQuery5(QueryResult5 *q5, char *output, int size, char separator) {
     if (!q5 || !q5->results || !output ) return;
 
-    int offset = 0;
     guint i;
     for (i = 0; i < q5->results->len-1; i++) {
         QueryResult5Line *line = &g_array_index(q5->results, QueryResult5Line, i);

@@ -198,12 +198,20 @@ static void destroy_day_table(gpointer data) {
 /* ------------------------------------------------------------------------- */
 /* Creation / Destruction                                                     */
 /* ------------------------------------------------------------------------- */
+static void destroyFlightWrapper(void *f) {
+    destroyFlight((Flight *) f);
+}
 
 FlightsManager* createFlightsManager() {
     FlightsManager* m = malloc(sizeof(FlightsManager));
     if (!m) return NULL;
 
-    m->flights = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, destroyFlight);
+    m->flights = g_hash_table_new_full(
+        g_str_hash,
+        g_str_equal,
+        g_free,
+        destroyFlightWrapper
+    );    
     m->departures_by_day = g_tree_new_full(
         compare_ints,
         NULL,
@@ -270,8 +278,8 @@ int connectedFlights(FlightsManager* m, char* flight_id1, char* flight_id2) {
 
     Flight* f1 = g_hash_table_lookup(m->flights, flight_id1);
     Flight* f2 = g_hash_table_lookup(m->flights, flight_id2);
-    const char* dest1 = getDestination(f1);
-    const char* orig2 = getOrigin(f2);
+    char* dest1 = getDestination(f1);
+    char* orig2 = getOrigin(f2);
     if (!dest1 || !orig2) {
         free(dest1);
         free(orig2);
@@ -293,7 +301,7 @@ void newFlight(FlightsManager* m, AircraftsManager* am, char* id, Datetime* actu
                Datetime* departure, Datetime* arrival,
                char* origin, char* destination,
                char* aircraft, char* airline,
-               char* tracking_url, Status* status, int gate){
+               Status* status, int gate){
 
     Flight* flight = createFlight(); 
     if (!flight) return;

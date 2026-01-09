@@ -113,7 +113,7 @@ int main() {
 
   Catalog* catalog = createCatalog();
   
-  char* dataset_path[256];
+  char dataset_path[256];
   printf("\nIntroduza o caminho dos ficheiros de dados: ");
   scanf("%s", dataset_path);
   printf("A carregar o dataset...\n");

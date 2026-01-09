@@ -56,7 +56,7 @@ void parserFlight(FlightsManager *table, char *line, AircraftsManager *arnvs){
     char *destination = fields[8];
     char *aircraft = fields[9];
     char *airline = fields[10];
-    char *tracking_url = fields[11];
+
 
     Datetime* actual_departure = parseDatetime(actual_departure_str);
     Datetime* departure = parseDatetime(departure_str);
@@ -65,7 +65,7 @@ void parserFlight(FlightsManager *table, char *line, AircraftsManager *arnvs){
     if(verifyFlights(id, departure_str, actual_departure_str, fields[3], 
             actual_arrival_str, origin, destination, fields[6], aircraft, arnvs)){
         newFlight(table, arnvs, id, actual_departure, departure, arrival, origin, destination, aircraft, 
-                airline, tracking_url, status, gate);
+                airline, status, gate);
     }
     else addErrorsFile("flights_errors.csv",linhaOriginal);
 

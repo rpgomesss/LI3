@@ -69,7 +69,7 @@ void addAircraft(AircraftsManager *a, char *identifier, char *manufacturer, char
 }
 
 int existsAircraft(AircraftsManager *a, char *identifier){
-    return g_hash_table_lookup(a->aircrafts, identifier);
+    return g_hash_table_lookup(a->aircrafts, identifier) != NULL;
 }
 
 
