@@ -83,7 +83,24 @@ char* getIcao(const Airport *a);
  * @param a A pointer to the Airport structure.
  * @return A string containing the type of the airport.
  */
-char* getType(const Airport *a);  
+char* getType(const Airport *a); 
+
+/**
+ * @brief Gets the number of arriving passengers.
+ * 
+ * @param a A pointer to the Airport structure.
+ * @return The number of arriving passengers.
+ */
+int getArrivalPassengers(const Airport *a);
+
+/**
+ * @brief Gets the number of departing passengers.
+ * 
+ * @param a A pointer to the Airport structure.
+ * @return The number of departing passengers.
+ */
+int getDeparturePassengers(const Airport *a);
+
   
 // Setters  
 
@@ -152,27 +169,11 @@ void setIcao(Airport *a, const char *i);
 void setType(Airport *a, const char *t); 
 
 /**
- * @brief Gets the number of arriving passengers.
- * 
- * @param a A pointer to the Airport structure.
- * @return The number of arriving passengers.
- */
-int getArrivalPassengers(const Airport *a);
-
-/**
  * @brief Adds one arriving passenger.
  * 
  * @param a A pointer to the Airport structure.
  */
 void addArrivalPassengers(Airport *a);
-
-/**
- * @brief Gets the number of departing passengers.
- * 
- * @param a A pointer to the Airport structure.
- * @return The number of departing passengers.
- */
-int getDeparturePassengers(const Airport *a);
 
 /**
  * @brief Adds one departing passenger.

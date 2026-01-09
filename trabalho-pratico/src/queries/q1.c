@@ -1,4 +1,6 @@
+#include <stdio.h>
 #include "queries.h"
+#include "managers/airportsManager.h" 
 
 struct queryresult1 {
   char *code;

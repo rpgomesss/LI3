@@ -235,7 +235,6 @@ void executeQuery( int queryNum, char **args, int argc,
 void processQueryLine(char *line, int lineNum, Catalog *catalog) {
     char *saveptr;
 
-    /* primeiro token: número da query (ou número + S) */
     char *first = strtok_r(line, " ", &saveptr);
     if (!first) return;
 
@@ -244,7 +243,7 @@ void processQueryLine(char *line, int lineNum, Catalog *catalog) {
 
     /* resto da linha (pode conter espaços!) */
     char *rest = saveptr;
-    if (rest && *rest == ' ') rest++;  // remover espaço inicial
+    if (rest && *rest == ' ') rest++;  
 
     /* --- QUERY 6: país pode ter espaços --- */
     if (queryNum == 6) {

@@ -1,7 +1,8 @@
+#include <stdio.h>
 #include "queries.h"
+#include "managers/flightsManager.h"
+
 #define MIN(a,b) (((a) < (b)) ? (a) : (b))
-
-
 
 typedef struct queryresult5line {
     char *airline;

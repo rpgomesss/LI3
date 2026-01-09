@@ -1,4 +1,9 @@
 #include "catalog.h"
+#include "managers/flightsManager.h"
+#include "managers/airportsManager.h"
+#include "managers/aircraftsManager.h"
+#include "managers/passengersManager.h"
+#include "managers/reservationsManager.h"
 
 struct catalog {
     FlightsManager *flights;
@@ -22,7 +27,7 @@ void finalizeCatalog(Catalog *cat) {
     if (!cat) return;
 
     if (cat->flights) {
-        finalizeAirlineStats(cat->flights); //possivel funçao errada
+        finalizeAirlineStats(cat->flights); 
     } 
 }
 
