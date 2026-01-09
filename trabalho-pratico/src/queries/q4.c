@@ -17,7 +17,7 @@ typedef struct {
     int total;
 } PassengerCount;
 
-#define MAX_PASSENGERS 10000 // <----
+#define MAX_PASSENGERS 10000 
 
 
 void formatQuery4(QueryResult4* q4, char* output, int size, char separator){
@@ -100,10 +100,7 @@ void freeQueryResult4(QueryResult4* q4) {
 }
 
 QueryResult4* query4(PassengersManager* passengers, char* begin_date, char* end_date) {
-    // determinar semanas em questão
-    // determinar utilizador que mais se repete consecutivamente
-
-    PassengerCount pc[MAX_PASSENGERS]; // array (ineficiente?)
+    PassengerCount pc[MAX_PASSENGERS];
     int pc_size = 0;
 
     Date* first_date = NULL;
@@ -118,20 +115,17 @@ QueryResult4* query4(PassengersManager* passengers, char* begin_date, char* end_
     Date* current = get_sunday(first_date);
     Date* last = get_sunday(last_date); 
 
-    // Percorrer semanas
     while (date_compare(current, last) <= 0) {
         char* top10[10];
-        getTop10(passengers, current, top10); // função do manager
+        getTop10(passengers, current, top10);
         updatePassengers(top10, 10, pc, &pc_size);
         current = add_days(current, 7);
     }
 
-    // Encontrar o melhor passageiro
-    char* document_number; // ver se realmente guarda o dn
+    char* document_number;
     int count;
     bestPassenger(pc, pc_size, &document_number, &count);
 
-    // preencher q4
     QueryResult4* q4 = buildQueryResult4(passengers, document_number, count);
 
     for (int i = 0; i < pc_size; i++) free(pc[i].document_number);

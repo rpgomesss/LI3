@@ -49,7 +49,6 @@ Datetime* parseDatetime(char *str) {
     return dt;
 }
 
-
 int verifyDate(char *data) {
     if (!data || strlen(data) < 10) return 0;
 

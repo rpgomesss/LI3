@@ -1,7 +1,6 @@
-#ifndef FLIGHTS_MANAGER_H
-#define FLIGHTS_MANAGER_H
+#ifndef FLIGHTSMANAGER_H
+#define FLIGHTSMANAGER_H
 
-#include <glib.h>
 #include "entities/flights.h"
 #include "managers/aircraftsManager.h"
 #include "utils/status.h"
@@ -10,94 +9,65 @@
 
 /**
  * @file flightsManager.h
- * @brief Flight manager responsible for storing flights and supporting flight-related queries.
+ * @brief Flights management module.
  *
- * This module owns all Flight objects and maintains auxiliary data structures
- * to efficiently answer queries:
- *
- *  - Q3: Airport with most departures in a date range
- *  - Q5: Airline delay statistics (average delay per airline)
- *
- * The manager is optimized for large datasets (millions of flights),
- * using GLib hash tables and trees.
+ * This module provides the FlightsManager abstract data type, responsible
+ * for storing, managing, and querying flight information. It supports
+ * operations such as flight insertion, lookup, statistics computation,
+ * and aggregated queries over flight data.
  */
 
-/* ------------------------------------------------------------------------- */
-/* Opaque types                                                               */
-/* ------------------------------------------------------------------------- */
-
 /**
- * @brief Opaque type representing the FlightManager.
+ * @brief Opaque structure representing a flights manager.
+ *
+ * The internal structure stores flights indexed by ID, departure statistics
+ * grouped by date and airport, and airline delay statistics.
  */
 typedef struct flightsmanager FlightsManager;
 
 /**
- * @brief Opaque type representing the AirlineStatsManager (Q5).
+ * @brief Creates and initializes a new FlightsManager.
+ *
+ * Allocates all internal data structures required to store flights,
+ * departure statistics, and airline delay statistics.
+ *
+ * @return Pointer to a newly allocated FlightsManager, or NULL on failure.
  */
-typedef struct airlineStatsManager AirlineStatsManager;
+FlightsManager* createFlightsManager();
 
 /**
- * @brief Structure representing delay statistics for a single airline.
+ * @brief Frees all memory associated with a FlightsManager.
  *
- * This structure is immutable from the outside and should only be accessed
- * through the provided getter functions.
- */
-typedef struct airlineStats AirlineStats;
-
-/* ------------------------------------------------------------------------- */
-/* FlightManager lifecycle                                                    */
-/* ------------------------------------------------------------------------- */
-
-/**
- * @brief Creates and initializes a new FlightManager.
+ * Destroys all stored flights, internal data structures, and statistics.
  *
- * Allocates all internal data structures:
- *  - flight hash table
- *  - departure tree by day
- *  - airline delay statistics manager
- *
- * @return Pointer to the newly created FlightManager, or NULL on allocation failure.
- */
-FlightsManager* createFlightsManager(void);
-
-/**
- * @brief Frees all memory associated with a FlightManager.
- *
- * Destroys all internal data structures and owned Flight objects.
- *
- * @param m Pointer to the FlightManager to destroy.
+ * @param m Pointer to the FlightsManager to be freed.
  */
 void freeFlightsManager(FlightsManager* m);
 
-/* ------------------------------------------------------------------------- */
-/* Flight insertion                                                           */
-/* ------------------------------------------------------------------------- */
-
 /**
- * @brief Creates and registers a new flight in the system.
+ * @brief Inserts a new flight into the FlightsManager.
  *
- * This function:
- *  - Allocates a new Flight
- *  - Inserts it into the internal flight hash table
- *  - Updates auxiliary structures for:
- *      - Q3 (departures by day)
- *      - Q5 (airline delay statistics)
+ * Creates a Flight entity and stores it internally. Updates aircraft
+ * statistics, departure counts per airport and date, and airline delay
+ * statistics when applicable.
  *
- * @param m                  Pointer to the FlightManager.
- * @param id                 Flight identifier.
- * @param actual_departure   Actual departure datetime.
- * @param departure          Scheduled departure datetime.
- * @param arrival            Scheduled arrival datetime.
- * @param origin              Origin airport code.
- * @param destination         Destination airport code.
- * @param aircraft            Aircraft identifier.
- * @param airline             Airline name.
- * @param tracking_url        Tracking URL.
- * @param status              Flight status.
- * @param gate                Gate number.
+ * Cancelled flights are excluded from departure and aircraft statistics.
+ *
+ * @param m Pointer to the FlightsManager.
+ * @param am Pointer to the AircraftsManager (may be NULL).
+ * @param id Flight identifier.
+ * @param actual_departure Actual departure datetime.
+ * @param departure Scheduled departure datetime.
+ * @param arrival Scheduled arrival datetime.
+ * @param origin Origin airport code.
+ * @param destination Destination airport code.
+ * @param aircraft Aircraft identifier.
+ * @param airline Airline name.
+ * @param status Flight status.
+ * @param gate Gate number.
  */
 void newFlight(FlightsManager* m,
-               AircraftsManager *a,
+               AircraftsManager* am,
                char* id,
                Datetime* actual_departure,
                Datetime* departure,
@@ -109,91 +79,152 @@ void newFlight(FlightsManager* m,
                Status* status,
                int gate);
 
-/* ------------------------------------------------------------------------- */
-/* Q3 – Departures by airport                                                 */
-/* ------------------------------------------------------------------------- */
+/**
+ * @brief Checks whether a flight exists.
+ *
+ * @param m Pointer to the FlightsManager.
+ * @param flight_id Flight identifier.
+ *
+ * @return 1 if the flight exists, 0 otherwise.
+ */
+int existsFlight(FlightsManager* m, char* flight_id);
 
 /**
- * @brief Determines the airport with the highest number of departures
- *        within a given date range.
+ * @brief Retrieves the departure date of a flight.
  *
- * Dates are inclusive and must be provided in ISO format (YYYY-MM-DD).
- * In case of a tie, the airport with the lexicographically smallest code
- * is selected.
+ * The returned Date is dynamically allocated and must be freed
+ * by the caller.
  *
- * @param m         Pointer to the FlightManager.
- * @param begin     Start date (inclusive), format YYYY-MM-DD.
- * @param end       End date (inclusive), format YYYY-MM-DD.
- * @param out_code  Output buffer for airport code (must have space for at least 4 chars).
- * @param out_count Output integer where the departure count will be stored.
+ * @param flights Pointer to the FlightsManager.
+ * @param flight_id Flight identifier.
+ *
+ * @return Pointer to a Date structure, or NULL if not found.
+ */
+Date* getFlightDeparture(FlightsManager* flights, char* flight_id);
+
+/**
+ * @brief Retrieves the origin airport of a flight.
+ *
+ * The returned string is dynamically allocated and must be freed
+ * by the caller.
+ *
+ * @param m Pointer to the FlightsManager.
+ * @param flight_id Flight identifier.
+ *
+ * @return Newly allocated origin airport code, or NULL if not found.
+ */
+char* getFlightOrigin(FlightsManager* m, const char* flight_id);
+
+/**
+ * @brief Retrieves the destination airport of a flight.
+ *
+ * The returned string is dynamically allocated and must be freed
+ * by the caller.
+ *
+ * @param m Pointer to the FlightsManager.
+ * @param flight_id Flight identifier.
+ *
+ * @return Newly allocated destination airport code, or NULL if not found.
+ */
+char* getFlightDestination(FlightsManager* m, const char* flight_id);
+
+/**
+ * @brief Retrieves the status of a flight.
+ *
+ * The returned pointer refers to internal data and must NOT be freed
+ * by the caller.
+ *
+ * @param m Pointer to the FlightsManager.
+ * @param flight_id Flight identifier.
+ *
+ * @return Pointer to the flight Status, or NULL if not found.
+ */
+Status* getFlightStatus(FlightsManager* m, const char* flight_id);
+
+/**
+ * @brief Checks whether two flights are connected.
+ *
+ * Two flights are considered connected if the destination airport
+ * of the first flight matches the origin airport of the second flight.
+ *
+ * @param m Pointer to the FlightsManager.
+ * @param flight_id1 Identifier of the first flight.
+ * @param flight_id2 Identifier of the second flight.
+ *
+ * @return 1 if the flights are connected, 0 otherwise.
+ */
+int connectedFlights(FlightsManager* m, char* flight_id1, char* flight_id2);
+
+/**
+ * @brief Computes the airport with the highest number of departures
+ *        within a given date interval.
+ *
+ * The interval is inclusive and dates must be provided in ISO format
+ * (YYYY-MM-DD).
+ *
+ * @param m Pointer to the FlightsManager.
+ * @param begin Begin date (inclusive, ISO format).
+ * @param end End date (inclusive, ISO format).
+ * @param out_code Output buffer to store the airport code.
+ * @param out_count Output variable to store the number of departures.
  *
  * @return 1 if a result was found, 0 otherwise.
  */
 int getTopAirportByDepartures(FlightsManager* m,
-                              const char* begin,
-                              const char* end,
-                              char* out_code,
-                              int* out_count);
-
-/* ------------------------------------------------------------------------- */
-/* Q5 – Airline delay statistics                                              */
-/* ------------------------------------------------------------------------- */
+                             const char* begin,
+                             const char* end,
+                             char* out_code,
+                             int* out_count);
 
 /**
  * @brief Finalizes airline delay statistics.
  *
- * Must be called after all flights have been loaded.
+ * Computes the average delay per airline, sorts the results in descending
+ * order of average delay, and prepares the data for indexed access.
  *
- * @param fm Pointer to the FlightsManager.
+ * This function must be called after all flights have been inserted.
+ *
+ * @param m Pointer to the FlightsManager.
  */
-void finalizeAirlineStats(FlightsManager *fm);
+void finalizeAirlineStats(FlightsManager* m);
 
 /**
  * @brief Returns the number of airlines with delay statistics.
  *
  * @param fm Pointer to the FlightsManager.
- * @return Number of airlines.
+ *
+ * @return Number of airlines in the statistics list.
  */
-int airlineStatsSize(FlightsManager *fm);
+int airlineStatsSize(FlightsManager* fm);
 
 /**
- * @brief Returns the airline identifier at a given position.
+ * @brief Retrieves the airline name at a given statistics index.
  *
- * @param fm     Pointer to the FlightsManager.
- * @param index  Index in the statistics structure.
- * @return Airline identifier string (owned by the manager, do NOT free).
+ * @param fm Pointer to the FlightsManager.
+ * @param index Index in the statistics list.
+ *
+ * @return Airline name, or NULL if index is invalid.
  */
-const char *getFlightsManagerAirline(FlightsManager *fm, int index);
+const char* getFlightsManagerAirline(FlightsManager* fm, int index);
 
 /**
- * @brief Returns the number of delayed flights for an airline.
+ * @brief Retrieves the number of delayed flights for an airline.
  *
- * @param fm     Pointer to the FlightsManager.
- * @param index  Index in the statistics structure.
- * @return Number of delayed flights.
+ * @param fm Pointer to the FlightsManager.
+ * @param index Index in the statistics list.
+ *
+ * @return Number of delayed flights, or 0 if index is invalid.
  */
-int getFlightsManagerDelayedCount(FlightsManager *fm, int index);
+int getFlightsManagerDelayedCount(FlightsManager* fm, int index);
 
 /**
- * @brief Returns the average delay (in minutes) for an airline.
+ * @brief Retrieves the average delay (in minutes) for an airline.
  *
- * @param fm     Pointer to the FlightsManager.
- * @param index  Index in the statistics structure.
- * @return Average delay rounded to three decimal places.
+ * @param fm Pointer to the FlightsManager.
+ * @param index Index in the statistics list.
+ *
+ * @return Average delay in minutes, or 0.0 if index is invalid.
  */
-double getFlightsManagerAvgDelay(FlightsManager *fm, int index);
+double getFlightsManagerAvgDelay(FlightsManager* fm, int index);
 
-
-char* getFlightOrigin(FlightsManager* m, const char* flight_id);
-
-char* getFlightDestination(FlightsManager* m, const char* flight_id);
-
-Status* getFlightStatus(FlightsManager* m, const char* flight_id);
-
-int existsFlight(FlightsManager* m, char* flight_id);
-
-int connectedFlights(FlightsManager* m, char* flight_id1, char* flight_id2);
-
-Date* getFlightDeparture(FlightsManager* flights, char* flight_id);
-
-#endif /* FLIGHTS_MANAGER_H */
+#endif

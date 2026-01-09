@@ -11,16 +11,23 @@
 #include "utils/datetime.h"
 #include "utils/date.h"
 
+typedef struct airlineStats {
+    char *airline;
+    int delayedCount;
+    double totalDelayMinutes;
+    double avgDelay;
+} AirlineStats;
+
+typedef struct airlineStatsManager {
+    GHashTable *table;
+    GArray *sortedArray;
+} AirlineStatsManager;
 
 struct flightsmanager {
-    GHashTable* flights;            // flight_id → Flight*
-    GTree* departures_by_day;       // int date → GHashTable(code → int*)
-    AirlineStatsManager* stats;     // Estrutura para Q5
+    GHashTable* flights;
+    GTree* departures_by_day;
+    AirlineStatsManager* stats;
 };
-
-/* ------------------------------------------------------------------------- */
-/* Helpers                                                                    */
-/* ------------------------------------------------------------------------- */
 
 static int* int_alloc(int v) {
     int* p = malloc(sizeof(int));
@@ -32,7 +39,6 @@ static void int_free(gpointer data) {
     free(data);
 }
 
-/* YYYY-MM-DD → int YYYYMMDD */
 static int date_to_int_format(const char* iso) {
     int y, m, d;
     sscanf(iso, "%4d-%2d-%2d", &y, &m, &d);
@@ -45,22 +51,6 @@ static gint compare_ints(gconstpointer a, gconstpointer b, gpointer user_data) {
     int ib = *(const int*)b;
     return ia - ib;
 }
-
-/* ------------------------------------------------------------------------- */
-/* Delay stats (Q5)                                                           */
-/* ------------------------------------------------------------------------- */
-
-typedef struct airlineStats {
-    char *airline;
-    int delayedCount;
-    double totalDelayMinutes;
-    double avgDelay;
-} AirlineStats;
-
-typedef struct airlineStatsManager {
-    GHashTable *table;
-    GArray *sortedArray;
-} AirlineStatsManager;
 
 static void destroyAirlineStats(gpointer airlineStats) {
     AirlineStats *as = (AirlineStats*) airlineStats;
@@ -184,20 +174,11 @@ double getFlightsManagerAvgDelay(FlightsManager *fm, int index) {
     return as ? as->avgDelay : 0.0;
 }
 
-/* ------------------------------------------------------------------------- */
-/* FlightManager                                                              */
-/* ------------------------------------------------------------------------- */
-
-
-/* destroy inner hash table (airport → int*) */
 static void destroy_day_table(gpointer data) {
     if (data)
         g_hash_table_destroy((GHashTable*)data);
 }
 
-/* ------------------------------------------------------------------------- */
-/* Creation / Destruction                                                     */
-/* ------------------------------------------------------------------------- */
 static void destroyFlightWrapper(void *f) {
     destroyFlight((Flight *) f);
 }
@@ -293,10 +274,6 @@ int connectedFlights(FlightsManager* m, char* flight_id1, char* flight_id2) {
     return result;
 }
 
-/* ------------------------------------------------------------------------- */
-/* Add flight                                                                 */
-/* ------------------------------------------------------------------------- */
-
 void newFlight(FlightsManager* m, AircraftsManager* am, char* id, Datetime* actual_departure, 
                Datetime* departure, Datetime* arrival,
                char* origin, char* destination,
@@ -318,17 +295,15 @@ void newFlight(FlightsManager* m, AircraftsManager* am, char* id, Datetime* actu
 
     g_hash_table_insert(m->flights, g_strdup(id), flight);
 
-    /* ---------------- Q3: departures ---------------- */
-    if (!isCancelled(status)) { // função para implementar no modulo status
+    if (!isCancelled(status)) { 
         
-        /* Q2 – atualizar AircraftsManager */
-        if (am && aircraft) { // ou apenas aircraft
+        if (am && aircraft) { 
             incrementAircraftFlight(am, aircraft, getAircraftManagerManufacturer(am, aircraft), getAircraftManagerModel(am, aircraft));
         } 
 
         if (origin) {
             int* date_key = malloc(sizeof(int));
-            *date_key = date_to_int(actual_departure); // date
+            *date_key = date_to_int(actual_departure);
 
             GHashTable* day =
                 g_tree_lookup(m->departures_by_day, date_key);
@@ -351,20 +326,15 @@ void newFlight(FlightsManager* m, AircraftsManager* am, char* id, Datetime* actu
         }
     }
 
-    /* ---------------- Q5: delays ---------------- */
     if (isDelayed(status)) {
         if (airline) {
-            int delay = calculateDelayMinutes(departure, actual_departure); // datetime 
+            int delay = calculateDelayMinutes(departure, actual_departure);
             if (delay > 0) {
                 addDelayedFlight(m->stats, airline, delay);
             }
         }
     }
 }
-
-/* ------------------------------------------------------------------------- */
-/* Q3 – Top airport between dates                                             */
-/* ------------------------------------------------------------------------- */
 
 typedef struct {
     int begin;
@@ -441,10 +411,6 @@ int getTopAirportByDepartures(FlightsManager* m,
     *out_count = best_count;
     return 1;
 }
-
-/* ------------------------------------------------------------------------- */
-/* Cleanup                                                                    */
-/* ------------------------------------------------------------------------- */
 
 void freeFlightsManager(FlightsManager* m) {
     if (!m) return;

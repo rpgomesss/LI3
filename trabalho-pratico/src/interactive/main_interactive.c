@@ -56,8 +56,7 @@ void initializeQueries(Catalog* catalog) {
                 break;
             }
 
-            case 3:
-            case 4: {
+            case 3:{
                 char begin[16], end[16];
                 while (1) {
                     printf("Data inicial (YYYY-MM-DD): ");
@@ -84,6 +83,56 @@ void initializeQueries(Catalog* catalog) {
                 break;
             }
 
+            case 4: {
+                char begin[16], end[16];
+                argc = 0;   
+
+
+                while (1) {
+                    printf("Data inicial (YYYY-MM-DD) ou ENTER para ignorar: ");
+                    fgets(begin, sizeof(begin), stdin);
+                
+                    
+                    if (begin[0] == '\n') {
+                        argc = 0;
+                        break;
+                    }
+                
+                    begin[strcspn(begin, "\n")] = '\0';
+                
+                    if (!verifyDate(begin)) {
+                        printf("Data inválida!\n");
+                        continue;   
+                    }
+                
+    
+                    while (1) {
+                        printf("Data final (YYYY-MM-DD): ");
+                        fgets(end, sizeof(end), stdin);
+                        end[strcspn(end, "\n")] = '\0';
+                    
+                        if (!verifyDate(end)) {
+                            printf("Data inválida!\n");
+                            continue;
+                        }
+                    
+                        if (previousDate(end, begin)) {
+                            printf("Data final deve ser igual ou posterior à data inicial!\n");
+                            continue;
+                        }
+                    
+                        break;
+                    }
+                
+                    args[0] = strdup(begin);
+                    args[1] = strdup(end);
+                    argc = 2;
+                    break;
+                }
+            
+                break;
+            }
+        
             case 5: {
                 char n[16];
                 while (1) {
@@ -153,10 +202,8 @@ int validateDatasetPath(const char *dataset_path) {
         }
         fclose(f);
     }
-
     return 1;
 }
-
 
 int main() {
     

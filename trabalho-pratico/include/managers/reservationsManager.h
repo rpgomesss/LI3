@@ -9,20 +9,6 @@
 /**
  * @file reservationUpdater.h
  * @brief Helper functions to update system state when processing reservations.
- *
- * This module acts as a coordination layer between managers.
- * It does NOT own data, nor store state. It only queries managers
- * and forwards updates to the appropriate components.
- *
- * Responsibilities:
- *  - Update airport arrival/departure counts (Q1)
- *  - Update passenger nationality destination statistics (Q6)
- *  - Update passenger Top10 statistics (Q4)
- *
- * IMPORTANT:
- *  - All memory returned by getters is assumed to be owned by the caller
- *    unless otherwise specified by the respective manager.
- *  - Flights that are CANCELLED should be filtered at the FlightManager level.
  */
 
 /**
@@ -31,8 +17,8 @@
  * This function centralizes all updates triggered by a reservation:
  *
  *  - Q1: arrival/departure counts for involved flights
- *  - Q4: passenger Top10 statistics (duration / spending)
- *  - Q6: nationality → destination airport statistics
+ *  - Q4: passenger Top 10 statistics
+ *  - Q6: destination airport statistics by nationality
  *
  * Supports reservations with one or two flights (connecting flights).
  *

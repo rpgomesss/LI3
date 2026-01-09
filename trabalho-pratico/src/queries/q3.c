@@ -23,7 +23,6 @@ void formatQuery3(QueryResult3* q3, char* output, int size, char separator){
                 q3->departure_count);
 }
 
-
 void freeQueryResult3(QueryResult3* q3) {
     if (!q3) return;
     free(q3->code);
@@ -45,7 +44,6 @@ QueryResult3* buildQuery3(char* code, char* name, char* city, char* country, int
 
     return q;
 }
-
 
 QueryResult3* query3(AirportsManager* airports, FlightsManager* flights, char* begin_date, char* end_date) {
     if (!flights || !airports || !begin_date || !end_date) return buildQuery3(NULL, NULL, NULL, NULL, 0);
