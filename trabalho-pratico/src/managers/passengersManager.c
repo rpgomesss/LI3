@@ -71,6 +71,10 @@ void freeWeekTop10(WeekTop10 *week) {
     free(week);
 }
 
+static void destroyPassengerWrapper(void *p) {
+    freePassenger((Passenger *) p);
+}
+
 PassengersManager *createPassengersManager() {
     PassengersManager *p = malloc(sizeof(PassengersManager));
 
@@ -78,7 +82,7 @@ PassengersManager *createPassengersManager() {
         g_str_hash,
         g_str_equal,
         g_free,
-        freePassenger
+        destroyPassengerWrapper
     );
     
 
@@ -119,7 +123,7 @@ void addPassengers(PassengersManager *m, char *doc, char *fn, char *ln, char *do
 }
 
 int existsPassengers(PassengersManager *p, char *documentNumber){
-    return g_hash_table_lookup(p->passengers, documentNumber);
+    return g_hash_table_lookup(p->passengers, documentNumber) != NULL;
 }
 
 void destroyPassengersManager(PassengersManager *p) {

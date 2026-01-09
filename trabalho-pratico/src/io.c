@@ -50,7 +50,7 @@ void closeAllErrorFiles() {
     }
 }
 
-void loadDataset(Catalog *catalog, const char *dataset_path) {
+void loadDataset(Catalog *catalog, char *dataset_path) {
     if (!catalog || !dataset_path) return;
 
     DIR *dir = opendir(dataset_path);

@@ -44,18 +44,6 @@ void parserAircrafts(AircraftsManager *t, char *line) {
         year = atoi(removeDoubleQuotes(actual));
     }
 
-    actual = strtok_r(NULL, ",", &state);
-    int capacity = 0;
-    if (actual != NULL) {
-        capacity = atoi(removeDoubleQuotes(actual));
-    }
-
-    actual = strtok_r(NULL, ",", &state);
-    int range = 0;
-    if (actual != NULL) {
-        range = atoi(removeDoubleQuotes(actual));
-    }
-
     if (verify){
         addAircraft(t, identifier, manufacturer, model, year);
 

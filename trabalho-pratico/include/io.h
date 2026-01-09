@@ -18,11 +18,14 @@ void addErrorsFile(char* name, char* line);
  */
 void closeAllErrorFiles();
 
-void loadDataset(Catalog *catalog, const char *dataset_path);
+void loadDataset(Catalog *catalog, char *dataset_path);
 
 void executeQueries(const char *filePath, Catalog *catalog);
 
 void processQueryLine(char *line, int lineNum, Catalog *catalog);
+
+void executeQuery( int queryNum, char **args, int argc,
+    int lineNum, Catalog *catalog, char separator);
 
 
 

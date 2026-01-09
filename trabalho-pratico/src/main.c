@@ -3,6 +3,7 @@
 #include "io.h"
 
 int main(int argc, char** argv) {
+  if(argc != 3) return 1;
 
   Catalog* catalog = createCatalog();
   char* dataset_path = argv[1];
