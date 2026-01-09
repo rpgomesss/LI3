@@ -41,8 +41,8 @@ void newReservation(FlightsManager* flights, AirportsManager* airports, Passenge
     double price = strtod(price_str, &end);
     setTop10(passengers, documentnumber, price, departure); // considera-se apenas o primeiro voo? // para a q6
 
-    if(flight_id2) updateNationalityCount(flights, passengers, documentnumber, flight_id1);
-    else updateNationalityCount(flights, passengers, documentnumber, flight_id1);
+    updateNationalityCount(flights, passengers, documentnumber, flight_id1);
+    if(flight_id2) updateNationalityCount(flights, passengers, documentnumber, flight_id2);
 
     free(departure);
 }

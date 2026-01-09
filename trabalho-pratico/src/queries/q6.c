@@ -54,12 +54,14 @@ QueryResult6 *query6(PassengersManager *p, char *nationality){
         return q;
     }
 
-    int i, max = 0;
-
-    for(i=1; i<n; i++){
-        if(counts[i] > counts[max] || (counts[i] == counts[max] && strcmp(codes[i], codes[max]) < 0))
+    int i, max = -1;
+    for(int i = 0; i < n; i++){
+        if(max == -1 || counts[i] > counts[max] || 
+        (counts[i] == counts[max] && strcmp(codes[i], codes[max]) < 0)) {
             max = i;
+        }
     }
+
 
     q->code = strdup(codes[max]);
     q->passengerCount = counts[max];
