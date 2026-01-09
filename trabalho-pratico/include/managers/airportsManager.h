@@ -53,6 +53,7 @@ void destroyAirportsManager(AirportsManager *t);
 int getAirportsManagerData(AirportsManager *t, const char *code,
     char **out_code, char **out_name, char **out_city, char **out_country,
     char **out_type, int *out_arrivals, int *out_departures) ;
+    
 /**
  * @brief Increments arrival and departure passenger counters for the
  * destination and origin airports respectively.

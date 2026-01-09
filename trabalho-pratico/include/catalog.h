@@ -1,13 +1,14 @@
 #ifndef CATALOG_H
 #define CATALOG_H
 
+#include <stdio.h>
 #include "managers/flightsManager.h"
 #include "managers/airportsManager.h"
 #include "managers/aircraftsManager.h"
 #include "managers/passengersManager.h"
 #include "managers/reservationsManager.h"
-#include <stdlib.h>
-#include <stdio.h>
+
+
 
 typedef struct catalog Catalog;
 
@@ -19,7 +20,7 @@ typedef struct catalog Catalog;
 Catalog* createCatalog();
 
 /**
- * @brief Finalizes all data structures in the catalog (sorts, optimizes memory).
+ * @brief Finalizes all data structures in the catalog.
  * Call this after loading the dataset and before executing queries.
  * 
  * @param cat Pointer to the catalog.
@@ -27,19 +28,39 @@ Catalog* createCatalog();
 void finalizeCatalog(Catalog *cat);
 
 /**
- * @brief Destroys the catalog and all its managers. ?
+ * @brief Destroys the catalog.
  * 
  * @param cat Pointer to the catalog.
  */
 void destroyCatalog(Catalog *cat);
 
 /**
- * @brief Gets a specific manager from the catalog (internal use).
- * These functions are used internally by queries.
+ * @brief Provides access to the FlightsManager.
+ * @param cat Pointer to a Catalog object.
+ * @return Pointer to a FlightsManager.
  */
 FlightsManager* getFlightsManager(Catalog *cat);
+
+/**
+ * @brief Provides access to the AirportsManager.
+ * @param cat Pointer to a Catalog object.
+ * @return Pointer to an AirportsManager.
+ */
 AirportsManager* getAirportsManager(Catalog *cat);
+
+/**
+ * @brief Provides access to the AircraftsManager.
+ * @param cat Pointer to a Catalog object.
+ * @return Pointer to an AircraftsManager.
+ */
 AircraftsManager* getAircraftsManager(Catalog *cat);
+
+/**
+ * @brief Provides access to the PassengersManager.
+ * @param cat Pointer to a Catalog object.
+ * @return Pointer to a PassengersManager.
+ */
 PassengersManager* getPassengersManager(Catalog *cat);
+
 
 #endif
