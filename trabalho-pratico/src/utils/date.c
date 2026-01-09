@@ -48,7 +48,7 @@ Date* add_days(Date* date, int n) {
     return date;
 }
 Date* get_sunday(Date* date) {
-    int weekday = (date->days + 4) % 7; // 0 = domingo
+    int weekday = (date->days + 3) % 7; // 0 = domingo
     date->days -= weekday;
     return date;
 }
