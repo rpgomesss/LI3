@@ -35,13 +35,13 @@
 #text(size: 15pt, weight: "semibold")[
     Relatório da Fase 2 -- Grupo 23
 ]
-#v(3cm)
-#text(size: 15pt)[
+#v(2cm)
+#text(size: 13pt)[
     Gabriel Lima de Faria (A111532) \
     Ricardo Machado Rodrigues (A111225) \
     Rui Pedro Ferreira de Jesus Gomes (A111273) \
 ]
-#v(5cm)
+#v(2cm)
 #text(size: 11pt)[
     Licenciatura em Engenharia Informática \ 
     Universidade do Minho \

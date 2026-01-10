@@ -25,12 +25,19 @@ O índice temporal semanal mapeia `weekId` (inteiro derivado da data via `getWee
 Estas escolhas de estruturas de dados revelaram-se cruciais para um bom desempenho nas queries.
 
 == Análise de desempenho
+A análise de desempenho teve como objetivo avaliar a eficiência do sistema desenvolvido, nomeadamente o tempo de execução das diferentes queries implementadas, bem como o impacto das estruturas de dados e algoritmos escolhidos. Esta análise permitiu validar as decisões de design tomadas durante a implementação e identificar eventuais limitações do sistema.
 
-#image("../images/1.png", width: 10cm)
-#v(2cm)
-#image("../images/2.png", width: 10cm)
-#v(2cm)
-#image("../images/3.png", width: 10cm)
-#v(2cm)
+Para a avaliação do desempenho, foram utilizados os testes disponibilizados através do executável programa-testes, conforme especificado no enunciado do trabalho prático. Cada query foi executada múltiplas vezes de forma a minimizar o impacto de variações pontuais no tempo de execução, sendo considerado o tempo médio obtido.
 
+Os testes foram realizados nas máquinas dos diferentes elementos do grupo, garantindo assim uma maior diversidade de ambientes de execução. Para cada máquina, foram registadas as seguintes características: Sistema operativo, Processador (modelo e frequência) e Memória RAM disponível.
 
+Cada query foi executada um número fixo de repetições (por exemplo, 10 ou 20), sendo descartados valores anómalos quando necessário. O tempo de execução foi medido utilizando as ferramentas disponibilizadas pelo próprio programa de testes.
+
+#image("../images/1.png", width: 15cm)
+#v(2cm)
+#image("../images/2.png", width: 15cm)
+#v(2cm)
+#image("../images/3.png", width: 15cm)
+#v(1cm)
+
+As imagens apresentadas acima demonstram a boa execução do nosso programa. Acreditamos que as estruturas que escolhemos foram as melhores tendo em conta o projeto proposto.  
