@@ -1,3 +1,6 @@
 = Introdução
+O presente relatório documenta a segunda fase do trabalho prático de Laboratórios de Informática III, que consiste no desenvolvimento de um sistema de gestão de voos. Esta fase representa uma evolução significativa face à primeira entrega, introduzindo novos desafios tanto ao nível da complexidade computacional como da interação com o utilizador. O sistema desenvolvido permite carregar, validar e processar grandes volumes de dados provenientes de ficheiros CSV, armazenando-os em estruturas de dados otimizadas em memória, e responder eficientemente a um conjunto alargado de queries. 
 
-Este é o texto da introdução.
+Na Fase 2, foram implementadas três novas interrogações (Q4, Q5 e Q6). Um dos aspetos mais relevantes desta fase é a introdução do modo de execução interativo, que permite aos utilizadores explorar os dados de forma dinâmica através de uma interface de terminal intuitiva. Esta funcionalidade complementa os modos principal e de testes já existentes, oferecendo maior flexibilidade na utilização do sistema.
+
+Este relatório apresenta uma análise detalhada da arquitetura implementada, justifica as escolhas técnicas efetuadas ao longo do desenvolvimento, e inclui uma avaliação abrangente do desempenho do sistema através de testes sistemáticos realizados em diferentes ambientes de hardware. Os resultados obtidos demonstram que o sistema consegue processar eficientemente volumes substanciais de dados, mantendo tempos de resposta aceitáveis e um consumo de memória controlado.

@@ -60,7 +60,7 @@ $(OBJ_DIR)/tests/%.o: $(TEST_DIR)/%.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
 # Run commands
-DATASET = dataset-fase-1/sem_erros/
+DATASET = dataset-fase-2/sem_erros/
 QUERIES = inputs_fase2.txt
 EXPECTED = resultados-esperados
 

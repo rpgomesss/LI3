@@ -1,5 +1,6 @@
 #set page(margin: 3cm)
 #set text(font: "Arial", size: 11pt)
+#set par(first-line-indent: 2em, spacing: 2em, justify: true, leading: 1em)
 #set align(center)
 #set heading(numbering: "1.")
 #show heading.where(level: 1): it => [
@@ -60,7 +61,7 @@
 #set page(numbering: "1")
 #counter(page).update(1)
 
-#v(1cm)
+
 #include "sections/introducao.typ"
 #pagebreak()
 #include "sections/sistema.typ"
